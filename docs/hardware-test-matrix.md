@@ -7,10 +7,10 @@ The owner reports testing the 16 MiB NEC VersaPro VX-2 reference ROM and the lat
 | Boot and preboot graphics | Tested | Intel OEM GOP/VBT through EDK2. EDK2 LVGL menu and UEFI Shell are included. VGA output was previously confirmed. |
 | Linux | Tested previously | Linux boot and Intel graphics acceleration were reported working with the OEM GOP configuration. No benchmark or final-run log was supplied. |
 | Windows | Boots; graphics issue remains | Intel UHD 620 reports Code 43. Do not infer working Windows graphics acceleration from preboot GOP output. |
-| COM1 serial | Tested | Linux detects COM1; the owner confirms it now works under Windows with the PNP0501 ACPI description. |
+| COM1 serial | Tested | Linux detects COM1; the owner confirms it now works under Windows with the PNP0501 ACPI description (`UARA`, UID `0x0A`, I/O `0x3F8`–`0x3FF`, IRQ 4). The fix is local and not yet submitted to Gerrit. No baud-rate or loopback-test details were supplied. |
 | CardBus / PCMCIA | Tested | O2 Micro `1217:8134`; generic programming of two memory and two I/O base/limit windows; 32-bit CardBus and 16-bit PCMCIA support reported working. Exact readbacks and card models are unavailable. |
 | SD reader | Tested | O2 Micro `1217:8621`; dynamic PCI bus assignment. The final observed bus number and physical root-port function were not supplied. |
-| `8086:1919` multimedia/Imaging Signal Processor | Still visible | The device remained enumerated under Windows. No IMGU disable change is included in the current source snapshot. An INF-matched Microsoft Update Catalog driver candidate is documented as untested. |
+| `8086:1919` multimedia/Imaging Signal Processor | Still visible | The device remained enumerated under Windows. No experimental IMGU disable change is included in the current source snapshot; the Gerrit `imgu off` declaration is retained. An INF-matched Microsoft Update Catalog driver candidate is documented as untested. |
 | USB, SATA, NVMe, LAN/WLAN, audio, TPM 2.0, keyboard/touchpad, battery, suspend/resume | Previously supported; included in the owner's reported test scope | No component-by-component final-run measurements were supplied. Earlier WLAN tests used a retrofitted Intel AX200. |
 | HDMI | Unresolved | Earlier reports recorded no image under coreboot and the original NEC BIOS; the connector is on a daughterboard. No further result was supplied. |
 | Roda RK9 | Not tested separately | The generic CardBus commit also changes the TI PCI7xx1 driver. No separate RK9 build or hardware test is claimed. |

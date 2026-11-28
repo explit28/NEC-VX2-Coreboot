@@ -26,11 +26,16 @@ NVMe boot was verified with an M.2 2280 PCIe SSD in a direct-plug adapter in the
 
 The tracked coreboot source snapshot mirrors the two Gerrit commits except for the intentional COM1 edit in `src/mainboard/nec/versapro_vx2/acpi/superio.asl`. Patches `0001` and `0002` mirror the Gerrit commits exactly. Patch `0003-com1-acpi.patch` is a separate, locally prepared development change (`a15c7323e22cbf4f2b1341b88e738cbbf7d64e13`, Change-Id `I90b5e67a91ff277b52c475d0cb556c3a7423d367`). It adds a PNP0501 description for the LPC-decoded COM1 port and has been tested by the owner, but has not been uploaded to Gerrit. The tracked source includes this additional change in the existing `superio.asl` file. No experimental IMGU source change is included.
 
-Apply the patches in order to the listed base revision:
+Apply the patches in order from inside a complete coreboot checkout at the listed base revision. Set `SNAPSHOT` to the absolute path of a separate checkout of this GitHub repository:
 
 ```sh
-git am patches/0001-cardbus.patch patches/0002-nec-versapro-vx2.patch patches/0003-com1-acpi.patch
+SNAPSHOT=/absolute/path/to/NEC-VX2-Coreboot
+git am "$SNAPSHOT/patches/0001-cardbus.patch" \
+       "$SNAPSHOT/patches/0002-nec-versapro-vx2.patch" \
+       "$SNAPSHOT/patches/0003-com1-acpi.patch"
 ```
+
+The first two patches reproduce the submitted Gerrit source; the third adds the locally tested serial-port fix. Applying mail patches can produce different commit hashes even when the resulting source trees match.
 
 ## Build outline
 
@@ -38,7 +43,7 @@ This is a patch and source snapshot, not a complete coreboot checkout or a ready
 
 1. Check out coreboot at the base revision above.
 2. Apply the three patches in order.
-3. Create an isolated output directory, copy `config/tested-upstream.config` to `build/.config`, and run `make DOTCONFIG=build/.config obj=build olddefconfig`. This is the saved configuration for the latest tested ROM, with the system serial number removed and local build paths normalized.
+3. Create an isolated output directory and import the reference configuration from the snapshot: `mkdir -p build && cp "$SNAPSHOT/config/tested-upstream.config" build/.config && make DOTCONFIG=build/.config obj=build olddefconfig`. This is the saved configuration for the latest tested ROM, with the system serial number removed and local build paths normalized.
 4. Provide the matching Kabylake FSP, EDK2 sources/payload, and notebook firmware inputs listed in [OEM firmware requirements](docs/oem-firmware.md). The proprietary files and payload binary are not distributed here.
 5. Keep a separate build directory and config path. The tested release display convention removes the Git hash and dirty suffix while retaining a dynamically derived commit distance:
 
@@ -46,9 +51,15 @@ This is a patch and source snapshot, not a complete coreboot checkout or a ready
 make KERNELVERSION="$(git describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')" DOTCONFIG=build/.config obj=build -j"$(nproc)"
 ```
 
-At the tested revision the display was `26.09-911`; future commit distances remain dynamic. Record the complete source revision and working-tree state separately with `git rev-parse HEAD` and `git status --short`. See [build provenance](docs/build-provenance.md) before reproducing or flashing anything.
+The tested display was `26.09-911`; the required format is release tag plus dynamic commit distance (when nonzero), with no trailing Git hash or `-dirty`. Do not hard-code 911: a reconstructed checkout or additional commit can have a different distance. Use a checkout with the appropriate release tags and history. Record the complete source revision and working-tree state separately with `git rev-parse HEAD` and `git status --short`. See [build provenance](docs/build-provenance.md) before reproducing or flashing anything.
 
 The reference configuration reserves 128 MiB of DVMT through the NEC FSP-M hook, enables the Intel OEM GOP/VBT, EDK2 LVGL and UEFI Shell, embeds the matching legacy VGA ROM in CBFS without running it, selects a 16 MiB ROM, and retains the target notebook's original flash layout. A successful build alone does not establish that an image is safe for a particular machine.
+
+## Serial port and remaining Windows limitations
+
+The local COM1 patch declares ACPI device `UARA` (`PNP0501`, UID `0x0A`) with I/O base `0x3F8`, length 8 and IRQ 4. Windows operation was confirmed by the owner. This is not yet a submitted Gerrit change.
+
+Windows graphics Code 43 remains unresolved. Adding the original legacy VBIOS without executing it did not resolve the error. The Intel imaging controller `8086:1919` remains visible; the original `imgu off` declaration is retained, and no unverified disable workaround is included. A matching Windows driver candidate is documented in the [Windows graphics notes](docs/windows-graphics.md).
 
 ## Tested ROM provenance
 
