@@ -1,5 +1,5 @@
-From c02f5c35dbc5a1d083bae7943be3b649d3877992 Mon Sep 17 00:00:00 2001
-From: ExPLIT <explit@mailbox.org>
+From 0cd05ad6a9dcab0cddd6cb0a080c738b207e3cdc Mon Sep 17 00:00:00 2001
+From: Pawel Radomychelski <explit@mailbox.org>
 Date: Sat, 28 Nov 2026 03:53:24 +0100
 Subject: [PATCH] mb/nec: clean up VersaPro VX-2 upstream port
 
@@ -9,7 +9,7 @@ the completed hardware validation reported for the final 16 MiB ROM.
 
 AI-generated
 
-Signed-off-by: ExPLIT <explit@mailbox.org>
+Signed-off-by: Pawel Radomychelski <explit@mailbox.org>
 Change-Id: Ic47966b6d08122709f3d73ad5c3634956e62dcc8
 ---
  Documentation/mainboard/index.md              |  8 ++

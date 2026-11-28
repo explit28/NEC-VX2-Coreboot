@@ -1,5 +1,5 @@
-From 0ff84145fa0dcf5a6e99fecbc652e9d2b90474a2 Mon Sep 17 00:00:00 2001
-From: ExPLIT <explit@mailbox.org>
+From 132efe17ebf3984e278c5a129ff62fbb51f197fd Mon Sep 17 00:00:00 2001
+From: Pawel Radomychelski <explit@mailbox.org>
 Date: Sat, 28 Nov 2026 03:52:54 +0100
 Subject: [PATCH] device/cardbus: Program bridge window limit registers
 
@@ -10,7 +10,7 @@ windows.
 
 AI-generated
 
-Signed-off-by: ExPLIT <explit@mailbox.org>
+Signed-off-by: Pawel Radomychelski <explit@mailbox.org>
 Change-Id: I9a9247b7294720b599f0af9e9f421c1186163093
 ---
  src/device/cardbus_device.c         | 144 ++++++++++++++++++++++++++--

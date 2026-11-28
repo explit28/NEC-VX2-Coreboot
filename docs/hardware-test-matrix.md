@@ -1,27 +1,18 @@
 # Hardware test status
 
-The owner reports that the final 16 MiB upstream-review ROM was fully tested on NEC VersaPro VX-2 hardware (ROM SHA-256 is in [build provenance](build-provenance.md)). The report specifically confirms continued use of the dynamically enumerated SD reader, 32-bit CardBus, 16-bit PCMCIA, and the OEM GOP/EDK2 path. Detailed per-device logs, register values, card models and measurements were not provided for that final run. Earlier results below are retained as project observations, not represented as new measurements from the final run.
+The owner reports testing the 16 MiB NEC VersaPro VX-2 reference ROM and the later serial/VBIOS ROM on hardware. The latest tested ROM SHA-256 is recorded in [build provenance](build-provenance.md). The reports confirm the functions below without supplying per-port logs, detailed measurements, card models or register readbacks. Status is reported at the level of evidence available.
 
 | Area | Reported status | Notes |
 |---|---|---|
-| Boot and preboot graphics | Tested | OEM Intel GOP/VBT with EDK2; graphical LVGL menu and UEFI Shell are included. VGA output was previously confirmed. |
-| Linux | Previously tested | Linux boot and Intel graphics acceleration were previously reported working with the OEM GOP configuration. No final-run benchmark or log was supplied. |
-| Windows | Boots; graphics limitation remains | Intel UHD 620 reports Code 43. No new graphics diagnosis was done for the final retest. |
-| CardBus / PCMCIA | Tested | Generic bridge memory/I/O base and inclusive limit programming; 32-bit CardBus and 16-bit PCMCIA support reported working. Exact register readbacks and card models are unavailable. |
-| SD reader | Tested | O2 Micro `1217:8621`; dynamic PCI bus assignment. The actual bus number and physical root-port function observed during the final run were not supplied. |
-| USB, SATA, NVMe, LAN/WLAN, audio, TPM 2.0, keyboard/touchpad, battery and suspend/resume | Previously supported; included in the reported complete retest | No port-by-port results or component-specific measurements were supplied for the final run. WLAN tests used a retrofitted Intel AX200 in earlier development. |
-| HDMI | Unresolved | Earlier reports recorded no image with coreboot and the original NEC BIOS; HDMI is on a daughterboard. Final retest details were not supplied. |
-| Roda RK9 | Not tested separately | The generic CardBus change also touches its TI PCI7xx1 driver. No separate Roda RK9 build or hardware test was performed. |
+| Boot and preboot graphics | Tested | Intel OEM GOP/VBT through EDK2. EDK2 LVGL menu and UEFI Shell are included. VGA output was previously confirmed. |
+| Linux | Tested previously | Linux boot and Intel graphics acceleration were reported working with the OEM GOP configuration. No benchmark or final-run log was supplied. |
+| Windows | Boots; graphics issue remains | Intel UHD 620 reports Code 43. Do not infer working Windows graphics acceleration from preboot GOP output. |
+| COM1 serial | Tested | Linux detects COM1; the owner confirms it now works under Windows with the PNP0501 ACPI description. |
+| CardBus / PCMCIA | Tested | O2 Micro `1217:8134`; generic programming of two memory and two I/O base/limit windows; 32-bit CardBus and 16-bit PCMCIA support reported working. Exact readbacks and card models are unavailable. |
+| SD reader | Tested | O2 Micro `1217:8621`; dynamic PCI bus assignment. The final observed bus number and physical root-port function were not supplied. |
+| `8086:1919` multimedia/Imaging Signal Processor | Still visible | The device remained enumerated under Windows. No IMGU disable change is included in the current source snapshot. An INF-matched Microsoft Update Catalog driver candidate is documented as untested. |
+| USB, SATA, NVMe, LAN/WLAN, audio, TPM 2.0, keyboard/touchpad, battery, suspend/resume | Previously supported; included in the owner's reported test scope | No component-by-component final-run measurements were supplied. Earlier WLAN tests used a retrofitted Intel AX200. |
+| HDMI | Unresolved | Earlier reports recorded no image under coreboot and the original NEC BIOS; the connector is on a daughterboard. No further result was supplied. |
+| Roda RK9 | Not tested separately | The generic CardBus commit also changes the TI PCI7xx1 driver. No separate RK9 build or hardware test is claimed. |
 
-## CardBus register reference
-
-The standard CardBus configuration-space windows use base/limit pairs:
-
-| Window | Base | Limit |
-|---|---:|---:|
-| Memory 0 | `0x1c` | `0x20` |
-| Memory 1 | `0x24` | `0x28` |
-| I/O 0 | `0x2c` | `0x30` |
-| I/O 1 | `0x34` | `0x38` |
-
-The generic fix retains the existing prefetchable assignment for Memory Window 0. Functional card support was reported, but a final PCI configuration-space dump was not supplied.
+The tested configuration keeps the generic Coreboot IGD/OpRegion path and uses the OEM GOP in EDK2. The legacy VGA option ROM is present in CBFS but is not executed; adding it did not resolve Code 43. The generic CardBus fix retains Memory Window 0 as prefetchable, writes each assigned limit before its base, and closes unassigned windows. Functional support was reported; a final configuration-space dump was not supplied.
