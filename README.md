@@ -8,7 +8,7 @@ The tested system is a NEC VersaPro VX-2 (Compal LA-C423P) with an Intel Core i5
 
 ![NEC VersaPro VX-2 displaying the coreboot logo](docs/images/NEC_VersaPro_VX-2_Coreboot.jpg)
 
-The owner reports successful operation of the OEM GOP with EDK2, Linux boot and graphics acceleration, a dynamically assigned SD-reader bus, 32-bit CardBus, 16-bit PCMCIA, and Windows COM1. Windows Intel UHD 620 Code 43 remains unresolved; device `8086:1919` remains visible. The tested ROM is not distributed here. See the [hardware test matrix](docs/hardware-test-matrix.md), [build provenance](docs/build-provenance.md), and [Windows graphics notes](docs/windows-graphics.md).
+The owner reports successful operation of the OEM GOP with EDK2, Linux boot and graphics acceleration, a dynamically assigned SD-reader bus, 32-bit CardBus, 16-bit PCMCIA, and Windows COM1. Windows Intel UHD 620 Code 43 remains unresolved; device `8086:1919` is now recognized under Windows as Intel Imaging Signal Processor 2500 after successful driver installation reported by the owner. The tested ROM is not distributed here. See the [hardware test matrix](docs/hardware-test-matrix.md), [build provenance](docs/build-provenance.md), and [Windows graphics notes](docs/windows-graphics.md).
 
 ![NEC VersaPro VX-2 EDK2 boot manager](docs/images/NEC_VersaPro_VX-2_Coreboot_Bootmanager.jpg)
 
@@ -59,7 +59,7 @@ The reference configuration reserves 128 MiB of DVMT through the NEC FSP-M hook,
 
 The local COM1 patch declares ACPI device `UARA` (`PNP0501`, UID `0x0A`) with I/O base `0x3F8`, length 8 and IRQ 4. Windows operation was confirmed by the owner. This is not yet a submitted Gerrit change.
 
-Windows graphics Code 43 remains unresolved. Adding the original legacy VBIOS without executing it did not resolve the error. The Intel imaging controller `8086:1919` remains visible; the original `imgu off` declaration is retained, and no unverified disable workaround is included. A matching Windows driver candidate is documented in the [Windows graphics notes](docs/windows-graphics.md).
+Windows graphics Code 43 remains unresolved. Adding the original legacy VBIOS without executing it did not resolve the error. The Intel imaging controller `8086:1919` remains visible; the original `imgu off` declaration is retained, and no unverified disable workaround is included. The owner confirms that the matching Windows driver works and identifies the device as Intel Imaging Signal Processor 2500. See the [Windows graphics notes](docs/windows-graphics.md) for the driver candidate and remaining validation limits.
 
 ## Tested ROM provenance
 

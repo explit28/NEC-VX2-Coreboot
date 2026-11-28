@@ -31,7 +31,7 @@ Existing analysis shows the OEM and Coreboot memory maps can be internally consi
 
 The device remains visible under Windows even though the board devicetree includes `device ref imgu off`. In this Coreboot revision, Skylake `chip.c` maps the `imgu` devicetree enable state into FSP-S `SaImguEnable` using `is_devfn_enabled(SA_DEVFN_IMGU)`. The intended disable path is therefore already present at source level. Because the device still enumerated in the owner's test, do not add another board-specific PCI hide/remove workaround without checking the resolved devicetree, effective FSP-S UPD, and post-FSP PCI configuration on that exact build. The reason the FSP-requested disable did not produce the observed OS result remains open.
 
-A Microsoft Update Catalog package for **Intel Imaging Signal Processor 2500**, version `30.18305.6.5127`, has an INF match for `PCI\VEN_8086&DEV_1919`. This is a hardware-ID-compatible candidate, not a confirmed solution: it has not been installed or tested on the VX-2. [Search the Microsoft Update Catalog](https://www.catalog.update.microsoft.com/Search.aspx?q=PCI%5CVEN_8086%26DEV_1919). Do not describe it as a confirmed NEC/OEM driver or as fixing Code 43.
+A Microsoft Update Catalog package for **Intel Imaging Signal Processor 2500**, version `30.18305.6.5127`, has an INF match for `PCI\VEN_8086&DEV_1919`. The owner subsequently confirmed successful driver installation and recognition as Intel Imaging Signal Processor 2500 on the VX-2. The exact installed driver version was not separately read back; the version above identifies the previously recommended package. Imaging functionality and the reason the device remains enumerated have not been verified. No additional firmware patch is required merely to resolve the missing-driver issue. [Search the Microsoft Update Catalog](https://www.catalog.update.microsoft.com/Search.aspx?q=PCI%5CVEN_8086%26DEV_1919). Do not describe it as a confirmed NEC/OEM driver or as fixing Code 43.
 
 ## Evidence and references
 
@@ -39,4 +39,4 @@ A Microsoft Update Catalog package for **Intel Imaging Signal Processor 2500**, 
 - [Intel Skylake IGD OpRegion specification](https://cdrdv2-public.intel.com/728117/skl_opregion_rev0p5.pdf)
 - [Linux i915 documentation](https://www.kernel.org/doc/html/v6.15/gpu/i915.html)
 
-Earlier IGD NVS, ACPI `_DSM`, SWSCI and EDK2 experiments remain in the local development backup and public archive history; they are not part of the current clean Coreboot source snapshot. Windows Intel UHD 620 Code 43 and the visible `8086:1919` device remain open issues.
+Earlier IGD NVS, ACPI `_DSM`, SWSCI and EDK2 experiments remain in the local development backup and public archive history; they are not part of the current clean Coreboot source snapshot. Windows Intel UHD 620 Code 43 remains unresolved. The missing-driver issue for `8086:1919` is resolved according to the owner; OEM-equivalent device hiding and imaging functionality remain unverified.

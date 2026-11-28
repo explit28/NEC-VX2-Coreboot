@@ -16,7 +16,7 @@ This records the owner's tested ROMs and the sanitized configuration published i
 - Inputs reported byte-identical to the matching OEM dump: GOP, VBT, legacy VGA ROM, descriptor/ME/GbE regions as applicable. Intel ME version: `11.8.97.4739` (the OEM reference filename ends in `4339`, but the reported parsed version is `4739`). The GOP in EDK2 was reported byte-identical to the OEM GOP.
 - FSP: Kaby Lake FSP `3.7.6.0`. EDK2: MrChromebox revision `44b9aa144a5ff5ceb843245388fb00c87a06895f`, edk2-platforms revision `4db2845d14425599238be86b8a73d288f7c0b4a6`.
 
-The COM1 change was confirmed working under Windows by the owner. The Intel UHD 620 still reports Code 43 and `8086:1919` remains visible. No IMGU behavior change is claimed. Hardware coverage is summarized in the [test matrix](hardware-test-matrix.md).
+The COM1 change was confirmed working under Windows by the owner. The Intel UHD 620 still reports Code 43. The owner subsequently confirmed successful Windows driver installation for `8086:1919`, now identified as Intel Imaging Signal Processor 2500. This is a Windows-side result, not a firmware change; no IMGU disable or imaging-function validation is claimed. Hardware coverage is summarized in the [test matrix](hardware-test-matrix.md).
 
 ## Earlier upstream-review reference ROM
 
