@@ -1,6 +1,12 @@
 # Hardware test status
 
-The owner reports testing the 16 MiB NEC VersaPro VX-2 reference ROM and the later serial/VBIOS ROM on hardware. The latest tested ROM SHA-256 is recorded in [build provenance](build-provenance.md). The reports confirm the functions below without supplying per-port logs, detailed measurements, card models or register readbacks. Status is reported at the level of evidence available.
+## Native libgfxinit update (2026-11-29)
+
+The owner reports that the full notebook build 26.09-913 works except for persistent Windows Intel graphics Code 43. Internal eDP and external VGA are reported functional. Native libgfxinit is the preferred development path. COM1 remains in the built DSDT according to the build report. Individual peripheral retest logs, HDMI status, runtime ACPI _ROM and DVMT readbacks are not supplied. See [build provenance](build-provenance.md).
+
+## Earlier OEM-GOP reference tests
+
+The owner reports testing the 16 MiB NEC VersaPro VX-2 reference ROM and the later serial/VBIOS ROM on hardware. The earlier reference ROM SHA-256 is recorded in [build provenance](build-provenance.md). The reports confirm the functions below without supplying per-port logs, detailed measurements, card models or register readbacks. Status is reported at the level of evidence available.
 
 | Area | Reported status | Notes |
 |---|---|---|
@@ -15,4 +21,4 @@ The owner reports testing the 16 MiB NEC VersaPro VX-2 reference ROM and the lat
 | HDMI | Unresolved | Earlier reports recorded no image under coreboot and the original NEC BIOS; the connector is on a daughterboard. No further result was supplied. |
 | Roda RK9 | Not tested separately | The generic CardBus commit also changes the TI PCI7xx1 driver. No separate RK9 build or hardware test is claimed. |
 
-The tested configuration keeps the generic Coreboot IGD/OpRegion path and uses the OEM GOP in EDK2. The legacy VGA option ROM is present in CBFS but is not executed; adding it did not resolve Code 43. The generic CardBus fix retains Memory Window 0 as prefetchable, writes each assigned limit before its base, and closes unassigned windows. Functional support was reported; a final configuration-space dump was not supplied.
+The earlier OEM-GOP configuration keeps the generic Coreboot IGD/OpRegion path and uses the OEM GOP in EDK2. The legacy VGA option ROM is present in CBFS but is not executed; adding it did not resolve Code 43. The generic CardBus fix retains Memory Window 0 as prefetchable, writes each assigned limit before its base, and closes unassigned windows. Functional support was reported; a final configuration-space dump was not supplied.
