@@ -2,6 +2,16 @@
 
 This repository contains a source snapshot of the NEC VersaPro VX-2 port under review in coreboot Gerrit, the generic CardBus fix, a tested COM1 ACPI patch that is not yet in Gerrit, a sanitized reference configuration, and build notes. The Gerrit changes remain under review; the board is not yet part of a merged coreboot release.
 
+## Preferred development build: libgfxinit (2026-11-29)
+
+The owner reports successful operation of the full NEC notebook with the native libgfxinit build 26.09-913, including internal eDP and external VGA; Windows Intel UHD 620 still reports Code 43. This is now the preferred graphics initialization path for further development, not a claim that Windows acceleration works.
+
+The build report records source branch `nec-vx2-igd-development`, HEAD `d409088c277026aa0adf4d11538f4a95e11d746d`, with additional local source changes; 16 MiB ROM, SHA-256 `3b9f73822554fb55254bf2e3bc2c42bb1149b611479d646d1113e586cdb3469f`. It uses libgfxinit, generic EDK2 framebuffer graphics, common 64 MiB DVMT default, original notebook VBT, and official ThinkPad T480 legacy VBIOS build 1063 stored as `pci8086,0406.rom` without execution. The actual IGD PCI ID remains `8086:5917`. A generic IGD ACPI `_ROM` generator call was added; its runtime presence and use by Windows have not yet been independently verified. The build report states that the notebook IFD with HAP, full ME and GbE match the previous notebook ROM and that COM1 remains in the DSDT.
+
+The owner's broad functional report does not include individual test logs, runtime DVMT readback, or a new HDMI test. Code 43 persists despite the combined changes; no individual cause can be isolated from this test.
+
+**Publication scope:** the existing source overlay, patches and sanitized configuration below still describe the earlier OEM-GOP 26.09-911 reference. The exact 26.09-913 source patch and configuration are local artifacts and are not yet included in this documentation update. No proprietary firmware or ROM binary is distributed. Gerrit changes remain unchanged.
+
 ## Hardware
 
 The tested system is a NEC VersaPro VX-2 (Compal LA-C423P) with an Intel Core i5-8250U and UHD 620 (`8086:5917`), Nuvoton NPCE388N EC, 16 MiB SPI flash, O2 Micro CardBus/PCMCIA controller (`1217:8134`), and O2 Micro SD reader (`1217:8621`).
@@ -43,7 +53,7 @@ This is a patch and source snapshot, not a complete coreboot checkout or a ready
 
 1. Check out coreboot at the base revision above.
 2. Apply the three patches in order.
-3. Create an isolated output directory and import the reference configuration from the snapshot: `mkdir -p build && cp "$SNAPSHOT/config/tested-upstream.config" build/.config && make DOTCONFIG=build/.config obj=build olddefconfig`. This is the saved configuration for the latest tested ROM, with the system serial number removed and local build paths normalized.
+3. Create an isolated output directory and import the reference configuration from the snapshot: `mkdir -p build && cp "$SNAPSHOT/config/tested-upstream.config" build/.config && make DOTCONFIG=build/.config obj=build olddefconfig`. This is the saved configuration for the earlier OEM-GOP reference ROM, with the system serial number removed and local build paths normalized.
 4. Provide the matching Kabylake FSP, EDK2 sources/payload, and notebook firmware inputs listed in [OEM firmware requirements](docs/oem-firmware.md). The proprietary files and payload binary are not distributed here.
 5. Keep a separate build directory and config path. The tested release display convention removes the Git hash and dirty suffix while retaining a dynamically derived commit distance:
 
@@ -63,7 +73,7 @@ Windows graphics Code 43 remains unresolved. Adding the original legacy VBIOS wi
 
 ## Tested ROM provenance
 
-The owner reports that the latest tested serial/VBIOS ROM is 16,777,216 bytes and has SHA-256 `39f5ef0cd5a8460053701e218d49fe2d657a28b8c3f5d4b299e4dd22132290a6`. It is not published. The earlier fully tested upstream-review ROM has SHA-256 `5e66645f771b2eea21c8275990fc2287b6fc46f9ecb83a0a45d9564a5e0aed13`. The latest ROM adds the COM1 ACPI change and embeds, but does not execute, the legacy VBIOS; Code 43 remained. Full provenance and the source-tree caveat are documented separately.
+The owner reports that the earlier tested serial/VBIOS ROM is 16,777,216 bytes and has SHA-256 `39f5ef0cd5a8460053701e218d49fe2d657a28b8c3f5d4b299e4dd22132290a6`. It is not published. The earlier fully tested upstream-review ROM has SHA-256 `5e66645f771b2eea21c8275990fc2287b6fc46f9ecb83a0a45d9564a5e0aed13`. The 26.09-911 ROM adds the COM1 ACPI change and embeds, but does not execute, the legacy VBIOS; Code 43 remained. Full provenance and the source-tree caveat are documented separately.
 
 ## Safety and project history
 
