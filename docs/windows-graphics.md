@@ -1,10 +1,14 @@
 # Windows graphics and `8086:1919`
 
-## Confirmed status
+## Native libgfxinit update (2026-11-29)
+
+The full notebook build 26.09-913 uses native libgfxinit instead of Intel OEM GOP, common 64 MiB DVMT, original NEC VBT, and T480 legacy VBIOS build 1063 (not executed, mapped CBFS ID 8086:0406). The generic IGD ACPI _ROM generator call is included. The owner reports working display outputs but Windows Intel UHD 620 still reports Code 43. Native initialization is preferred for subsequent tests. The combined test does not establish which individual changes affected the runtime state; neither actual _ROM exposure nor Windows consumption is verified. Next capture should verify the generated AML and compare the OEM and native coreboot handoff states. See [build provenance](build-provenance.md).
+
+## Earlier OEM-GOP findings
 
 Windows boots on the NEC VersaPro VX-2, but the Intel UHD 620 (`8086:5917`) driver reports Code 43. The owner reports that both available Intel Windows drivers work under the original NEC BIOS; an older driver can cause `VIDEO_TDR_FAILURE` under Coreboot. Linux graphics acceleration works with the tested OEM-GOP configuration. The same Code 43 remained with the OEM GOP, matching OEM VBT and GOP, and with the legacy VGA option ROM embedded but not executed. The hypothesis that stale or mismatched GOP/VBT binaries explain the issue was not supported by the byte comparison and should not be repeated as an established cause.
 
-The current firmware uses Coreboot/FSP System Agent initialization and Coreboot's generic IGD OpRegion/ACPI path, then runs the Intel OEM GOP through EDK2. The OEM BIOS has additional System Agent PEI/DXE initialization and OEM ACPI graphics methods, including `SANV`/`IGDM`, a larger OpRegion declaration and an IGD `_DSM`. These are implementation differences, not proof that missing OEM AML or a particular FSP setting causes Code 43. The effective graphics state at Windows driver start (PCI configuration, OpRegion contents, GGC/DVMT/GGTT reservations, DMAR/VT-d, and the memory map after GOP) has not been captured as a matched OEM/Coreboot pair.
+The earlier OEM-GOP reference uses Coreboot/FSP System Agent initialization and Coreboot's generic IGD OpRegion/ACPI path, then runs the Intel OEM GOP through EDK2. The OEM BIOS has additional System Agent PEI/DXE initialization and OEM ACPI graphics methods, including `SANV`/`IGDM`, a larger OpRegion declaration and an IGD `_DSM`. These are implementation differences, not proof that missing OEM AML or a particular FSP setting causes Code 43. The effective graphics state at Windows driver start (PCI configuration, OpRegion contents, GGC/DVMT/GGTT reservations, DMAR/VT-d, and the memory map after GOP) has not been captured as a matched OEM/Coreboot pair.
 
 ## OEM binary comparison and legacy VBIOS test
 
