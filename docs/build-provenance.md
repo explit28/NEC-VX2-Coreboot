@@ -2,7 +2,18 @@
 
 This records the owner's tested ROMs and the sanitized configuration published in this repository. Neither ROM binary nor any proprietary firmware input is distributed here.
 
-## Latest tested serial/VBIOS ROM
+## Preferred native graphics notebook ROM (26.09-913)
+
+- Test date: 2026-11-29; full notebook, not TestMB.
+- SHA-256: `3b9f73822554fb55254bf2e3bc2c42bb1149b611479d646d1113e586cdb3469f`; size 16,777,216 bytes.
+- Reported source: `nec-vx2-igd-development`, HEAD `d409088c277026aa0adf4d11538f4a95e11d746d` plus local changes.
+- Native libgfxinit, generic EDK2 framebuffer graphics, original NEC notebook VBT, common 64 MiB DVMT default (runtime readback not supplied).
+- Official T480 legacy VBIOS build 1063, CBFS name `pci8086,0406.rom`, execution disabled. Generic IGD ACPI _ROM generator call added; runtime AML and Windows access remain unverified.
+- Build report confirms byte-identical notebook IFD/HAP, full ME and GbE compared with 26.09-911, and COM1 present in DSDT.
+- Owner reports successful hardware operation including display outputs; Windows graphics Code 43 persists. No individual final-run measurements supplied.
+- Exact config, source patch, build log and ROM remain local under NEC-VX2-Testbuild/. The public configuration and source overlay still reproduce the earlier reference below, not this build. No binary or proprietary blobs published.
+
+## Earlier tested serial/VBIOS ROM
 
 - Filename: `NEC-VX2-GOP-VBIOS-Serial-IMGU-Fix-26.09-911.rom` (local artifact only).
 - Size: 16,777,216 bytes (16 MiB).
