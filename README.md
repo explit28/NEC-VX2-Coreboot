@@ -12,7 +12,7 @@ The owner reports that the final `26.09-913` build boots Windows without the for
 
 ![NEC VersaPro VX-2 EDK2 boot manager](docs/images/NEC_VersaPro_VX-2_Coreboot_Bootmanager.jpg)
 
-The tested hardware is a Compal LA-C423P with an Intel Core i5-8250U, UHD 620 (`8086:5917`) and 16 MiB SPI flash. NVMe boot with a direct-plug M.2 2280 adapter marked `AM1SS000100` was reported on an earlier development build. See the [hardware compatibility matrix](Documentation/HARDWARE-COMPATIBILITY.md) for exact test scope.
+The tested hardware is a Compal LA-C423P with an Intel Core i5-8250U, UHD 620 (`8086:5917`) and 16 MiB SPI flash. NVMe boot with a direct-plug M.2 2280 adapter marked `AM1SS000100` was reported during development. The owner confirmed all listed VX-2 hardware and functional tests on stable firmware `26.09-913` on 2026-11-30. See the [hardware compatibility matrix](Documentation/HARDWARE-COMPATIBILITY.md) for exact test scope.
 
 ![Direct-plug NVMe caddy installed in the VX-2 drive bay](docs/images/vx2-nvme-installed.jpg)
 

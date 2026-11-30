@@ -1,6 +1,6 @@
 # Hardware compatibility
 
-The statuses distinguish the owner-tested stable reference from results reported for earlier development firmware. Earlier results are useful compatibility evidence, but they do not establish that each function was retested on the exact 26.09-913 ROM whose SHA-256 is published here.
+The owner confirmed all listed VX-2 hardware and functional tests on stable firmware `26.09-913` on 2026-11-30. Detailed independent logs are not included. Other board revisions and models remain outside the validated scope.
 
 | Platform or feature | Status | Evidence / limits |
 | --- | --- | --- |
@@ -8,23 +8,23 @@ The statuses distinguish the owner-tested stable reference from results reported
 | Coreboot boot logo in EDK2 | Confirmed on stable reference | Owner reports the Coreboot BMP appeared in the EDK2 boot screen. |
 | EDK2 ESC boot menu | Confirmed on stable reference | Owner reports the ESC boot menu works. |
 | Windows Intel UHD 620 Code 43 | Resolved on stable reference | Owner reports Code 43 disappeared on the final tested build. No single change is claimed as the proven sole cause. |
-| Internal eDP display | Earlier development test reported pass; stable-ROM-specific result not recorded | The precise image hash for that display test was not tied to the archived final ROM. |
-| External VGA | Earlier development test reported pass; stable-ROM-specific result not recorded | Do not infer compatibility for every VGA adapter or display. |
-| HDMI | Not confirmed on stable reference | No stable-reference HDMI result is recorded. |
-| Linux graphics acceleration | Earlier development test reported working; not confirmed on the stable ROM | Do not infer the same result for every distribution/kernel. |
+| Internal eDP display | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| External VGA | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| HDMI | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| Linux graphics acceleration | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
 | Windows boot | Confirmed by owner on stable reference | Windows Intel graphics Code 43 no longer appears. |
-| Linux boot | Reported on earlier development firmware; not reconfirmed on exact stable ROM | Stable-reference boot-menu use is confirmed separately above. |
-| NVMe and SATA | Reported on earlier development firmware; not reconfirmed on exact stable ROM | Drive models and runtime results for the reference ROM are not recorded. |
-| USB 2.0 and USB SuperSpeed | Reported on earlier development firmware; not reconfirmed on exact stable ROM | Port-by-port results for the stable ROM are unavailable. |
-| Firmware keyboard input | Reported on earlier development firmware; not reconfirmed on exact stable ROM |  |
-| Ethernet, audio and Bluetooth | Reported on earlier development firmware; not reconfirmed on exact stable ROM |  |
-| Internal WLAN with retrofitted Intel AX200 | Reported on earlier development firmware, including resume; not reconfirmed on exact stable ROM | This does not establish compatibility with the original WLAN module or other cards. |
-| Suspend/resume | Reported on earlier development firmware; not reconfirmed on exact stable ROM |  |
-| Secure Boot setting persistence | Reported on earlier development firmware; not reconfirmed on exact stable ROM |  |
-| TPM 2.0 detection under Linux | Reported on earlier development firmware; not reconfirmed on exact stable ROM |  |
-| Battery operation and charging | Reported on earlier development firmware; not reconfirmed on exact stable ROM |  |
-| SD card data transfer | Reported on earlier development firmware; not reconfirmed on exact stable ROM |  |
-| 32-bit CardBus and 16-bit PCMCIA data transfer | Reported on earlier development firmware; not reconfirmed on exact stable ROM | Reported under Linux and Windows. |
-| COM1 OS enumeration and serial I/O | Earlier Windows operation and Linux detection reported; not reconfirmed on exact stable ROM | The ACPI device is present in the stable source. Linux serial I/O and final-ROM runtime results are not separately confirmed. |
-| iPXE network boot | Payload/module included; live network boot not confirmed | Presence in the EDK2 build is not a hardware test. |
+| Linux boot | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| NVMe and SATA | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| USB 2.0 and USB SuperSpeed | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| Firmware keyboard input | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| Ethernet, audio and Bluetooth | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| Internal WLAN with retrofitted Intel AX200 | Confirmed on stable reference | Tested with retrofitted AX200; other WLAN cards are not covered. |
+| Suspend/resume | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| Secure Boot setting persistence | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| TPM 2.0 detection under Linux | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| Battery operation and charging | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| SD card data transfer | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| 32-bit CardBus and 16-bit PCMCIA data transfer | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| COM1 OS enumeration and serial I/O | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
+| iPXE network boot | Confirmed on stable reference | Owner-confirmed live network boot. |
 | Other NEC VersaPro models, panel SKUs, memory options or board revisions | Not tested | This port targets the VX-2 / LA-C423P only. |
