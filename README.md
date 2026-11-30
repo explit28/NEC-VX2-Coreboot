@@ -4,7 +4,13 @@ The current hardware-tested stable firmware for the NEC VersaPro VX-2 / Compal L
 
 The Coreboot port was developed and tested on physical NEC VersaPro VX-2 hardware by [ExPLIT](https://github.com/explit28).
 
-The package contains no complete firmware ROM or proprietary firmware binaries. It includes checksums, the public configuration, minimal defconfig, source patches, screenshots, and build and extraction instructions. Obtain each firmware input from a source you are authorized to use.
+The package contains no complete firmware ROM or proprietary firmware binaries. It includes checksums, the public configuration, minimal defconfig, source patches, screenshots, and build and extraction instructions. 
+
+**Mandatory: Before flashing Coreboot, create and verify a complete 16 MiB SPI flash dump of the original NEC firmware from your own target VX-2 mainboard. The Intel Flash Descriptor, Intel ME region, GbE region and original NEC VBT must be extracted from this dump. Never substitute these board-specific blobs with files or a full ROM dump from another notebook or testboard. Keep the original dump as your recovery backup.**
+
+The ThinkPad T480 legacy VBIOS (Build 1063) is a separate firmware input, extracted from the Lenovo T480 firmware package. Intel FSP and microcode are obtained through the pinned Coreboot submodules.
+
+See the [firmware input extraction guide](Documentation/BLOB-EXTRACTION.md) before building.
 
 
 

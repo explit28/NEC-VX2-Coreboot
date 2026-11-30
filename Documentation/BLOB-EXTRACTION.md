@@ -1,25 +1,31 @@
 # Firmware input extraction and checksums
 
-This source package contains no full ROM or proprietary firmware binaries. Obtain only files you are authorized to use. Keep source images read-only and extract into a disposable directory. The candidate must use the validated product-target inputs and match `../reference/firmware-input-sha256.txt`; do not change flash regions or HAP state during the build.
+This source package contains no full ROM or proprietary firmware binaries. 
 
-| Input | Authorized source / extraction | Required Coreboot path |
+**Mandatory: Before flashing Coreboot, create and verify a complete 16 MiB SPI flash dump of the original NEC firmware from your own target VX-2 mainboard. The Intel Flash Descriptor, Intel ME region, GbE region and original NEC VBT must be extracted from this dump. Never substitute these board-specific blobs with files or a full ROM dump from another notebook or testboard. Keep the original dump as your recovery backup.**
+
+The ThinkPad T480 legacy VBIOS (Build 1063) is a separate firmware input, extracted from the Lenovo T480 firmware package. Intel FSP and microcode are obtained through the pinned Coreboot submodules.
+
+Keep your original dump read-only and extract into a separate directory. Verify the dump size and consistency with repeated reads before extraction. Preserve the target board's flash layout and board-specific data. The checksums in `../reference/firmware-input-sha256.txt` identify the developer's tested reference inputs; board-specific blobs from your own VX-2 may legitimately differ. Do not copy reference blobs from another machine merely to match these hashes. Any intentional descriptor/HAP change must be understood and validated separately before building.
+
+| Input | Required source / extraction | Required Coreboot path |
 | --- | --- | --- |
-| `descriptor_hap.bin` | Extract the flash descriptor from the authorized VX-2 SPI image with `ifdtool -x`; use only the descriptor matching the reviewed SHA-256 and HAP state. | `3rdparty/blobs/mainboard/nec/vx-2/descriptor_hap.bin` |
-| `me.bin` | Extract the Intel ME region from the same authorized VX-2 SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/me.bin` |
+| `descriptor_hap.bin` | Extract the flash descriptor from your own target VX-2 full SPI dump with `ifdtool -x`; use only the descriptor matching the reviewed SHA-256 and HAP state. | `3rdparty/blobs/mainboard/nec/vx-2/descriptor_hap.bin` |
+| `me.bin` | Extract the Intel ME region from the same full SPI dump of your own VX-2 with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/me.bin` |
 | `gbe.bin` | Extract the GbE region from the same authorized VX-2 SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/gbe.bin` |
-| `IntelGopVbt.bin` | Extract the raw NEC VBT section with GUID `878AC2CC-5343-46F2-B563-51F89DAF56BA` using UEFIExtract. | `3rdparty/blobs/mainboard/nec/vx-2/IntelGopVbt.bin` |
+| `IntelGopVbt.bin` | From your own VX-2 original firmware dump, extract the raw NEC VBT section with GUID `878AC2CC-5343-46F2-B563-51F89DAF56BA` using UEFIExtract. | `3rdparty/blobs/mainboard/nec/vx-2/IntelGopVbt.bin` |
 | `pci8086,0406.rom` | Extract the 64 KiB Legacy VBIOS Build 1063 from an authorized Lenovo T480 firmware package. | `3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom` |
 | Kaby Lake FSP | Use the Coreboot FSP submodule revision listed in `../reference/submodule-revisions.txt`. | `3rdparty/fsp/KabylakeFspBinPkg/Fsp.fd` |
 | Intel microcode | Use the pinned Coreboot microcode submodule. Candidate microcode content hashes and the combined CBFS blob hash are recorded in the local build report. | Paths listed in `../reference/firmware-input-sha256.txt` |
 
-Example extraction from an authorized SPI image:
+Example extraction from your own verified 16 MiB original VX-2 SPI dump:
 
 ```sh
 mkdir extracted
 cd extracted
-ifdtool -x /path/to/authorized-vx2-spi-image.rom
+ifdtool -x /path/to/your-own-vx2-full-dump.rom
 ```
 
-`ifdtool` output names vary by version. Confirm region boundaries and verify every extracted file against the checksum list. If the descriptor's checksum or HAP state differs, stop and resolve the source; do not alter it to make the build proceed.
+`ifdtool` output names vary by version. Confirm region boundaries and record SHA-256 checksums of your extracted files. Compare them with the reference list for diagnostic purposes, not as a requirement for machine-specific data to be identical. If the flash layout or HAP state differs from the intended build configuration, investigate before proceeding. Never change a blob simply to force a checksum match.
 
 The separate testboard files `descriptor_testmb_hap.bin`, `gbe_testmb.bin` and `me_testmb.bin` are not included or used for this candidate. Do not mix them with product notebook inputs. Do not put a source SPI image, extracted blob, OEM key, UUID, or device-specific identity value in a public update package.

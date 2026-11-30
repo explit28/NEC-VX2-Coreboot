@@ -25,7 +25,7 @@ The complete current series is listed in ../reference/gerrit-commit-list.txt. Th
 
 ## Firmware inputs
 
-Follow BLOB-EXTRACTION.md to obtain authorized inputs. The checksum list is ../reference/firmware-input-sha256.txt. Proprietary firmware files are deliberately not included in the package. This candidate was built with the same target NEC Descriptor/HAP, ME, GbE, FSP, NEC VBT and T480 Legacy VBIOS bytes as the verified BASIS ROM. No testboard-specific descriptor, ME or GbE input was used.
+Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building, create and verify a full 16 MiB original SPI flash dump from your own target NEC VX-2 mainboard. Extract its Flash Descriptor, Intel ME, GbE and NEC VBT from that dump; do not use board-specific blobs from another unit. The T480 legacy VBIOS and pinned FSP/microcode are separate inputs. Keep your original dump for recovery. The reference checksum list is ../reference/firmware-input-sha256.txt; machine-specific inputs may legitimately differ from the developer's reference. Proprietary firmware files are deliberately not included in the package. This candidate was built with the same target NEC Descriptor/HAP, ME, GbE, FSP, NEC VBT and T480 Legacy VBIOS bytes as the verified BASIS ROM. No testboard-specific descriptor, ME or GbE input was used.
 
 ## Configuration
 
