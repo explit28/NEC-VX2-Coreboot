@@ -1,0 +1,5 @@
+# Local coreboot build output and externally supplied firmware
+.config
+/build/
+/payloads/UEFIPAYLOAD.fd
+/3rdparty/blobs/mainboard/nec/vx-2/
