@@ -8,7 +8,7 @@ This source package contains no full ROM or proprietary firmware binaries. Obtai
 | `me.bin` | Extract the Intel ME region from the same authorized VX-2 SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/me.bin` |
 | `gbe.bin` | Extract the GbE region from the same authorized VX-2 SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/gbe.bin` |
 | `IntelGopVbt.bin` | Extract the raw NEC VBT section with GUID `878AC2CC-5343-46F2-B563-51F89DAF56BA` using UEFIExtract. | `3rdparty/blobs/mainboard/nec/vx-2/IntelGopVbt.bin` |
-| `T480-LegacyVideoRom.rom` | Extract the 64 KiB Legacy VBIOS Build 1063 from an authorized Lenovo T480 firmware package. | `3rdparty/blobs/mainboard/nec/vx-2/T480-LegacyVideoRom.rom` |
+| `pci8086,0406.rom` | Extract the 64 KiB Legacy VBIOS Build 1063 from an authorized Lenovo T480 firmware package. | `3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom` |
 | Kaby Lake FSP | Use the Coreboot FSP submodule revision listed in `../reference/submodule-revisions.txt`. | `3rdparty/fsp/KabylakeFspBinPkg/Fsp.fd` |
 | Intel microcode | Use the pinned Coreboot microcode submodule. Candidate microcode content hashes and the combined CBFS blob hash are recorded in the local build report. | Paths listed in `../reference/firmware-input-sha256.txt` |
 
