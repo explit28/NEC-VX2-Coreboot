@@ -1,7 +1,0 @@
-The public full configuration was compared symbol-by-symbol with the saved stable `Reference/final.config`. All 936 Kconfig symbols were compared; exactly three values were normalized for public distribution and relocation:
-
-- `CONFIG_MAINBOARD_SERIAL_NUMBER` is blank (`""`).
-- `CONFIG_PAYLOAD_FILE` uses the relocatable `$(obj)/UEFIPAYLOAD.fd` path.
-- `CONFIG_VGA_BIOS_FILE` uses the repository-relative board blob path.
-
-All other symbols match the stable saved configuration. The minimal defconfig also has an empty serial value and repository-relative input paths.

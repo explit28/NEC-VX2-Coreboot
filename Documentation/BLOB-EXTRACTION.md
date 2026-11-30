@@ -1,18 +1,18 @@
 # Firmware input extraction and checksums
 
-The public source package contains no full ROM or proprietary firmware binaries. Obtain and use the inputs below only from authorized sources, and respect the source license and redistribution terms. Use a disposable extraction directory and keep the original firmware image read-only.
+This source package contains no full ROM or proprietary firmware binaries. Obtain only files you are authorized to use. Keep source images read-only and extract into a disposable directory. The candidate must use the validated product-target inputs and match `../reference/firmware-input-sha256.txt`; do not change flash regions or HAP state during the build.
 
 | Input | Authorized source / extraction | Required Coreboot path |
 | --- | --- | --- |
-| `descriptor_hap.bin` | Extract the flash descriptor from the VX-2 SPI image with `ifdtool -x`; set the HAP bit with `ifdtool -M 1 -O descriptor_hap.bin descriptor.bin`. | `3rdparty/blobs/mainboard/nec/vx-2/descriptor_hap.bin` |
-| `me.bin` | Extract the Intel ME region from the same authorized SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/me.bin` |
-| `gbe.bin` | Extract the GbE region from the same authorized SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/gbe.bin` |
+| `descriptor_hap.bin` | Extract the flash descriptor from the authorized VX-2 SPI image with `ifdtool -x`; use only the descriptor matching the reviewed SHA-256 and HAP state. | `3rdparty/blobs/mainboard/nec/vx-2/descriptor_hap.bin` |
+| `me.bin` | Extract the Intel ME region from the same authorized VX-2 SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/me.bin` |
+| `gbe.bin` | Extract the GbE region from the same authorized VX-2 SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/gbe.bin` |
 | `IntelGopVbt.bin` | Extract the raw NEC VBT section with GUID `878AC2CC-5343-46F2-B563-51F89DAF56BA` using UEFIExtract. | `3rdparty/blobs/mainboard/nec/vx-2/IntelGopVbt.bin` |
-| `LegacyVideoRom.rom` | Extract the 64 KiB Legacy VBIOS Build 1063 from the authorized Lenovo T480 firmware package. | `3rdparty/blobs/mainboard/nec/vx-2/LegacyVideoRom.rom` |
-| Kaby Lake FSP | Use the Coreboot FSP submodule at the commit in `../reference/source-revisions.txt`. | `3rdparty/fsp/KabylakeFspBinPkg/Fsp.fd` |
-| Intel microcode | Use the Coreboot microcode submodule at the pinned commit; the final build uses signatures `06-4e-03`, `06-8e-09` and `06-8e-0a`. | Paths listed in `../reference/blob-sha256.txt` |
+| `T480-LegacyVideoRom.rom` | Extract the 64 KiB Legacy VBIOS Build 1063 from an authorized Lenovo T480 firmware package. | `3rdparty/blobs/mainboard/nec/vx-2/T480-LegacyVideoRom.rom` |
+| Kaby Lake FSP | Use the Coreboot FSP submodule revision listed in `../reference/submodule-revisions.txt`. | `3rdparty/fsp/KabylakeFspBinPkg/Fsp.fd` |
+| Intel microcode | Use the pinned Coreboot microcode submodule. Candidate microcode content hashes and the combined CBFS blob hash are recorded in the local build report. | Paths listed in `../reference/firmware-input-sha256.txt` |
 
-Example descriptor/region extraction:
+Example extraction from an authorized SPI image:
 
 ```sh
 mkdir extracted
@@ -20,4 +20,6 @@ cd extracted
 ifdtool -x /path/to/authorized-vx2-spi-image.rom
 ```
 
-`ifdtool` filenames vary by version. Check region boundaries and verify all extracted files against `../reference/blob-sha256.txt`. Do not put a source SPI image, extracted blob, OEM key, UUID, or device-specific identity value in a public update package.
+`ifdtool` output names vary by version. Confirm region boundaries and verify every extracted file against the checksum list. If the descriptor's checksum or HAP state differs, stop and resolve the source; do not alter it to make the build proceed.
+
+The separate testboard files `descriptor_testmb_hap.bin`, `gbe_testmb.bin` and `me_testmb.bin` are not included or used for this candidate. Do not mix them with product notebook inputs. Do not put a source SPI image, extracted blob, OEM key, UUID, or device-specific identity value in a public update package.

@@ -1,5 +1,19 @@
+From 215c0f786e71c9d3e63d2b7054697c72b54bdcba Mon Sep 17 00:00:00 2001
+From: Pawel Radomychelski <explit@mailbox.org>
+Date: Mon, 30 Nov 2026 14:32:29 +0100
+Subject: [PATCH 1/3] device/cardbus: Program bridge window limit registers
+
+Treat the four CardBus I/O and memory windows as bridge resources so
+the allocator accounts for downstream requirements. Program each window
+limit before its base, validate the 32-bit range and close unassigned
+windows.
+
+Change-Id: I9a9247b7294720b599f0af9e9f421c1186163093
+Signed-off-by: Pawel Radomychelski <explit@mailbox.org>
+AI-generated
+
 diff --git a/src/device/cardbus_device.c b/src/device/cardbus_device.c
-index 876a001878..4f52cf8d9c 100644
+index 2eb070e7e1..162b2862ad 100644
 --- a/src/device/cardbus_device.c
 +++ b/src/device/cardbus_device.c
 @@ -20,6 +20,24 @@
@@ -45,7 +59,7 @@ index 876a001878..4f52cf8d9c 100644
  
  	/* Initialize the I/O space constraints on the current bus. */
  	cardbus_record_bridge_resource(dev, moving, CARDBUS_IO_SIZE,
-@@ -76,28 +94,24 @@ void cardbus_read_resources(struct device *dev)
+@@ -76,7 +94,7 @@ void cardbus_read_resources(struct device *dev)
  	/* See which bridge I/O resources are implemented. */
  	moving_base = pci_moving_config32(dev, PCI_CB_IO_BASE_1);
  	moving_limit = pci_moving_config32(dev, PCI_CB_IO_LIMIT_1);
@@ -54,22 +68,7 @@ index 876a001878..4f52cf8d9c 100644
  
  	/* Initialize the I/O space constraints on the current bus. */
  	cardbus_record_bridge_resource(dev, moving, CARDBUS_IO_SIZE,
- 				       PCI_CB_IO_BASE_1, IORESOURCE_IO);
- 
--	/* Match the OEM CardBus window order on the NEC VersaPro VX-2. */
-+	/* If I can, enable prefetch for mem0. */
- 	ctl = pci_read_config16(dev, PCI_CB_BRIDGE_CONTROL);
- 	ctl &= ~PCI_CB_BRIDGE_CTL_PREFETCH_MEM0;
- 	ctl &= ~PCI_CB_BRIDGE_CTL_PREFETCH_MEM1;
--	if (CONFIG(BOARD_NEC_VERSAPRO_VX2) &&
--	    dev->vendor == 0x1217 && dev->device == 0x8134)
--		ctl |= PCI_CB_BRIDGE_CTL_PREFETCH_MEM1;
--	else
--		ctl |= PCI_CB_BRIDGE_CTL_PREFETCH_MEM0;
-+	ctl |= PCI_CB_BRIDGE_CTL_PREFETCH_MEM0;
- 	pci_write_config16(dev, PCI_CB_BRIDGE_CONTROL, ctl);
- 	ctl = pci_read_config16(dev, PCI_CB_BRIDGE_CONTROL);
- 
+@@ -93,7 +111,7 @@ void cardbus_read_resources(struct device *dev)
  	/* See which bridge memory resources are implemented. */
  	moving_base = pci_moving_config32(dev, PCI_CB_MEMORY_BASE_0);
  	moving_limit = pci_moving_config32(dev, PCI_CB_MEMORY_LIMIT_0);
@@ -78,7 +77,7 @@ index 876a001878..4f52cf8d9c 100644
  
  	/* Initialize the memory space constraints on the current bus. */
  	type = IORESOURCE_MEM;
-@@ -109,18 +123,129 @@ void cardbus_read_resources(struct device *dev)
+@@ -105,7 +123,7 @@ void cardbus_read_resources(struct device *dev)
  	/* See which bridge memory resources are implemented. */
  	moving_base = pci_moving_config32(dev, PCI_CB_MEMORY_BASE_1);
  	moving_limit = pci_moving_config32(dev, PCI_CB_MEMORY_LIMIT_1);
@@ -86,18 +85,13 @@ index 876a001878..4f52cf8d9c 100644
 +	moving = moving_base & moving_limit & PCI_CB_MEMORY_RANGE_MASK;
  
  	/* Initialize the memory space constraints on the current bus. */
--	type = IORESOURCE_MEM;
--	if (ctl & PCI_CB_BRIDGE_CTL_PREFETCH_MEM1)
--		type |= IORESOURCE_PREFETCH;
  	cardbus_record_bridge_resource(dev, moving, CARDBUS_MEM_SIZE,
--				       PCI_CB_MEMORY_BASE_1, type);
-+				       PCI_CB_MEMORY_BASE_1, IORESOURCE_MEM);
- 
+@@ -114,6 +132,120 @@ void cardbus_read_resources(struct device *dev)
  	compact_resources(dev);
  }
  
 +static void cardbus_disable_window(struct device *dev,
-+				  const struct cardbus_window *window,
++				   const struct cardbus_window *window,
 +				  struct resource *resource)
 +{
 +	u32 base = resource->limit & window->address_mask;
@@ -213,38 +207,15 @@ index 876a001878..4f52cf8d9c 100644
  void cardbus_enable_resources(struct device *dev)
  {
  	u16 ctrl;
-@@ -138,31 +263,6 @@ void cardbus_enable_resources(struct device *dev)
- 	pci_dev_enable_resources(dev);
- }
+@@ -133,7 +265,7 @@ void cardbus_enable_resources(struct device *dev)
  
--static void cardbus_set_resources(struct device *dev)
--{
--	static const unsigned int window_bases[] = {
--		PCI_CB_MEMORY_BASE_0,
--		PCI_CB_MEMORY_BASE_1,
--		PCI_CB_IO_BASE_0,
--		PCI_CB_IO_BASE_1,
--	};
--
--	pci_dev_set_resources(dev);
--
--	if (!CONFIG(BOARD_NEC_VERSAPRO_VX2) ||
--	    dev->vendor != 0x1217 || dev->device != 0x8134)
--		return;
--
--	for (unsigned int i = 0; i < ARRAY_SIZE(window_bases); i++) {
--		const struct resource *res = probe_resource(dev, window_bases[i]);
--
--		if (!res || !res->size || !(res->flags & IORESOURCE_STORED))
--			continue;
--
--		pci_write_config32(dev, window_bases[i] + 4, resource_end(res));
--	}
--}
--
  struct device_operations default_cardbus_ops_bus = {
  	.read_resources   = cardbus_read_resources,
- 	.set_resources    = cardbus_set_resources,
+-	.set_resources    = pci_dev_set_resources,
++	.set_resources    = cardbus_set_resources,
+ 	.enable_resources = cardbus_enable_resources,
+ 	.scan_bus         = pci_scan_bridge,
+ 	.reset_bus        = pci_bus_reset,
 diff --git a/src/include/device/cardbus.h b/src/include/device/cardbus.h
 index 056e6acf36..2a2d5e9971 100644
 --- a/src/include/device/cardbus.h
@@ -291,3 +262,6 @@ index 970e83d818..80a9e5f69e 100644
  	.enable_resources	= cardbus_enable_resources,
  	.init			= 0,
  	.scan_bus		= pci_scan_bridge,
+-- 
+2.43.0
+

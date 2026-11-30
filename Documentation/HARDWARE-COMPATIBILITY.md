@@ -1,10 +1,10 @@
 # Hardware compatibility
 
-**Tested firmware:** coreboot `26.09-913` · **Tested system:** NEC VersaPro VX-2 / Compal LA-C423P · **Confirmation:** 2026-11-30.
+**Tested firmware:** coreboot `26.09-928` · **Tested system:** NEC VersaPro VX-2 / Compal LA-C423P · **Confirmation:** 2026-11-30.
 
 ✅ Working (owner-confirmed) · ❓ Further testing required · ⚠️ Limitation · — Not separately confirmed / not applicable.
 
-The owner confirmed the previously listed VX-2 hardware and functional tests on the stable build, except HDMI video output, which requires further investigation. For hardware previously reported without an OS-specific split, the two checkmarks reflect that broad confirmation rather than separately archived Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
+The owner confirmed successful hardware testing of 26.09-928 on 2026-11-30 after flashing the SHA-identified ROM, retaining the previously documented functionality of 26.09-913. HDMI video output remains a known open issue. Individual new-build test logs were not supplied; the existing per-function and OS-specific evidence limits are retained. For hardware previously reported without an OS-specific split, the two checkmarks reflect that broad confirmation rather than separately archived Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
 
 ## Linux and Windows hardware test matrix
 
@@ -56,3 +56,8 @@ The owner confirmed the previously listed VX-2 hardware and functional tests on 
 ## Test scope
 
 Other NEC models, board revisions, panel SKUs, memory options and untested WLAN cards are not covered. TPM measured boot and individual TPM command tests are not separately documented. Individual port speeds, device models and OS-specific logs are not included for every test. Earlier results and failed approaches are preserved in the [historical test matrix](https://github.com/explit28/NEC-VX2-Coreboot/blob/31215e6668f20976f60a26c9421431d1f3354091/docs/test-matrix.md) and [Problems and solutions](PROBLEMS-AND-SOLUTIONS.md).
+
+
+## Stable release 26.09-928
+
+ROM SHA-256: `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`. The owner confirmed successful hardware testing after flashing on 2026-11-30. The previous 26.09-913 ROM remains the protected recovery and comparison reference. See the [hardware test procedure](UPSTREAM-HARDWARE-TEST-PLAN.md) for future regression tests; its original per-check log template does not constitute a separate set of recorded test results.

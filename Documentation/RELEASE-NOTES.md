@@ -1,16 +1,11 @@
-# NEC VersaPro VX-2 — Stable Release 26.09
+# Stable project release 26.09-928 — 2026-11-30
 
-Reference firmware version: `26.09-913`  
-Coreboot source commit: `d409088c277026aa0adf4d11538f4a95e11d746d`  
-Tested ROM SHA-256: see `../reference/ROM-SHA256.txt` (ROM not included).
+This source package rebases the NEC VersaPro VX-2 port onto official Coreboot main 54d8aa82a1963837c9c46e033f2995633604e428. It retains three logical commits: generic CardBus window programming, the NEC board port with COM1 ACPI, and generic Intel IGD ACPI _ROM.
 
-- Owner reports the Coreboot logo appears in the EDK2 boot screen and the ESC boot menu works.
-- Owner reports Windows Intel UHD 620 Code 43 is resolved on the final tested firmware. No single change is claimed as the sole cause.
-- Stable configuration uses libgfxinit, the NEC notebook VBT, the common 64 MiB DVMT setting, T480 Legacy VBIOS Build 1063 as a non-executed option ROM, and iPXE.
-- `CONFIG_EDK2_CUSTOM_BUILD_PARAMS` is empty. NEC panel/diagnostic DXEs and proprietary Intel GOP are not selected.
-- The complete EDK2 module list and CBFS inventory are included as reference text.
-- The listed VX-2 hardware and functional tests were confirmed by the owner on 2026-11-30, except HDMI video output, which remains under investigation.
+The release retains the effective 26.09-913 configuration and the SHA-verified target firmware inputs. It removes the historical forced SD bus number, 128 MiB DVMT override and EDK2 bootsplash dependency patch. COM1 is folded into the board commit. The generic IGD _ROM change remains independent.
 
-The package contains no complete ROM or proprietary firmware input binaries. Review `HARDWARE-COMPATIBILITY.md` for the scope of confirmed hardware results and scope limitations.
+The local fresh build produced a 16 MiB ROM with SHA-256 6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729. Critical flash regions, FMAP, DSDT, FSP-M/S, microcode, VBT and T480 Legacy VBIOS matched the protected BASIS image. The owner subsequently flashed this exact ROM and confirmed successful hardware testing on 2026-11-30. The release is stable for the tested VX-2 system; HDMI video output remains a known open issue.
 
-Patch series maintenance (2026-11-30): patch 0001 omits the experimental DVMT override; patch 0005 now contains only the generic IGD ACPI `_ROM` integration. The locally validated source tree `1ffcdf6987c77aa560d82709696b34584cf39190` matches the stable reference including its local source edits. No new firmware was built or flashed; the reference ROM and configurations are unchanged.
+Historical 26.09-913 Linux/Windows results, the Windows UHD 620 Code 43 troubleshooting history, screenshots and HDMI status remain preserved. The new hardware confirmation is owner-reported; individual new-build test logs were not separately supplied. The separate Roda RK9 build was not completed due to unavailable isolated x86_32 toolchain and matching iASL. The new common Intel FSP framebuffer HOB guard was identified as a potential runtime change during static review; no regression was reported in the tested VX-2. No single change is claimed as the proven sole cause of the earlier Windows graphics issue.
+
+This release publishes the exact three validated source patches and configurations without changing their bytes. The in-tree mainboard documentation in the original commit predates the new hardware test. The three commits are prepared for independent Gerrit review; this is not an official merged Coreboot release.

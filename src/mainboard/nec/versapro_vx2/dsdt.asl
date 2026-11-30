@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
  * NEC VersaPro VX-2 / LA-C423P
- * Experimental ACPI DSDT.
+ * Mainboard ACPI tables.
  * Minimal EC is included automatically by Skylake lpc.asl.
  * Battery, fan and hotkeys are not yet implemented.
  */
@@ -29,12 +29,9 @@ DefinitionBlock(
 		#include <drivers/intel/gma/acpi/default_brightness_levels.asl>
 	}
 
-#if CONFIG(NEC_VX2_IGD_OEM_COMPAT)
-	#include "acpi/igd-oem.asl"
-#else
 	Scope (\_SB.PCI0.GFX0)
 	{
-		/* Intel IGD power and mode notifications supported by the NEC BIOS. */
+		/* NEC IGD power and mode notifications from the tested BIOS. */
 		Method (_DSM, 4, Serialized)
 		{
 			If (Arg0 == ToUUID ("3e5b41c6-eb1d-4260-9d15-c71fbadae414") &&
@@ -54,8 +51,6 @@ DefinitionBlock(
 			Return (Buffer (One) { Zero })
 		}
 	}
-
-#endif
 
 	#include <southbridge/intel/common/acpi/sleepstates.asl>
 }

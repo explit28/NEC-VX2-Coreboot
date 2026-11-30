@@ -1,5 +1,0 @@
-# EDK2 integration evidence
-
-The final reference build log records `BOOTSPLASH_IMAGE=TRUE`, `BOOT_MANAGER_ESCAPE=TRUE`, and `NETWORK_IPXE=TRUE`. The final EDK2 build report contains 100 module summaries; the list in this directory matches each name and INF path in the report. It includes `LogoDxe` and `BootSplashConfigDxe`. It contains no NEC panel, NEC diagnostic, or IntelGop module.
-
-The final CBFS inventory includes the NEC VBT and a PCI option ROM, without an Intel GOP driver entry. The tested EDK2 payload SHA-256 is `7d585195a8470b85d1f5422c91765fa66c35f95f860d1c69d14612b22a76c87f`. `CONFIG_EDK2_CUSTOM_BUILD_PARAMS` is empty in the published full configuration.

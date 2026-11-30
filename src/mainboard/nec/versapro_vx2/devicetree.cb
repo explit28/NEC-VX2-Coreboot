@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # NEC VersaPro VX-2 / LA-C423P
-# Experimental configuration
-
 chip soc/intel/skylake
 	# External USB 2.0 ports. Overcurrent mapping from NEC BIOS 1.21.
 	# Use provisional PHY tuning until the OEM values are verified.
@@ -27,15 +25,15 @@ chip soc/intel/skylake
 		device ref igpu on
 			subsystemid 0x17aa 0x60cf
 			register "gfx" = "GMA_STATIC_DISPLAYS(0)"
-            register "panel_cfg" = "{
-                .up_delay_ms = 200,
-                .down_delay_ms = 50,
-                .cycle_delay_ms = 600,
-                .backlight_on_delay_ms = 1,
-                .backlight_off_delay_ms = 200,
-                .backlight_pwm_hz = 200,
-            }"
-        end
+			register "panel_cfg" = "{
+				.up_delay_ms = 200,
+				.down_delay_ms = 50,
+				.cycle_delay_ms = 600,
+				.backlight_on_delay_ms = 1,
+				.backlight_off_delay_ms = 200,
+				.backlight_pwm_hz = 200,
+			}"
+		end
 		device ref sa_thermal on end
 		device ref imgu off end
 		device ref thermal on end
@@ -61,7 +59,7 @@ chip soc/intel/skylake
 			register "PcieRpClkSrcNumber[4]" = "5"
 		end
 		device ref pcie_rp9 on end
-		# OEM PCI/ACPI identify the SD reader at 00:1d.3 (pcie_rp12).
+		# SD card reader: the OEM PCI dump and ACPI _ADR identify 00:1d.3.
 		device ref pcie_rp12 on
 			register "PcieRpClkReqSupport[11]" = "true"
 			register "PcieRpClkReqNumber[11]" = "2"

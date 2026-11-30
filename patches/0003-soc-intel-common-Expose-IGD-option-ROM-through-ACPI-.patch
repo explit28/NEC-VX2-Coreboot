@@ -1,0 +1,38 @@
+From c97f6753acf054d855a0daf51964af50e275d4da Mon Sep 17 00:00:00 2001
+From: Pawel Radomychelski <explit@mailbox.org>
+Date: Mon, 30 Nov 2026 12:23:19 +0100
+Subject: [PATCH 3/3] soc/intel/common: Expose IGD option ROM through ACPI _ROM
+
+The Intel graphics ACPI callback replaces generic PCI ACPI handling,
+which emits the option-ROM _ROM method. Call pci_rom_ssdt() from the
+common IGD callback to expose the option ROM through ACPI without
+executing it.
+
+Change-Id: I1bcec5c3098194c41a76f0f15f587591d389de6c
+Signed-off-by: Pawel Radomychelski <explit@mailbox.org>
+AI-generated
+
+diff --git a/src/soc/intel/common/block/graphics/graphics.c b/src/soc/intel/common/block/graphics/graphics.c
+index ac0755532f..5c561828c3 100644
+--- a/src/soc/intel/common/block/graphics/graphics.c
++++ b/src/soc/intel/common/block/graphics/graphics.c
+@@ -6,6 +6,7 @@
+ #include <device/mmio.h>
+ #include <device/pci.h>
+ #include <device/pci_ids.h>
++#include <device/pci_rom.h>
+ #include <drivers/intel/gma/i915.h>
+ #include <drivers/intel/gma/libgfxinit.h>
+ #include <drivers/intel/gma/opregion.h>
+@@ -196,6 +197,8 @@ static void gma_generate_ssdt(const struct device *device)
+ {
+ 	const struct i915_gpu_controller_info *gfx = intel_igd_get_controller_info(device);
+ 
++	pci_rom_ssdt(device);
++
+ 	if (gfx)
+ 		drivers_intel_gma_displays_ssdt_generate(gfx);
+ }
+-- 
+2.43.0
+

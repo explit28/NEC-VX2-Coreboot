@@ -1,0 +1,15 @@
+EDK2 firmware volume and payload comparison
+
+BASIS UEFIPAYLOAD.fd: 10485760 bytes, SHA-256 7d585195a8470b85d1f5422c91765fa66c35f95f860d1c69d14612b22a76c87f
+Fresh candidate UEFIPAYLOAD.fd: 10485760 bytes, SHA-256 191a9132bc71292e0c7076fe4e15571ac11109cfb62946d1211da366d1b8314a
+Both are 10,485,760 bytes. Whole-FV hashes differ due to newly built binary/debug metadata and output path.
+
+The current EDK2 build report and saved BASIS module inventory have the same 100 module Name/INF pairs. The current UEFIPAYLOAD.txt contains 96 GUID-bearing Module Summary records. FFS GUIDs found in both actual payloads: 90; BASIS-only: 0; candidate-only: 0. No module GUID was added or removed between payloads. The module-name list is nec-vx2-final-edk2-module-list.txt.
+
+Across the 90 matching GUID-bearing modules, .text sections match: 90/90. Relocation sections match for 82 modules where present. Resource sections match for 2/2 modules where present. Non-code .data sections differ in 90 modules; prior paired-FV analysis attributes full-file differences to build-path/debug metadata. Candidate LogoDxe was compared directly: .text, .rsrc and .reloc match; its .rsrc SHA-256 is 79f01eb2e16a841b4ba87d4a361f95f4f45940aa8d747d7b1df42e08058edccf, while .data differs.
+
+Logo evidence: the fresh build log records ImageMagick converting Documentation/coreboot_logo.bmp into the EDK2 BMP3 input. Source BMP SHA-256: 8afa600bb6167c995c71cabe675dd3357a7fbc334736a5ebb15fe32de9e0664d. Converted Logo.bmp SHA-256: 6e5a6722955e4f78d947654630f27ff833703fbc04776ffed963c96617f6bb2a. LogoDxe INF was built; its FFS GUID f74d20ee-37e7-48fc-97f7-9b1047749c69 occurs in both payloads at offset 0x4f7f40, file size 168058.
+
+Shell, BootManagerMenuApp, SecureBootConfigDxe and UefiPxeBcDxe/iPXE are present in the candidate build report. PcdBootManagerEscape is 1. The full candidate UEFIPAYLOAD.fd is embedded byte-for-byte in the Coreboot fallback/payload at offset 8192. CONFIG_EDK2_CBFS_ASSETS is unset.
+
+The above comparisons were made before hardware testing. The owner subsequently confirmed successful hardware testing of 26.09-928 on 2026-11-30; individual runtime test logs were not supplied with this package.

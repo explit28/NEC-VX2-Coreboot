@@ -1,0 +1,651 @@
+From 56427ca99827af4957641cda8013758c44976d63 Mon Sep 17 00:00:00 2001
+From: Pawel Radomychelski <explit@mailbox.org>
+Date: Mon, 30 Nov 2026 14:33:46 +0100
+Subject: [PATCH 2/3] mb/nec: Add support for VersaPro VX-2
+
+Add NEC VersaPro VX-2 support for Compal LA-C423P, including board
+GPIO and EC setup, storage, USB, SD and CardBus routing, and the IGD
+subsystem ID. Keep the COM1 ACPI resources and shared Skylake/Kaby
+Lake 64 MiB DVMT default.
+
+Document the tested reference separately from this untested upstream
+build.
+
+Change-Id: Ic47966b6d08122709f3d73ad5c3634956e62dcc8
+Signed-off-by: Pawel Radomychelski <explit@mailbox.org>
+AI-generated
+
+diff --git a/Documentation/mainboard/index.md b/Documentation/mainboard/index.md
+index 4d978a1ffd..57f0d662ce 100644
+--- a/Documentation/mainboard/index.md
++++ b/Documentation/mainboard/index.md
+@@ -297,6 +297,14 @@ MS-7707 <msi/ms7707/ms7707.md>
+ MS-7D98 <msi/ms7d98/ms7d98.md>
+ ```
+ 
++## NEC
++
++```{toctree}
++:maxdepth: 1
++
++VersaPro VX-2 <nec/versapro_vx2.md>
++```
++
+ ## OCP
+ 
+ ```{toctree}
+diff --git a/Documentation/mainboard/nec/versapro_vx2.md b/Documentation/mainboard/nec/versapro_vx2.md
+new file mode 100644
+index 0000000000..6647ec2f9e
+--- /dev/null
++++ b/Documentation/mainboard/nec/versapro_vx2.md
+@@ -0,0 +1,57 @@
++# NEC VersaPro VX-2
++
++The NEC VersaPro VX-2 uses the Compal LA-C423P mainboard, an Intel Core
++i5-8250U processor, Intel UHD Graphics 620, and two DDR4 SO-DIMM slots.
++The SPI flash is a 16 MiB Winbond W25Q128BV.
++
++## Tested reference firmware
++
++The last hardware-tested reference image available for this port is
++coreboot 26.09-913, SHA-256
++`1d551f077da81b689457b4d51d76399f901572e9b097ec81c930b30775d1759c`.
++The image itself is not distributed here. The owner reports that Linux and
++Windows work with this image and that Windows Intel UHD 620 Code 43 is no
++longer present. This image includes native libgfxinit, the NEC VBT, a
++non-executed ThinkPad T480 Legacy VBIOS Build 1063, EDK2, the coreboot logo,
++and the ESC boot manager.
++
++The result is recorded for that exact image. It does not isolate the cause
++of the earlier Windows graphics failure to a single source or configuration
++change. The current upstream review source is newer; its test ROM has not
++been flashed or hardware-tested.
++
++Earlier development images with OEM GOP reported Windows Code 43 and, with
++the NEC driver, `VIDEO_TDR_FAILURE`. These are historical results and do
++not describe the tested 26.09-913 reference image.
++
++## Board support
++
++The port preserves the tested board GPIO, EC, memory and device-tree setup.
++The O2Micro CardBus controller setup is board-scoped. Shared CardBus window
++allocation and programming is kept in the generic coreboot device code. The
++SD reader remains on its OEM PCI path and uses normal dynamic PCI bus
++assignment; no fixed bus number is required.
++
++The board ACPI describes COM1 as a PNP0501 serial device with the OEM I/O
++range and IRQ. Runtime enumeration and serial I/O should be checked again
++on each newly built firmware image.
++
++## Hardware history and open items
++
++Earlier development tests reported Linux and Windows boot, eDP, external
++VGA, Linux graphics acceleration, NVMe, SATA/mSATA, optical drive, USB 2.0,
++USB SuperSpeed, SD data transfer, 32-bit CardBus, 16-bit PCMCIA, WLAN,
++WLAN after resume, Bluetooth, Ethernet, audio, suspend/resume, TPM 2.0,
++Secure Boot and battery charging. These results are historical and are not
++all tied to the exact 26.09-913 ROM hash. The iPXE payload is included, but
++live network boot has not been confirmed. COM1 ACPI is present in the source;
++runtime enumeration and serial I/O remain to be tested.
++
++HDMI remains unresolved: the operating systems read the monitor EDID, but
++no image is displayed. A possible contact issue on the separate HDMI
++daughterboard has not been confirmed.
++
++The new upstream build must complete the separate Linux and Windows
++hardware test plan before it can be described as stable. Back up and verify
++the original 16 MiB flash image before any controlled flash test. Board
++specific descriptor, ME and GbE inputs are not included with coreboot.
+diff --git a/src/mainboard/nec/Kconfig b/src/mainboard/nec/Kconfig
+new file mode 100644
+index 0000000000..6950a3543e
+--- /dev/null
++++ b/src/mainboard/nec/Kconfig
+@@ -0,0 +1,17 @@
++## SPDX-License-Identifier: GPL-2.0-only
++
++if VENDOR_NEC
++
++choice
++	prompt "Mainboard model"
++
++source "src/mainboard/nec/*/Kconfig.name"
++
++endchoice
++
++source "src/mainboard/nec/*/Kconfig"
++
++config MAINBOARD_VENDOR
++	default "NEC"
++
++endif # VENDOR_NEC
+diff --git a/src/mainboard/nec/Kconfig.name b/src/mainboard/nec/Kconfig.name
+new file mode 100644
+index 0000000000..19ebb8bbed
+--- /dev/null
++++ b/src/mainboard/nec/Kconfig.name
+@@ -0,0 +1,4 @@
++## SPDX-License-Identifier: GPL-2.0-only
++
++config VENDOR_NEC
++	bool "NEC"
+diff --git a/src/mainboard/nec/versapro_vx2/Kconfig b/src/mainboard/nec/versapro_vx2/Kconfig
+new file mode 100644
+index 0000000000..33a43f82fa
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/Kconfig
+@@ -0,0 +1,32 @@
++## SPDX-License-Identifier: GPL-2.0-only
++# NEC VersaPro VX-2 / LA-C423P.
++
++config BOARD_NEC_VERSAPRO_VX2
++	select MAINBOARD_USES_IFD_GBE_REGION
++	select SOC_INTEL_KABYLAKE
++	select BOARD_ROMSIZE_KB_16384
++	select SYSTEM_TYPE_LAPTOP
++	select HAVE_ACPI_TABLES
++	select MAINBOARD_HAS_LIBGFXINIT
++	select GFX_GMA_IGNORE_PRESENCE_STRAPS
++	select MAINBOARD_HAS_TPM2
++	select MEMORY_MAPPED_TPM
++
++if BOARD_NEC_VERSAPRO_VX2
++
++config MAINBOARD_DIR
++	default "nec/versapro_vx2"
++
++config MAINBOARD_PART_NUMBER
++	default "VersaPro VX-2 LA-C423P"
++
++config MAINBOARD_VERSION
++	default "1.0"
++
++config DIMM_MAX
++	default 2
++
++config DIMM_SPD_SIZE
++	default 512
++
++endif # BOARD_NEC_VERSAPRO_VX2
+diff --git a/src/mainboard/nec/versapro_vx2/Kconfig.name b/src/mainboard/nec/versapro_vx2/Kconfig.name
+new file mode 100644
+index 0000000000..b9dc716eec
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/Kconfig.name
+@@ -0,0 +1,4 @@
++## SPDX-License-Identifier: GPL-2.0-only
++
++config BOARD_NEC_VERSAPRO_VX2
++	bool "VersaPro VX-2 (LA-C423P)"
+diff --git a/src/mainboard/nec/versapro_vx2/Makefile.mk b/src/mainboard/nec/versapro_vx2/Makefile.mk
+new file mode 100644
+index 0000000000..0bf6509b02
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/Makefile.mk
+@@ -0,0 +1,9 @@
++## SPDX-License-Identifier: GPL-2.0-only
++# NEC VersaPro VX-2 / LA-C423P board-specific stages.
++
++bootblock-y += bootblock.c
++romstage-y += memory_init_params.c
++ramstage-y += gpio.c
++ramstage-y += ramstage.c
++ramstage-y += cardbus.c
++ramstage-$(CONFIG_MAINBOARD_USE_LIBGFXINIT) += gma-mainboard.ads
+diff --git a/src/mainboard/nec/versapro_vx2/acpi/ec.asl b/src/mainboard/nec/versapro_vx2/acpi/ec.asl
+new file mode 100644
+index 0000000000..02dff9591e
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/acpi/ec.asl
+@@ -0,0 +1,33 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/*
++ * NEC stock ECDT (TP-N28): EC at \_SB.PCI0.LPCB.EC,
++ * command/status port 0x66, data port 0x62, GPE 0x50.
++ * EC fields, battery, thermal and vendor SMI methods are not yet ported.
++ * Included automatically by src/soc/intel/skylake/acpi/lpc.asl.
++ */
++Device (EC)
++{
++	Name (_HID, EisaId ("PNP0C09"))
++	Name (_UID, 0)
++	Name (_GPE, 0x50)
++	/* DCWL is bit 5 at 0xFE80013A in the OEM EC memory-mapped region. */
++	OperationRegion (WLER, SystemMemory, 0xFE80013A, 1)
++	Field (WLER, ByteAcc, NoLock, Preserve)
++	{
++		WLRG, 8
++	}
++
++	Method (_INI, 0, Serialized)
++	{
++		Store (WLRG, Local0)
++		If (LNotEqual (Local0, 0xFF))
++		{
++			Or (Local0, 0x20, WLRG)
++		}
++	}
++	Name (_CRS, ResourceTemplate ()
++	{
++		IO (Decode16, 0x62, 0x62, 0x01, 0x01)
++		IO (Decode16, 0x66, 0x66, 0x01, 0x01)
++	})
++}
+diff --git a/src/mainboard/nec/versapro_vx2/acpi/superio.asl b/src/mainboard/nec/versapro_vx2/acpi/superio.asl
+new file mode 100644
+index 0000000000..e342d32470
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/acpi/superio.asl
+@@ -0,0 +1,23 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++/* Generic PS/2 controller ACPI definition */
++#include <drivers/pc80/pc/ps2_controller.asl>
++
++/* COM1 is decoded by LPC and is exposed by the OEM as a 16550A port. */
++Device (UARA)
++{
++	Name (_HID, EisaId ("PNP0501"))
++	Name (_UID, 0x0A)
++	Name (_DDN, "COM1")
++
++	Method (_STA, 0, NotSerialized)
++	{
++		Return (0x0F)
++	}
++
++	Name (_CRS, ResourceTemplate ()
++	{
++		IO (Decode16, 0x03F8, 0x03F8, 0x01, 0x08)
++		IRQNoFlags () { 4 }
++	})
++}
+diff --git a/src/mainboard/nec/versapro_vx2/board_info.txt b/src/mainboard/nec/versapro_vx2/board_info.txt
+new file mode 100644
+index 0000000000..5b0cc1b779
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/board_info.txt
+@@ -0,0 +1,4 @@
++Category: laptop
++ROM package: SOIC-8
++ROM protocol: SPI
++ROM socketed: n
+diff --git a/src/mainboard/nec/versapro_vx2/bootblock.c b/src/mainboard/nec/versapro_vx2/bootblock.c
+new file mode 100644
+index 0000000000..1a2a496dd6
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/bootblock.c
+@@ -0,0 +1,42 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++/*
++ * NEC VersaPro VX-2 / LA-C423P.
++ *
++ * Early native-function muxing for the NPCE388N LPC connection,
++ * based on pads observed under the NEC factory firmware.
++ *
++ * This does NOT attempt any vendor EC command sequence or change
++ * unknown power/reset GPIO outputs.
++ */
++#include <bootblock_common.h>
++#include <intelblocks/lpc_lib.h>
++#include <soc/gpio.h>
++
++static const struct pad_config early_gpio_table[] = {
++	/* EC LPC interface: RCIN#, LAD[0:3], LFRAME#, SERIRQ. */
++	PAD_CFG_NF(GPP_A0, NONE, DEEP, NF1),
++	PAD_CFG_NF(GPP_A1, NATIVE, DEEP, NF1),
++	PAD_CFG_NF(GPP_A2, NATIVE, DEEP, NF1),
++	PAD_CFG_NF(GPP_A3, NATIVE, DEEP, NF1),
++	PAD_CFG_NF(GPP_A4, NATIVE, DEEP, NF1),
++	PAD_CFG_NF(GPP_A5, NONE, DEEP, NF1),
++	PAD_CFG_NF(GPP_A6, NONE, DEEP, NF1),
++
++	/* CLKRUN# and two LPC clock outputs. */
++	PAD_CFG_NF(GPP_A8, NONE, DEEP, NF1),
++	PAD_CFG_NF(GPP_A9, NATIVE, DEEP, NF1),
++	PAD_CFG_NF(GPP_A10, NATIVE, DEEP, NF1),
++
++	/* DDR4 SPD SMBus: preserve the observed factory pad settings. */
++	_PAD_CFG_STRUCT(GPP_C0, PAD_FUNC(NF1) | PAD_RESET(DEEP) |
++		PAD_TRIG(OFF) | PAD_BUF(TX_DISABLE) | (1 << 1), 0),
++	_PAD_CFG_STRUCT(GPP_C1, PAD_FUNC(NF1) | PAD_RESET(DEEP) |
++		PAD_TRIG(OFF) | PAD_BUF(TX_DISABLE) | (1 << 1), 0),
++};
++
++void bootblock_mainboard_early_init(void)
++{
++	gpio_configure_pads(early_gpio_table, ARRAY_SIZE(early_gpio_table));
++	lpc_open_mmio_window(0xfe800000, 0x10000);
++}
+diff --git a/src/mainboard/nec/versapro_vx2/cardbus.c b/src/mainboard/nec/versapro_vx2/cardbus.c
+new file mode 100644
+index 0000000000..775bd3e67c
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/cardbus.c
+@@ -0,0 +1,34 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++#include <bootstate.h>
++#include <device/pci.h>
++
++/* Apply the board's tested OEM setup to the O2Micro CardBus controller. */
++static void configure_cardbus(void *unused)
++{
++	const struct device *root_port = pcidev_path_on_root(PCI_DEVFN(0x1c, 1));
++	if (!root_port || !root_port->enabled || root_port->vendor != 0x8086 ||
++	    root_port->device != 0x9d11 || !root_port->downstream)
++		return;
++
++	const struct device *cardbus = pcidev_path_behind(root_port->downstream, PCI_DEVFN(0, 0));
++	if (!cardbus || !cardbus->enabled || cardbus->vendor != 0x1217 ||
++	    cardbus->device != 0x8134)
++		return;
++
++	/* Controller-specific configuration from the NEC firmware sequence. */
++	pci_write_config8(cardbus, 0xd3, pci_read_config8(cardbus, 0xd3) & 0x7f);
++	pci_write_config32(cardbus, 0x40, 0x60cd17aa);
++	pci_write_config8(cardbus, 0xf6, (pci_read_config8(cardbus, 0xf6) & 0xf3) | 0x08);
++	pci_write_config8(cardbus, 0xdb, pci_read_config8(cardbus, 0xdb) | 0x40);
++	pci_write_config8(cardbus, 0xe8, pci_read_config8(cardbus, 0xe8) & 0xf3);
++	pci_write_config8(cardbus, 0x90, pci_read_config8(cardbus, 0x90) | 0x03);
++	pci_write_config8(cardbus, 0xf4, pci_read_config8(cardbus, 0xf4) | 0x02);
++	pci_write_config8(cardbus, 0x91, pci_read_config8(cardbus, 0x91) | 0x01);
++	pci_write_config8(cardbus, 0xdc, pci_read_config8(cardbus, 0xdc) & 0xbf);
++	pci_write_config8(cardbus, 0xf1, pci_read_config8(cardbus, 0xf1) | 0x70);
++	pci_write_config8(cardbus, 0xf5, (pci_read_config8(cardbus, 0xf5) & 0xc3) | 0x34);
++	pci_write_config8(cardbus, 0xd3, pci_read_config8(cardbus, 0xd3) | 0x80);
++}
++
++BOOT_STATE_INIT_ENTRY(BS_PAYLOAD_BOOT, BS_ON_ENTRY, configure_cardbus, NULL);
+diff --git a/src/mainboard/nec/versapro_vx2/devicetree.cb b/src/mainboard/nec/versapro_vx2/devicetree.cb
+new file mode 100644
+index 0000000000..49d33c2eab
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/devicetree.cb
+@@ -0,0 +1,86 @@
++# SPDX-License-Identifier: GPL-2.0-only
++# NEC VersaPro VX-2 / LA-C423P
++chip soc/intel/skylake
++	# External USB 2.0 ports. Overcurrent mapping from NEC BIOS 1.21.
++	# Use provisional PHY tuning until the OEM values are verified.
++	register "usb2_ports" = "{
++		[0] = USB2_PORT_MID(OC0), /* Rear */
++		[1] = USB2_PORT_MID(OC0), /* Right upper */
++		[2] = USB2_PORT_MID(OC1), /* Right middle */
++		[3] = USB2_PORT_MID(OC1), /* Right lower */
++		[4] = USB2_PORT_MID(OC2), /* Left */
++		[7] = USB2_PORT_MID(OC_SKIP), /* AX200 Bluetooth */
++	}"
++
++	# USB3 overcurrent mapping from NEC BIOS 1.21.
++	register "usb3_ports" = "{
++		[0] = { .enable = 1, .ocpin = OC0 },
++		[1] = { .enable = 1, .ocpin = OC0 },
++		[2] = { .enable = 1, .ocpin = OC1 },
++		[3] = { .enable = 1, .ocpin = OC1 },
++		[4] = { .enable = 1, .ocpin = OC2 },
++	}"
++
++	device domain 0 on
++		device ref igpu on
++			subsystemid 0x17aa 0x60cf
++			register "gfx" = "GMA_STATIC_DISPLAYS(0)"
++			register "panel_cfg" = "{
++				.up_delay_ms = 200,
++				.down_delay_ms = 50,
++				.cycle_delay_ms = 600,
++				.backlight_on_delay_ms = 1,
++				.backlight_off_delay_ms = 200,
++				.backlight_pwm_hz = 200,
++			}"
++		end
++		device ref sa_thermal on end
++		device ref imgu off end
++		device ref thermal on end
++		# CLKREQ routing from the OEM FIA dump. CLKOUT_SRC numbers assume
++		# the Intel ICC default mapping and need hardware verification.
++		device ref pcie_rp1 on end
++		# CardBus
++		device ref pcie_rp2 on
++			register "PcieRpClkReqSupport[1]" = "true"
++			register "PcieRpClkReqNumber[1]" = "4"
++			register "PcieRpClkSrcNumber[1]" = "4"
++		end
++		# WLAN
++		device ref pcie_rp4 on
++			register "PcieRpClkReqSupport[3]" = "true"
++			register "PcieRpClkReqNumber[3]" = "1"
++			register "PcieRpClkSrcNumber[3]" = "1"
++		end
++		# NVMe
++		device ref pcie_rp5 on
++			register "PcieRpClkReqSupport[4]" = "true"
++			register "PcieRpClkReqNumber[4]" = "5"
++			register "PcieRpClkSrcNumber[4]" = "5"
++		end
++		device ref pcie_rp9 on end
++		# SD card reader: the OEM PCI dump and ACPI _ADR identify 00:1d.3.
++		device ref pcie_rp12 on
++			register "PcieRpClkReqSupport[11]" = "true"
++			register "PcieRpClkReqNumber[11]" = "2"
++			register "PcieRpClkSrcNumber[11]" = "2"
++		end
++		device ref south_xhci on end
++		device ref sata on
++			# OEM AHCI implemented-port mask 0x7.
++			register "SataPortsEnable[0]" = "1"
++			register "SataPortsEnable[1]" = "1"
++			register "SataPortsEnable[2]" = "1"
++		end
++		device ref lpc_espi on
++			register "serirq_mode" = "SERIRQ_CONTINUOUS"
++			register "lpc_ioe" = "LPC_IOE_EC_62_66 | LPC_IOE_KBC_60_64 | LPC_IOE_COMA_EN"
++			chip drivers/pc80/tpm
++				device pnp 0c31.0 on end
++			end
++		end
++		device ref hda on end
++		device ref smbus on end
++		device ref gbe on end
++	end
++end
+diff --git a/src/mainboard/nec/versapro_vx2/dsdt.asl b/src/mainboard/nec/versapro_vx2/dsdt.asl
+new file mode 100644
+index 0000000000..05d537027d
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/dsdt.asl
+@@ -0,0 +1,56 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/*
++ * NEC VersaPro VX-2 / LA-C423P
++ * Mainboard ACPI tables.
++ * Minimal EC is included automatically by Skylake lpc.asl.
++ * Battery, fan and hotkeys are not yet implemented.
++ */
++
++#include <acpi/acpi.h>
++
++DefinitionBlock(
++	"dsdt.aml",
++	"DSDT",
++	ACPI_DSDT_REV_2,
++	OEM_ID,
++	ACPI_TABLE_CREATOR,
++	COREBOOT_OEM_REVISION
++)
++{
++	#include <acpi/dsdt_top.asl>
++	#include <soc/intel/common/block/acpi/acpi/platform.asl>
++	#include <soc/intel/common/block/acpi/acpi/globalnvs.asl>
++	#include <cpu/intel/common/acpi/cpu.asl>
++
++	Device (\_SB.PCI0)
++	{
++		#include <soc/intel/skylake/acpi/systemagent.asl>
++		#include <soc/intel/skylake/acpi/pch.asl>
++		#include <drivers/intel/gma/acpi/default_brightness_levels.asl>
++	}
++
++	Scope (\_SB.PCI0.GFX0)
++	{
++		/* NEC IGD power and mode notifications from the tested BIOS. */
++		Method (_DSM, 4, Serialized)
++		{
++			If (Arg0 == ToUUID ("3e5b41c6-eb1d-4260-9d15-c71fbadae414") &&
++			    Arg1 == One)
++			{
++				If (Arg2 == Zero)
++				{
++					Return (Buffer (One) { 0x7D })
++				}
++
++				If ((Arg2 >= 0x02) && (Arg2 <= 0x06))
++				{
++					Return (One)
++				}
++			}
++
++			Return (Buffer (One) { Zero })
++		}
++	}
++
++	#include <southbridge/intel/common/acpi/sleepstates.asl>
++}
+diff --git a/src/mainboard/nec/versapro_vx2/gma-mainboard.ads b/src/mainboard/nec/versapro_vx2/gma-mainboard.ads
+new file mode 100644
+index 0000000000..8eff20b2c2
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/gma-mainboard.ads
+@@ -0,0 +1,18 @@
++-- SPDX-License-Identifier: GPL-2.0-or-later
++
++with HW.GFX.GMA;
++with HW.GFX.GMA.Display_Probing;
++
++use HW.GFX.GMA;
++use HW.GFX.GMA.Display_Probing;
++
++private package GMA.Mainboard is
++
++   ports : constant Port_List :=
++     (eDP,
++      HDMI1,
++      DP2,
++      HDMI2,
++      others => Disabled);
++
++end GMA.Mainboard;
+diff --git a/src/mainboard/nec/versapro_vx2/gpio.c b/src/mainboard/nec/versapro_vx2/gpio.c
+new file mode 100644
+index 0000000000..282544ba70
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/gpio.c
+@@ -0,0 +1,37 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/*
++ * NEC VersaPro VX-2: conservative post-memory display pad configuration.
++ * GPP_E17 matches the original NEC pad snapshot. That snapshot does not
++ * establish an electrical power-on sequence for unknown GPIO outputs.
++ */
++#include <soc/gpio.h>
++#include "gpio.h"
++
++static const struct pad_config nec_late_gpio_table[] = {
++	/* SLP_WLAN#: match the NEC factory pad configuration. */
++	_PAD_CFG_STRUCT(GPD9, PAD_FUNC(NF1) | PAD_TRIG(OFF) |
++		PAD_BUF(RX_DISABLE), 0),
++
++	/* OEM NEC native-function display pads; T480/T480s/T580 use same pads. */
++	/* DDPB_HPD */
++	_PAD_CFG_STRUCT(GPP_E13, 0x84000500, 0x00000025),
++	/* DDPC_HPD */
++	_PAD_CFG_STRUCT(GPP_E14, 0x84000500, 0x00000026),
++	/* OEM DDPB clock and data pads. */
++	_PAD_CFG_STRUCT(GPP_E18, 0x44000702, 0),
++	_PAD_CFG_STRUCT(GPP_E19, 0x44000702, PAD_PULL(DN_20K)),
++	/* DDPC_CTRLCLK */
++	_PAD_CFG_STRUCT(GPP_E20, 0x44000702, 0x0000002c),
++	/* DDPC_CTRLDATA */
++	_PAD_CFG_STRUCT(GPP_E21, 0x44000702, 0x0000102d),
++
++	/* EDP_HPD: original DW0 0x84000502, DW1 0x00000000 */
++	_PAD_CFG_STRUCT(GPP_E17, PAD_FUNC(NF1) | PAD_RESET(PLTRST) |
++		PAD_TRIG(OFF) | PAD_BUF(TX_DISABLE) | (1 << 1), 0),
++};
++
++void mainboard_configure_late_gpios(void)
++{
++	gpio_configure_pads(nec_late_gpio_table,
++			    ARRAY_SIZE(nec_late_gpio_table));
++}
+diff --git a/src/mainboard/nec/versapro_vx2/gpio.h b/src/mainboard/nec/versapro_vx2/gpio.h
+new file mode 100644
+index 0000000000..697594f044
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/gpio.h
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef NEC_VX2_GPIO_H
++#define NEC_VX2_GPIO_H
++
++void mainboard_configure_late_gpios(void);
++
++#endif /* NEC_VX2_GPIO_H */
+diff --git a/src/mainboard/nec/versapro_vx2/memory_init_params.c b/src/mainboard/nec/versapro_vx2/memory_init_params.c
+new file mode 100644
+index 0000000000..6248ff2a08
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/memory_init_params.c
+@@ -0,0 +1,31 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/*
++ * NEC VersaPro VX-2 / LA-C423P
++ * Board-specific FSP-M configuration.
++ * SPD addresses and channel allocation verified from stock firmware.
++ */
++
++#include <soc/romstage.h>
++#include <soc/soc_chip.h>
++#include <spd_bin.h>
++
++void mainboard_memory_init_params(FSPM_UPD *mupd)
++{
++	FSP_M_CONFIG *mem_cfg = &mupd->FspmConfig;
++
++	/* DDR4 channel configuration from the board's factory setup. */
++	mem_cfg->DqPinsInterleaved = true;
++	mem_cfg->CaVrefConfig = 2;
++	mem_cfg->MemorySpdDataLen = CONFIG_DIMM_SPD_SIZE;
++
++	/* Factory DMI and SPD serial numbers: channel A 0x50, channel B 0x52. */
++	struct spd_block blk = {
++		.addr_map = { 0x50, 0x52 }
++	};
++
++	get_spd_smbus(&blk);
++	dump_spd_info(&blk);
++
++	mem_cfg->MemorySpdPtr00 = (uintptr_t)blk.spd_array[0];
++	mem_cfg->MemorySpdPtr10 = (uintptr_t)blk.spd_array[1];
++}
+diff --git a/src/mainboard/nec/versapro_vx2/ramstage.c b/src/mainboard/nec/versapro_vx2/ramstage.c
+new file mode 100644
+index 0000000000..3f77bc4a20
+--- /dev/null
++++ b/src/mainboard/nec/versapro_vx2/ramstage.c
+@@ -0,0 +1,10 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/* NEC VersaPro VX-2: pre-FSP-S GPIO hook. */
++#include <soc/ramstage.h>
++#include "gpio.h"
++
++void mainboard_silicon_init_params(FSP_S_CONFIG *params)
++{
++	params->PcieRpFunctionSwap = 0;
++	mainboard_configure_late_gpios();
++}
+-- 
+2.43.0
+

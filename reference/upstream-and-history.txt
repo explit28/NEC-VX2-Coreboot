@@ -1,0 +1,9 @@
+Official release: 26.09, 8b0e34f90e08547cf19e550a43ed72f69c39d6ed
+Official review.coreboot.org main confirmed 2026-11-30: 54d8aa82a1963837c9c46e033f2995633604e428
+Release-relative distance: upstream 925, three final local commits 928
+Final local HEAD: c97f6753acf054d855a0daf51964af50e275d4da
+Final Git tree: 51d950c412daff4024ba04a19bdfbe86378cf190
+Protected prior reference firmware: 26.09-913, ROM SHA-256 in ROM-SHA256.txt
+Current stable project firmware: 26.09-928, owner-confirmed hardware test on 2026-11-30
+Previous upstream basis: 096fd34d9ca95a267802c25ce697498d41243378
+Latest GitHub main checked 2026-11-30: 562915fc28b20329d509f646d2fc3f7ea5d53dd5
