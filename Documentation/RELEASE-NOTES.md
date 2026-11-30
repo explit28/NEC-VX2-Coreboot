@@ -9,6 +9,6 @@ Tested ROM SHA-256: see `../reference/ROM-SHA256.txt` (ROM not included).
 - Stable configuration uses libgfxinit, the NEC notebook VBT, the common 64 MiB DVMT setting, T480 Legacy VBIOS Build 1063 as a non-executed option ROM, and iPXE.
 - `CONFIG_EDK2_CUSTOM_BUILD_PARAMS` is empty. NEC panel/diagnostic DXEs and proprietary Intel GOP are not selected.
 - The complete EDK2 module list and CBFS inventory are included as reference text.
-- All listed VX-2 hardware and functional tests were confirmed by the owner on 2026-11-30.
+- The listed VX-2 hardware and functional tests were confirmed by the owner on 2026-11-30, except HDMI video output, which remains under investigation.
 
 The package contains no complete ROM or proprietary firmware input binaries. Review `HARDWARE-COMPATIBILITY.md` for the scope of confirmed hardware results and scope limitations.

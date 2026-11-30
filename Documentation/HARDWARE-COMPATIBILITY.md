@@ -2,9 +2,9 @@
 
 **Tested firmware:** coreboot `26.09-913` · **Tested system:** NEC VersaPro VX-2 / Compal LA-C423P · **Confirmation:** 2026-11-30.
 
-✅ Working (owner-confirmed) · ⚠️ Limitation · — Not separately confirmed / not applicable.
+✅ Working (owner-confirmed) · ❓ Further testing required · ⚠️ Limitation · — Not separately confirmed / not applicable.
 
-The owner confirmed all previously listed VX-2 hardware and functional tests on the stable build. For hardware previously reported without an OS-specific split, the two checkmarks reflect that broad confirmation rather than separately archived Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
+The owner confirmed the previously listed VX-2 hardware and functional tests on the stable build, except HDMI video output, which requires further investigation. For hardware previously reported without an OS-specific split, the two checkmarks reflect that broad confirmation rather than separately archived Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
 
 ## Linux and Windows hardware test matrix
 
@@ -14,7 +14,7 @@ The owner confirmed all previously listed VX-2 hardware and functional tests on 
 | Intel UHD Graphics 620 (`8086:5917`) | ✅ | ✅ | Hardware acceleration; Windows Code 43 resolved |
 | Internal eDP display | ✅ | ✅ | Native libgfxinit |
 | External VGA | ✅ | ✅ | Video output |
-| External HDMI | ✅ | ✅ | Previously failed; now owner-confirmed |
+| External HDMI | ❓ | ❓ | EDID is read under Linux and Windows, but no image is displayed. Further testing required. HDMI is on a separate daughterboard; a poor connector contact is suspected. |
 | USB 2.0 | ✅ | ✅ | All five physical ports |
 | USB SuperSpeed | ✅ | ✅ | SuperSpeed operation |
 | NVMe SSD | ✅ | ✅ | M.2 2280 drive-bay adapter `AM1SS000100` |

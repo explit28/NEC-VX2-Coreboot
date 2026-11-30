@@ -12,7 +12,7 @@ The owner reports that the final `26.09-913` build boots Windows without the for
 
 ![NEC VersaPro VX-2 EDK2 boot manager](docs/images/NEC_VersaPro_VX-2_Coreboot_Bootmanager.jpg)
 
-The tested hardware is a Compal LA-C423P with an Intel Core i5-8250U, UHD 620 (`8086:5917`) and 16 MiB SPI flash. NVMe boot with a direct-plug M.2 2280 adapter marked `AM1SS000100` was reported during development. The owner confirmed all listed VX-2 hardware and functional tests on stable firmware `26.09-913` on 2026-11-30. See the [hardware compatibility matrix](Documentation/HARDWARE-COMPATIBILITY.md) for exact test scope.
+The tested hardware is a Compal LA-C423P with an Intel Core i5-8250U, UHD 620 (`8086:5917`) and 16 MiB SPI flash. NVMe boot with a direct-plug M.2 2280 adapter marked `AM1SS000100` was reported during development. The owner confirmed the listed VX-2 hardware and functional tests, except HDMI video output, on stable firmware `26.09-913` on 2026-11-30. See the [hardware compatibility matrix](Documentation/HARDWARE-COMPATIBILITY.md) for exact test scope.
 
 ![Direct-plug NVMe caddy installed in the VX-2 drive bay](docs/images/vx2-nvme-installed.jpg)
 
@@ -20,9 +20,9 @@ The tested hardware is a Compal LA-C423P with an Intel Core i5-8250U, UHD 620 (`
 
 **Tested firmware:** coreboot `26.09-913` · **Tested system:** NEC VersaPro VX-2 / Compal LA-C423P · **Confirmation:** 2026-11-30.
 
-✅ Working (owner-confirmed) · ⚠️ Limitation · — Not separately confirmed / not applicable.
+✅ Working (owner-confirmed) · ❓ Further testing required · ⚠️ Limitation · — Not separately confirmed / not applicable.
 
-The owner confirmed all previously listed VX-2 hardware and functional tests on the stable build. For hardware previously reported without an OS-specific split, the two checkmarks reflect that broad confirmation rather than separately archived Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
+The owner confirmed the previously listed VX-2 hardware and functional tests on the stable build, except HDMI video output, which requires further investigation. For hardware previously reported without an OS-specific split, the two checkmarks reflect that broad confirmation rather than separately archived Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
 
 | Hardware / function | Linux | Windows | Notes |
 |---|:---:|:---:|---|
@@ -30,7 +30,7 @@ The owner confirmed all previously listed VX-2 hardware and functional tests on 
 | Intel UHD Graphics 620 (`8086:5917`) | ✅ | ✅ | Hardware acceleration; Windows Code 43 resolved |
 | Internal eDP display | ✅ | ✅ | Native libgfxinit |
 | External VGA | ✅ | ✅ | Video output |
-| External HDMI | ✅ | ✅ | Previously failed; now owner-confirmed |
+| External HDMI | ❓ | ❓ | EDID is read under Linux and Windows, but no image is displayed. Further testing required. HDMI is on a separate daughterboard; a poor connector contact is suspected. |
 | USB 2.0 | ✅ | ✅ | All five physical ports |
 | USB SuperSpeed | ✅ | ✅ | SuperSpeed operation |
 | NVMe SSD | ✅ | ✅ | M.2 2280 drive-bay adapter `AM1SS000100` |
