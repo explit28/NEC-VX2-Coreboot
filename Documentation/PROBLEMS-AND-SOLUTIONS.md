@@ -27,9 +27,3 @@ Earlier experiments included OEM GOP/VBT, FSP-GOP, IGD subsystem-ID correction (
 **Working stable configuration:** native libgfxinit, original NEC notebook VBT, common 64 MiB DVMT default, ThinkPad T480 legacy VBIOS build 1063 embedded but not executed, generic Intel IGD ACPI `_ROM` generation (patch 0005), and standard MrChromebox EDK2 without proprietary Intel GOP or NEC panel/diagnostic DXEs. `CONFIG_EDK2_CUSTOM_BUILD_PARAMS` is empty.
 
 **Result:** the owner confirms Windows Intel UHD 620 Code 43 is gone on the final 26.09-913 firmware. No single change has been isolated as the proven root cause or sole fix; runtime use of `_ROM` by Windows has not been independently established. Earlier diagnostic history remains in the [archived Windows graphics notes](https://github.com/explit28/NEC-VX2-Coreboot/blob/d5160e6fbecb2887e31692eb0bd30e780d847548/docs/windows-graphics.md).
-
-## Coreboot logo did not appear in the EDK2 boot screen
-
-The embedded BMP was not included as an EDK2 payload prerequisite when `EDK2_CBFS_ASSETS` was disabled. If an older `UEFIPAYLOAD.fd` already existed, changing `CONFIG_EDK2_BOOTSPLASH_FILE` could leave the payload stale. Patch 0006 makes the configured logo file a prerequisite of the EDK2 payload target. The final reference build log records `BOOTSPLASH_IMAGE=TRUE`; the actual EDK2 module list includes `LogoDxe` and `BootSplashConfigDxe`.
-
-**Result:** the owner confirms the coreboot logo and ESC boot menu work on the stable reference.
