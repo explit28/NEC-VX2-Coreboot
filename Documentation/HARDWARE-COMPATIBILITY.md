@@ -1,30 +1,58 @@
 # Hardware compatibility
 
-The owner confirmed all listed VX-2 hardware and functional tests on stable firmware `26.09-913` on 2026-11-30. Detailed independent logs are not included. Other board revisions and models remain outside the validated scope.
+**Tested firmware:** coreboot `26.09-913` · **Tested system:** NEC VersaPro VX-2 / Compal LA-C423P · **Confirmation:** 2026-11-30.
 
-| Platform or feature | Status | Evidence / limits |
-| --- | --- | --- |
-| NEC VersaPro VX-2, Compal LA-C423P | Stable reference tested | Owner reports successful use of the final flashed reference on the VX-2 / Compal LA-C423P with Intel Core i5-8250U and UHD Graphics 620. Other board revisions are not covered. |
-| Coreboot boot logo in EDK2 | Confirmed on stable reference | Owner reports the Coreboot BMP appeared in the EDK2 boot screen. |
-| EDK2 ESC boot menu | Confirmed on stable reference | Owner reports the ESC boot menu works. |
-| Windows Intel UHD 620 Code 43 | Resolved on stable reference | Owner reports Code 43 disappeared on the final tested build. No single change is claimed as the proven sole cause. |
-| Internal eDP display | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| External VGA | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| HDMI | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| Linux graphics acceleration | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| Windows boot | Confirmed by owner on stable reference | Windows Intel graphics Code 43 no longer appears. |
-| Linux boot | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| NVMe and SATA | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| USB 2.0 and USB SuperSpeed | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| Firmware keyboard input | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| Ethernet, audio and Bluetooth | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| Internal WLAN with retrofitted Intel AX200 | Confirmed on stable reference | Tested with retrofitted AX200; other WLAN cards are not covered. |
-| Suspend/resume | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| Secure Boot setting persistence | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| TPM 2.0 detection under Linux | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| Battery operation and charging | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| SD card data transfer | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| 32-bit CardBus and 16-bit PCMCIA data transfer | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| COM1 OS enumeration and serial I/O | Confirmed on stable reference | Owner-confirmed functional test; individual test logs not included. |
-| iPXE network boot | Confirmed on stable reference | Owner-confirmed live network boot. |
-| Other NEC VersaPro models, panel SKUs, memory options or board revisions | Not tested | This port targets the VX-2 / LA-C423P only. |
+✅ Working (owner-confirmed) · ⚠️ Limitation · — Not separately confirmed / not applicable.
+
+The owner confirmed all previously listed VX-2 hardware and functional tests on the stable build. For hardware previously reported without an OS-specific split, the two checkmarks reflect that broad confirmation rather than separately archived Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
+
+## Linux and Windows hardware test matrix
+
+| Hardware / function | Linux | Windows | Notes |
+|---|:---:|:---:|---|
+| Operating system boot | ✅ | ✅ | Linux and Windows 11 |
+| Intel UHD Graphics 620 (`8086:5917`) | ✅ | ✅ | Hardware acceleration; Windows Code 43 resolved |
+| Internal eDP display | ✅ | ✅ | Native libgfxinit |
+| External VGA | ✅ | ✅ | Video output |
+| External HDMI | ✅ | ✅ | Previously failed; now owner-confirmed |
+| USB 2.0 | ✅ | ✅ | All five physical ports |
+| USB SuperSpeed | ✅ | ✅ | SuperSpeed operation |
+| NVMe SSD | ✅ | ✅ | M.2 2280 drive-bay adapter `AM1SS000100` |
+| SATA SSD/HDD | ✅ | ✅ | Internal drive bay |
+| mSATA | ✅ | ✅ | Previously tested Kingston drive |
+| SATA optical drive | ✅ | ✅ | Built-in CD/DVD drive |
+| SD/MMC card reader (`1217:8621`) | ✅ | ✅ | Dynamic PCI bus allocation; data transfer |
+| 32-bit CardBus (`1217:8134`) | ✅ | ✅ | FireWire and USB 2.0 cards; data transfer |
+| 16-bit PCMCIA | ✅ | ✅ | Card reader; data transfer |
+| COM1 / DB9 serial port | ✅ | ✅ | ACPI PNP0501, I/O 0x3F8, IRQ 4 |
+| Internal WLAN | ✅ | ✅ | Retrofitted Intel AX200 |
+| WLAN after resume | ✅ | ✅ | Intel AX200 |
+| Bluetooth | ✅ | ✅ | Functional support |
+| Audio | ✅ | ✅ | Playback |
+| RJ45 Ethernet | ✅ | ✅ | Wired network |
+| Internal keyboard / touchpad | ✅ | ✅ | Internal input |
+| Suspend / resume | ✅ | ✅ | Functional support |
+| Battery operation | ✅ | ✅ | Battery power |
+| Battery charging | ✅ | ✅ | Charging |
+| TPM 2.0 | ✅ | — | Linux detection via `tpm_tis`; Windows-specific result not separately recorded |
+| Intel Imaging Signal Processor 2500 (`8086:1919`) | — | ✅ | Windows driver installation and recognition only; imaging functionality not established |
+| UEFI Secure Boot | ✅ | ✅ | OS boot with Secure Boot enabled |
+
+## Firmware and pre-boot tests
+
+| Firmware function | Status | Notes |
+|---|:---:|---|
+| coreboot boot / EDK2 payload | ✅ | Stable reference |
+| coreboot splash logo | ✅ | EDK2 boot screen |
+| ESC boot menu | ✅ | EDK2 |
+| UEFI Shell | ✅ | Firmware environment |
+| Graphical firmware setup | ✅ | EDK2 |
+| USB live boot | ✅ | Previously tested Ubuntu Live |
+| Pre-boot USB keyboard | ✅ | Firmware input |
+| Secure Boot setting persistence | ✅ | SMMSTORE |
+| iPXE network boot | ✅ | Owner-confirmed |
+| CardBus 64 MiB prefetchable window | ⚠️ | Historical Linux allocation warning also seen with OEM BIOS; tested cards work |
+
+## Test scope
+
+Other NEC models, board revisions, panel SKUs, memory options and untested WLAN cards are not covered. TPM measured boot and individual TPM command tests are not separately documented. Individual port speeds, device models and OS-specific logs are not included for every test. Earlier results and failed approaches are preserved in the [historical test matrix](https://github.com/explit28/NEC-VX2-Coreboot/blob/31215e6668f20976f60a26c9421431d1f3354091/docs/test-matrix.md) and [Problems and solutions](PROBLEMS-AND-SOLUTIONS.md).

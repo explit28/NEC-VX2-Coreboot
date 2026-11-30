@@ -16,6 +16,46 @@ The tested hardware is a Compal LA-C423P with an Intel Core i5-8250U, UHD 620 (`
 
 ![Direct-plug NVMe caddy installed in the VX-2 drive bay](docs/images/vx2-nvme-installed.jpg)
 
+## Hardware test matrix
+
+**Tested firmware:** coreboot `26.09-913` · **Tested system:** NEC VersaPro VX-2 / Compal LA-C423P · **Confirmation:** 2026-11-30.
+
+✅ Working (owner-confirmed) · ⚠️ Limitation · — Not separately confirmed / not applicable.
+
+The owner confirmed all previously listed VX-2 hardware and functional tests on the stable build. For hardware previously reported without an OS-specific split, the two checkmarks reflect that broad confirmation rather than separately archived Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
+
+| Hardware / function | Linux | Windows | Notes |
+|---|:---:|:---:|---|
+| Operating system boot | ✅ | ✅ | Linux and Windows 11 |
+| Intel UHD Graphics 620 (`8086:5917`) | ✅ | ✅ | Hardware acceleration; Windows Code 43 resolved |
+| Internal eDP display | ✅ | ✅ | Native libgfxinit |
+| External VGA | ✅ | ✅ | Video output |
+| External HDMI | ✅ | ✅ | Previously failed; now owner-confirmed |
+| USB 2.0 | ✅ | ✅ | All five physical ports |
+| USB SuperSpeed | ✅ | ✅ | SuperSpeed operation |
+| NVMe SSD | ✅ | ✅ | M.2 2280 drive-bay adapter `AM1SS000100` |
+| SATA SSD/HDD | ✅ | ✅ | Internal drive bay |
+| mSATA | ✅ | ✅ | Previously tested Kingston drive |
+| SATA optical drive | ✅ | ✅ | Built-in CD/DVD drive |
+| SD/MMC card reader (`1217:8621`) | ✅ | ✅ | Dynamic PCI bus allocation; data transfer |
+| 32-bit CardBus (`1217:8134`) | ✅ | ✅ | FireWire and USB 2.0 cards; data transfer |
+| 16-bit PCMCIA | ✅ | ✅ | Card reader; data transfer |
+| COM1 / DB9 serial port | ✅ | ✅ | ACPI PNP0501, I/O 0x3F8, IRQ 4 |
+| Internal WLAN | ✅ | ✅ | Retrofitted Intel AX200 |
+| WLAN after resume | ✅ | ✅ | Intel AX200 |
+| Bluetooth | ✅ | ✅ | Functional support |
+| Audio | ✅ | ✅ | Playback |
+| RJ45 Ethernet | ✅ | ✅ | Wired network |
+| Internal keyboard / touchpad | ✅ | ✅ | Internal input |
+| Suspend / resume | ✅ | ✅ | Functional support |
+| Battery operation | ✅ | ✅ | Battery power |
+| Battery charging | ✅ | ✅ | Charging |
+| TPM 2.0 | ✅ | — | Linux detection via `tpm_tis`; Windows-specific result not separately recorded |
+| Intel Imaging Signal Processor 2500 (`8086:1919`) | — | ✅ | Windows driver installation and recognition only; imaging functionality not established |
+| UEFI Secure Boot | ✅ | ✅ | OS boot with Secure Boot enabled |
+
+See [hardware compatibility](Documentation/HARDWARE-COMPATIBILITY.md) for firmware tests and scope limitations.
+
 ## Contents
 
 - `patches/`: six ordered patches on the pinned public Coreboot base.
