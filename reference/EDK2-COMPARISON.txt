@@ -12,4 +12,4 @@ Logo evidence: the fresh build log records ImageMagick converting Documentation/
 
 Shell, BootManagerMenuApp, SecureBootConfigDxe and UefiPxeBcDxe/iPXE are present in the candidate build report. PcdBootManagerEscape is 1. The full candidate UEFIPAYLOAD.fd is embedded byte-for-byte in the Coreboot fallback/payload at offset 8192. CONFIG_EDK2_CBFS_ASSETS is unset.
 
-The above comparisons were made before hardware testing. The owner subsequently confirmed successful hardware testing of 26.09-928 on 2026-11-30; individual runtime test logs were not supplied with this package.
+The above comparisons were made before hardware testing. The port developer subsequently confirmed successful hardware testing of 26.09-928 on 2026-11-30; individual runtime test logs are not included in this package.

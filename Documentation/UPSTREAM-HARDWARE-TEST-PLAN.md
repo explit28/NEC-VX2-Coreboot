@@ -1,6 +1,6 @@
 # NEC VersaPro VX-2 hardware regression test procedure
 
-Target: NEC VersaPro VX-2 / Compal LA-C423P. This document preserves the original pre-flash procedure as a reusable regression-test template. The owner successfully flashed and tested 26.09-928 on 2026-11-30; the known HDMI no-image issue remains open. The actual owner-confirmed release status is recorded in HARDWARE-COMPATIBILITY.md. Individual new-build test logs and exact sub-step results were not supplied, so the template rows below remain blank rather than being presented as independently recorded tests. The known-good 26.09-913 image remains the comparison baseline.
+Target: NEC VersaPro VX-2 / Compal LA-C423P. This document preserves the original pre-flash procedure as a reusable regression-test template. The port developer successfully flashed and tested 26.09-928 on 2026-11-30; the known HDMI no-image issue remains open. The actual developer-confirmed release status is recorded in HARDWARE-COMPATIBILITY.md. Individual new-build test logs and exact sub-step results are not included here, so the template rows below remain blank rather than being presented as independently recorded tests. The known-good 26.09-913 image remains the comparison baseline.
 
 Historical candidate identification (the image tested on 2026-11-30):
 
@@ -10,7 +10,7 @@ Historical candidate identification (the image tested on 2026-11-30):
 - Test date, tester, OS versions, device firmware versions: record on test day
 - Backup ROM path and SHA-256: use the already verified 26.09-913 reference; do not overwrite it
 
-For each row, record PASS, FAIL, WARNING or UNVERIFIED, the exact device and OS version, commands/screenshots/logs, and whether the same check passed on the reference ROM. “Pending” in this reusable template means no separate result has been entered in that row; it does not negate the owner-confirmed stable release status.
+For each row, record PASS, FAIL, WARNING or UNVERIFIED, the exact device and OS version, commands/screenshots/logs, and whether the same check passed on the reference ROM. “Pending” in this reusable template means no separate result has been entered in that row; it does not negate the developer-confirmed stable release status.
 
 | Area | Test | Result template | Evidence / notes |
 | --- | --- | --- | --- |

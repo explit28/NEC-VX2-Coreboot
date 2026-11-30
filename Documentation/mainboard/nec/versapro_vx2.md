@@ -10,7 +10,7 @@ The current hardware-tested stable project image is coreboot 26.09-928,
 SHA-256 `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`.
 The previous 26.09-913 image, SHA-256
 `1d551f077da81b689457b4d51d76399f901572e9b097ec81c930b30775d1759c`, remains the protected recovery and comparison reference.
-The image itself is not distributed here. The owner reports that Linux and
+The image itself is not distributed here. Hardware testing confirmed that Linux and
 Windows work with this image and that Windows Intel UHD 620 Code 43 is no
 longer present. This image includes native libgfxinit, the NEC VBT, a
 non-executed ThinkPad T480 Legacy VBIOS Build 1063, EDK2, the coreboot logo,
@@ -19,7 +19,7 @@ and the ESC boot manager.
 The result is recorded for that exact image. It does not isolate the cause
 of the earlier Windows graphics failure to a single source or configuration
 change. The new upstream-based ROM was successfully flashed and hardware-tested
-by the owner on 2026-11-30. The original submitted-source patch and commit
+by the port developer on 2026-11-30. The original submitted-source patch and commit
 message retain their historical pre-test wording; this public documentation
 records the subsequent confirmation without changing the tested source tree.
 
@@ -46,7 +46,7 @@ VGA, Linux graphics acceleration, NVMe, SATA/mSATA, optical drive, USB 2.0,
 USB SuperSpeed, SD data transfer, 32-bit CardBus, 16-bit PCMCIA, WLAN,
 WLAN after resume, Bluetooth, Ethernet, audio, suspend/resume, TPM 2.0,
 Secure Boot and battery charging. These results are historical and are not
-all backed by individual archived logs for each ROM hash. The owner has
+all backed by individual archived logs for each ROM hash. The port developer has
 confirmed the new firmware hardware tests; the public hardware matrix
 records the scope of previously documented COM1, iPXE, and OS tests.
 
@@ -54,7 +54,7 @@ HDMI remains unresolved: the operating systems read the monitor EDID, but
 no image is displayed. A possible contact issue on the separate HDMI
 daughterboard has not been confirmed.
 
-The 26.09-928 build is stable for the owner-tested board; use the separate
+The 26.09-928 build is stable for the hardware-tested board; use the separate
 Linux and Windows hardware test plan for subsequent builds. Back up and verify
 the original 16 MiB flash image before any controlled flash test. Board
 specific descriptor, ME and GbE inputs are not included with coreboot.

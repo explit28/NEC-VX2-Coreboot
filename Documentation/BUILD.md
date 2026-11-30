@@ -59,4 +59,4 @@ The upstream EDK2 Makefile does not list the BMP as an incremental dependency. A
 
 The fresh EDK2 build reconverts Documentation/coreboot_logo.bmp and builds it into LogoDxe. Confirm the converted BMP, LogoDxe, firmware volume and final CBFS payload after rebuilding. The removed historical patch 0006 was only an incremental dependency rule; it is unnecessary for this clean full build.
 
-This package contains source and checksums, not a ready-to-flash ROM. The exact 26.09-928 ROM identified by `reference/ROM-SHA256.txt` was successfully flashed and hardware-tested by the owner on 2026-11-30. A newly built ROM must still be validated against that reference before flashing.
+This package contains source and checksums, not a ready-to-flash ROM. The exact 26.09-928 ROM identified by `reference/ROM-SHA256.txt` was successfully flashed and hardware-tested by the port developer on 2026-11-30. A newly built ROM must still be validated against that reference before flashing.
