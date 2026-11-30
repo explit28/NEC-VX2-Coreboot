@@ -1,0 +1,15 @@
+NEC board firmware inputs (not included; use authorized extraction only):
+8369dbab432fd94db5d974297102cef0dcba991767d215cc088fea0278ca3d2a  descriptor_hap.bin
+fff6c1eb6dfa9fae6977c5805a3e3a7ad1bb04eb8e73ad54bbe6b460c74c21ab  me.bin
+a0f7ea3a037c697e515e5ca826f05dddf9caf696f1c279be80d52f94cd110dda  gbe.bin
+407ceb6c1a3eafafc9aa441207bc23d69728465ebc046997d300b7052da2ad33  IntelGopVbt.bin
+ce080d5e13b21e3bae3d5371fd059270e29649efad3d41dce040b53681410fea  T480 Build 1063 LegacyVideoRom.rom
+
+Pinned Coreboot FSP and microcode inputs (not included separately):
+32baa4ca1d167180f889517248ec49dfef513d4ae37ffca7ffbe3e170eebae46  3rdparty/fsp/KabylakeFspBinPkg/Fsp.fd
+2bbc1de08a66818f3f30f91e398d4ce0653a0a135954d4b12a9fe24d4da90819  3rdparty/intel-microcode/intel-ucode/06-4e-03
+d8c8e053e21bcf29499345b597e665d8709f86ac27dd17807bbb239e85cacc58  3rdparty/intel-microcode/intel-ucode/06-8e-09
+368784c15e2e3538352974b8fe32a4150da09ac19d0005121c75db336d55a7c0  3rdparty/intel-microcode/intel-ucode/06-8e-0a
+
+Tested release artifact (ROM not included):
+1d551f077da81b689457b4d51d76399f901572e9b097ec81c930b30775d1759c  coreboot-26.09-913-tested.rom

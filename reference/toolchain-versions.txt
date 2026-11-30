@@ -1,0 +1,13 @@
+Coreboot target toolchain:
+x86_64-elf-gcc: coreboot toolchain v2026-07-28_508d4deedd, GCC 15.2.0
+GNU ld / objcopy: GNU Binutils 2.46.1
+NASM: 3.02
+iASL: ACPICA 20251212
+
+Build host:
+GNU Make 4.3
+GCC / G++ 13.3.0
+Python 3.12.3
+Git 2.43.0
+pkg-config 1.8.1
+ImageMagick convert: 6.9.12-98 Q16 x86_64

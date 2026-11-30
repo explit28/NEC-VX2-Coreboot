@@ -1,0 +1,7 @@
+# Public package review
+
+Automated text scans of the staged package found no email addresses, device MAC addresses, Windows product keys, credential assignments, or personal/local workspace paths. The full public configuration has an empty SMBIOS serial number. Six GUID-form identifiers remain in source or module references; they are static protocol, section, or component identifiers, not device/system UUID values.
+
+The only non-text file in this package is `Documentation/coreboot_logo.bmp`. No complete ROM, extracted ME/GbE/descriptor/VBT/VBIOS/FSP/microcode binaries, build output, or device dump is included.
+
+The source base commit is the local upstream Coreboot `origin/main` snapshot `096fd34d9ca95a267802c25ce697498d41243378`. A live remote fetch was attempted but blocked by DNS/proxy resolution. The local patch application and tree comparison succeeded. On 2026-11-30, the exact commit was independently retrieved from the public GitHub mirror. A direct Git fetch from the publication environment was not performed successfully.

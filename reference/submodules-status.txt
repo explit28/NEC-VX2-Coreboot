@@ -1,0 +1,33 @@
+# Submodule and nested-module checkout status from the tested source snapshot
+# This is the saved `git submodule status --recursive` output. A leading `+`
+# means the tested worktree commit differs from the parent Coreboot gitlink.
+# A leading `-` means the submodule was not initialized in the source snapshot;
+# the SHA on that line is the pinned gitlink, not a locally tested checkout.
+# Unprefixed entries were checked out at the parent gitlink revision.
+# Critical VX-2 build inputs are pinned separately in source-revisions.txt.
+-949f8b2c51b98ffffb0ead2e4ce00f40aa66d412 3rdparty/amd_blobs
++b5eaba47efc5e4e3029086d5c25eee0e8dbb0129 3rdparty/arm-trusted-firmware (v2.15.0-368-gb5eaba47e)
+ 07b94b8f5ee43440515deaf93444921c4a80b06d 3rdparty/arm-trusted-firmware/contrib/libeventlog (07b94b8)
+ 25d25c59332a37795e0d35403087e7b38f40ab73 3rdparty/arm-trusted-firmware/contrib/libtl (heads/main)
+ 2adab98e049f6065757b3e811dd42725b1913f49 3rdparty/arm-trusted-firmware/contrib/libtpm (2adab98)
+ 0bebf8b8c7f07abe3571ded48a11aa907a1ffb20 3rdparty/arm-trusted-firmware/contrib/mbed-tls (0bebf8b8c)
+ dff9da04438d712f7647fd995bc90fadd0c0e2ce 3rdparty/arm-trusted-firmware/contrib/mbed-tls/framework (mbedtls-4.1.0_tf-psa-crypto-1.1.0)
+ 7bcb9dc7ea7fa233bf96bd0350a4ec7c205e342e 3rdparty/arm-trusted-firmware/contrib/mv-ddr (heads/master)
++c236894e3c1de8501f007a9bf61255684c89cd30 3rdparty/blobs (c236894)
++8be37372097d1aa5e03b565936db7891b6180e73 3rdparty/cmocka (cmocka-1.1.7-7-g8be3737)
++3ec70fbc458e32eef0d0b1de79688b4dc48cbd57 3rdparty/ffs (heads/main)
++dbbe74b94666d495573c4057e10af5b6d2d21e44 3rdparty/fsp (IdavillePV001-307-gdbbe74b)
++d71fe4e2f0f70a49ebbac7f2c7e915f181361974 3rdparty/intel-microcode (microcode-20261110)
++0031ac73447baeb197fb2d80e5fba2470716e76d 3rdparty/intel-sec-tools (v2.2-166-g0031ac7)
++7ac11bc0747628aec87d074643b54038aa08e1d4 3rdparty/libgfxinit (heads/main)
++61f7287f18b249408a79bf9ab5e72568965cca2c 3rdparty/libhwbase (heads/main)
++591c8f53482243626901e1cc8a4ae321f314040d 3rdparty/open-power-signing-utils (v0.8-4-g591c8f5)
++74434f255873d74e56cc50aa762d1caf24c099f8 3rdparty/opensbi (v1.8.1)
+-6379308814bd00a8b6e36a4715bdb86ba019a3a7 3rdparty/qc_blobs
++1f3258261a4f4d6c60ec4447c7a03acf2509b984 3rdparty/stm (PSTI7689-65-g1f32582)
++f691f7675d46c8f4726146803543a095b68477c5 3rdparty/vboot (remotes/origin/factory-rauru-16167.B-245-gf691f767)
++0411c75e1787a0d2dc18d168def7352cef9e8c12 src/vendorcode/amd/opensil/genoa_poc/opensil (heads/main)
++52b83c56a3a653c287f5839a5986eda22677f304 src/vendorcode/amd/opensil/phoenix_poc/opensil (52b83c5)
++9de7d45669af452c8563acb82ced47ba15a7f61a src/vendorcode/amd/opensil/turin_poc/opensil (remotes/origin/turin_poc)
++567a1c99b0c05136b2685ff14d893f85ba16e988 util/goswid (v0.1-5-g567a1c9)
++80c499ebbe8a64aa2ee4222e6a8f342f465f6680 util/nvidia/cbootimage (v1.7-8-g80c499e)

@@ -1,0 +1,1 @@
+1d551f077da81b689457b4d51d76399f901572e9b097ec81c930b30775d1759c  tested Coreboot ROM (not included)

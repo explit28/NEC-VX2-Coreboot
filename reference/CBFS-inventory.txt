@@ -1,0 +1,20 @@
+FMAP REGION: COREBOOT
+Name                           Offset     Type           Size   Comp
+cbfs_master_header             0x0        cbfs header        32 none
+cpu_microcode_blob.bin         0x80       microcode      424960 none
+intel_fit                      0x67cc0    intel_fit         176 none
+fallback/romstage              0x67dc0    stage           63856 none
+fallback/ramstage              0x777c0    stage          142202 LZMA (305852 decompressed)
+config                         0x9a3c0    raw              4638 LZMA (16223 decompressed)
+revision                       0x9b640    raw               760 none
+build_info                     0x9b980    raw                96 none
+fallback/dsdt.aml              0x9ba40    raw             12894 none
+(empty)                        0x9ed00    null              676 none
+fspm.bin                       0x9efc0    fsp            405504 none
+fsps.bin                       0x102000   fsp            147442 LZ4  (188416 decompressed)
+vbt.bin                        0x126040   raw              1156 LZMA (4608 decompressed)
+pci8086,0406.rom               0x126500   optionrom       65536 none
+fallback/postcar               0x136540   stage           21332 none
+fallback/payload               0x13b900   simple elf    2264625 none
+(empty)                        0x364780   null          4208676 none
+bootblock                      0x767fc0   bootblock       28672 none

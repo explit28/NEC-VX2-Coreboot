@@ -1,0 +1,40 @@
+diff --git a/payloads/external/Makefile.mk b/payloads/external/Makefile.mk
+index 80324c4826..12d290c342 100644
+--- a/payloads/external/Makefile.mk
++++ b/payloads/external/Makefile.mk
+@@ -162,6 +162,13 @@ ifeq ($(CONFIG_EDK2_ENABLE_IPXE),y)
+ IPXE_EFI := payloads/external/iPXE/ipxe/ipxe.rom
+ endif
+ 
++EDK2_BOOTSPLASH_SRC := $(call strip_quotes,$(CONFIG_EDK2_BOOTSPLASH_FILE))
++ifneq ($(EDK2_BOOTSPLASH_SRC),)
++ifeq ($(filter /%,$(EDK2_BOOTSPLASH_SRC)),)
++EDK2_BOOTSPLASH_SRC := $(top)/$(EDK2_BOOTSPLASH_SRC)
++endif
++endif
++
+ # edk2 loads the GOP driver and vbt.bin from CBFS, and only decodes LZMA.
+ ifeq ($(CONFIG_EDK2_GOP_DRIVER),y)
+ cbfs-files-y += IntelGopDriver.efi
+@@ -172,11 +179,7 @@ endif
+ 
+ # Optional edk2 assets in CBFS (efi/<name>) instead of embedding in the FV.
+ ifeq ($(CONFIG_EDK2_CBFS_ASSETS),y)
+-EDK2_BOOTSPLASH_SRC := $(call strip_quotes,$(CONFIG_EDK2_BOOTSPLASH_FILE))
+ ifneq ($(EDK2_BOOTSPLASH_SRC),)
+-ifeq ($(filter /%,$(EDK2_BOOTSPLASH_SRC)),)
+-EDK2_BOOTSPLASH_SRC := $(top)/$(EDK2_BOOTSPLASH_SRC)
+-endif
+ $(obj)/efi_logo.bmp: $(EDK2_BOOTSPLASH_SRC)
+ 	printf "    CONVERT    $(subst $(obj)/,,$(@))\n"
+ 	convert -background None $< BMP3:$@
+@@ -289,7 +292,8 @@ EDK2_PAYLOAD_ARGS = \
+ 	CONFIG_EDK2_IPXE_OPTION_NAME=$(CONFIG_EDK2_IPXE_OPTION_NAME) \
+ 	CONFIG_EDK2_USE_LVGL_RENDERER=$(CONFIG_EDK2_USE_LVGL_RENDERER)
+ 
+-$(obj)/UEFIPAYLOAD.fd: $(DOTCONFIG) $(IPXE_EFI)
++$(obj)/UEFIPAYLOAD.fd: $(DOTCONFIG) $(IPXE_EFI) \
++	$(if $(filter y,$(CONFIG_EDK2_CBFS_ASSETS)),,$(EDK2_BOOTSPLASH_SRC))
+ 	$(MAKE) -C payloads/external/edk2 UefiPayloadPkg \
+ 		EDK2_UEFIPAYLOAD_OUT="$(abspath $@)" \
+ 		$(EDK2_PAYLOAD_ARGS)

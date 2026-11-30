@@ -1,0 +1,35 @@
+diff --git a/src/mainboard/nec/versapro_vx2/memory_init_params.c b/src/mainboard/nec/versapro_vx2/memory_init_params.c
+index 1ac859cbed..796a4cec2b 100644
+--- a/src/mainboard/nec/versapro_vx2/memory_init_params.c
++++ b/src/mainboard/nec/versapro_vx2/memory_init_params.c
+@@ -35,9 +35,6 @@ void mainboard_memory_init_params(FSPM_UPD *mupd)
+ {
+ 	FSP_M_CONFIG *mem_cfg = &mupd->FspmConfig;
+ 
+-	/* Keep the experimental 128 MiB graphics preallocation. */
+-	mem_cfg->IgdDvmt50PreAlloc = 0x04;
+-
+ 	/* Provisional values based on the ThinkPad T580. */
+ 	mem_cfg->DqPinsInterleaved = true;
+ 	mem_cfg->CaVrefConfig = 2;
+diff --git a/src/soc/intel/common/block/graphics/graphics.c b/src/soc/intel/common/block/graphics/graphics.c
+index bf4b73684b..bbacb19a44 100644
+--- a/src/soc/intel/common/block/graphics/graphics.c
++++ b/src/soc/intel/common/block/graphics/graphics.c
+@@ -6,6 +6,7 @@
+ #include <device/mmio.h>
+ #include <device/pci.h>
+ #include <device/pci_ids.h>
++#include <device/pci_rom.h>
+ #include <drivers/intel/gma/i915.h>
+ #include <drivers/intel/gma/libgfxinit.h>
+ #include <drivers/intel/gma/opregion.h>
+@@ -198,6 +199,8 @@ static void gma_generate_ssdt(const struct device *device)
+ {
+ 	const struct i915_gpu_controller_info *gfx = intel_igd_get_controller_info(device);
+ 
++	pci_rom_ssdt(device);
++
+ 	if (gfx)
+ 		drivers_intel_gma_displays_ssdt_generate(gfx);
+ }
