@@ -3,7 +3,8 @@ Coreboot public commit URL: https://github.com/coreboot/coreboot/commit/096fd34d
 NEC VX-2 stable source revision: d409088c277026aa0adf4d11538f4a95e11d746d
 Dynamic tested firmware version: 26.09-913
 Coreboot patches 0001-0004 correspond to source commits: 0c42e2ee1fe1179bbb973765493842141b228686, a49c0a602c58021cbf644598ac56a4154e505a4a, 397d3617f19ed3eb8ffc4354961eadc22a0ab466, d409088c277026aa0adf4d11538f4a95e11d746d
-Patch 0005: remove NEC 128 MiB DVMT override and add generic Intel IGD ACPI _ROM generation.
+Patch 0001 removes the experimental NEC 128 MiB DVMT assignment as part of the original board-port patch; it adds no explicit 64 MiB override.
+Patch 0005 (0005-intel-igd-acpi-rom.patch): add only generic Intel IGD ACPI _ROM generation through pci_rom_ssdt(device).
 Patch 0006: add the configured bootsplash BMP to the EDK2 payload prerequisites.
 3rdparty/blobs: c236894e3c1de8501f007a9bf61255684c89cd30
 3rdparty/fsp: dbbe74b94666d495573c4057e10af5b6d2d21e44

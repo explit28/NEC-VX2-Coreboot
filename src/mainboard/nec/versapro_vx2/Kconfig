@@ -1,5 +1,5 @@
 ## SPDX-License-Identifier: GPL-2.0-only
-# NEC VersaPro VX-2 / LA-C423P notebook mainboard.
+# NEC VersaPro VX-2 / LA-C423P. Board hardware initialization remains experimental.
 
 config BOARD_NEC_VERSAPRO_VX2
 	select MAINBOARD_USES_IFD_GBE_REGION

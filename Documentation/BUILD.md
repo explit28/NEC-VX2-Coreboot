@@ -38,7 +38,7 @@ From the Coreboot source root, apply all six patches in order:
 )
 ```
 
-The first patch adds the NEC board source and stable in-tree board documentation. The standalone `src/mainboard/nec/versapro_vx2/` copy in this package is for review; do not overlay it on top of the patch series.
+The first patch adds the NEC board source and historical in-tree board documentation. It uses the common DVMT default without a board-specific 128 MiB override. `0005-intel-igd-acpi-rom.patch` contains only the generic IGD ACPI `_ROM` integration. The embedded historical board documentation still describes the earlier OEM-GOP configuration and Code 43; follow this build guide and the current hardware compatibility matrix for the stable reference. The standalone `src/mainboard/nec/versapro_vx2/` copy in this package is for review; do not overlay it on top of the patch series.
 
 The tested build used these exact Coreboot submodule checkouts:
 

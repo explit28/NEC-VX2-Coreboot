@@ -19,36 +19,89 @@ index 0b0d52c7c5..cb9515417e 100644
  ```{toctree}
 diff --git a/Documentation/mainboard/nec/versapro_vx2.md b/Documentation/mainboard/nec/versapro_vx2.md
 new file mode 100644
-index 0000000000..f110cb6824
+index 0000000000..53f198e867
 --- /dev/null
 +++ b/Documentation/mainboard/nec/versapro_vx2.md
-@@ -0,0 +1,26 @@
-+# NEC VersaPro VX-2 (Compal LA-C423P)
+@@ -0,0 +1,79 @@
++# NEC VersaPro VX-2
 +
-+This port targets the NEC VersaPro VX-2 with a Compal LA-C423P mainboard.
-+The tested stable reference is Coreboot version `26.09-913` at source commit
-+`d409088c277026aa0adf4d11538f4a95e11d746d`, with the local release patches
-+listed in the NEC VX-2 release package. Its boot logo and ESC boot menu were
-+confirmed by the owner. The owner also reports that Windows Intel UHD 620 Code
-+43 is resolved on the final tested firmware. No single change is claimed as
-+the sole cause.
++The tested notebook uses the Compal LA-C423P mainboard, an Intel Core
++i5-8250U processor, Intel UHD Graphics 620 and two DDR4 SO-DIMM slots.
++The SPI flash is a 16 MiB Winbond W25Q128BV in a SOIC-8 package.
 +
-+The stable profile uses native graphics initialization through libgfxinit,
-+the NEC notebook VBT, the common 64 MiB DVMT default, and a T480 Legacy VBIOS
-+Build 1063 stored as a non-executed PCI option ROM. It uses the EDK2 payload,
-+Coreboot's `Documentation/coreboot_logo.bmp`, the ESC boot manager and iPXE.
-+It does not select the NEC panel or diagnostic DXEs, or a proprietary Intel
-+GOP driver. `CONFIG_EDK2_CUSTOM_BUILD_PARAMS` is empty.
++## Tested build
 +
-+Build inputs such as the flash descriptor, Intel ME, GbE, NEC VBT, T480 VBIOS,
-+FSP and microcode must be obtained from authorized sources. The public release
-+package provides extraction guidance and SHA-256 references; it contains no
-+complete ROM or proprietary firmware binaries.
++The known-good development image was built using coreboot base commit
++`8b0e34f90e08547cf19e550a43ed72f69c39d6ed` and the MrChromebox EDK2
++payload, configured at tag `26.09.1`. The observed EDK2 checkout was
++`57642656c3ddc5d55aeb2e8c3fb86c81276da4a7`.
++The firmware version displayed on the tested system is 26.09.
++The full configuration extracted from the working ROM is available in
++the [development repository](https://github.com/explit28/nec-vx2-coreboot).
++The exact combination has not been independently reproduced.
 +
-+See the release package's build guide, hardware compatibility matrix, and
-+problems and solutions for reproduction steps and the scope of confirmed
-+hardware results. Features not explicitly listed as confirmed for the final
-+stable reference remain unverified for that image.
++For the tested configuration, use the following graphics and payload
++settings:
++
++```text
++CONFIG_NO_GFX_INIT=y
++CONFIG_INTEL_GMA_ADD_VBT=y
++CONFIG_EDK2_UEFIPAYLOAD=y
++CONFIG_EDK2_REPO_MRCHROMEBOX=y
++CONFIG_EDK2_TAG_OR_REV="26.09.1"
++CONFIG_EDK2_GOP_DRIVER=y
++CONFIG_EDK2_USE_LVGL_RENDERER=y
++CONFIG_EDK2_BOOTSPLASH_FILE="Documentation/coreboot_logo.bmp"
++CONFIG_EDK2_ENABLE_IPXE=y
++CONFIG_EDK2_IPXE_OPTION_NAME="iPXE Network Boot"
++# CONFIG_EDK2_CBFS_ASSETS is not set
++CONFIG_SMMSTORE=y
++CONFIG_EDK2_SECURE_BOOT_SUPPORT=y
++```
++
++Keep `EDK2_CBFS_ASSETS` disabled for the VX-2 payload. This embeds the
++configured coreboot bootsplash and iPXE boot option in the EDK2 firmware
++volume instead of storing them as separate CBFS assets.
++
++The known-good image uses the matching Intel GOP driver and VBT from
++the original NEC firmware. Obtain these files from your own firmware.
++The development configuration also requires the board's flash
++descriptor, Intel ME region and GbE region. These board-specific
++binary inputs are not included with this port.
++
++## Flashing
++
++Preserve and verify a backup of the original 16 MiB SPI image.
++An external T48 programmer was used successfully on the tested board.
++Keep a verified recovery image available before testing other builds.
++
++## Test results
++
++The internal display, graphical EDK2 setup, Linux and Windows boot,
++NVMe, SATA, external VGA, USB 2.0, USB SuperSpeed, keyboard input in
++firmware, Ethernet, audio, Bluetooth and suspend/resume were tested.
++Internal WLAN was tested with a retrofitted Intel AX200, including
++resume. Secure Boot settings persist across restarts. Linux detects
++TPM 2.0. Battery operation and charging were also confirmed.
++
++The development firmware also passed SD, 32-bit CardBus and 16-bit
++PCMCIA data-transfer tests under Linux and Windows.
++
++## Known limitations
++
++- The test unit produced no HDMI image with either coreboot or the NEC BIOS.
++  Linux detects the monitor and reads its EDID with coreboot.
++- Linux i915 works on the SID-fix development image. Under Windows, the
++  Intel 31.0.101.2140 driver reports Code 43 and the NEC 2019 driver can
++  trigger VIDEO_TDR_FAILURE.
++- A later upstream-checkout HDMI test image hung at startup with a
++  different payload logo. The working image used the development
++  build described above. The cause of the regression is unconfirmed.
++
++See the development repository for the [test matrix]
++(https://github.com/explit28/nec-vx2-coreboot/blob/main/docs/test-matrix.md)
++and [Windows graphics investigation]
++(https://github.com/explit28/nec-vx2-coreboot/blob/main/docs/windows-graphics.md).
 diff --git a/src/commonlib/bsd/include/commonlib/bsd/cbmem_id.h b/src/commonlib/bsd/include/commonlib/bsd/cbmem_id.h
 index afbf905e83..69e172d548 100644
 --- a/src/commonlib/bsd/include/commonlib/bsd/cbmem_id.h
@@ -262,12 +315,12 @@ index 0000000000..19ebb8bbed
 +	bool "NEC"
 diff --git a/src/mainboard/nec/versapro_vx2/Kconfig b/src/mainboard/nec/versapro_vx2/Kconfig
 new file mode 100644
-index 0000000000..43a6f35889
+index 0000000000..27b28398cd
 --- /dev/null
 +++ b/src/mainboard/nec/versapro_vx2/Kconfig
 @@ -0,0 +1,49 @@
 +## SPDX-License-Identifier: GPL-2.0-only
-+# NEC VersaPro VX-2 / LA-C423P notebook mainboard.
++# NEC VersaPro VX-2 / LA-C423P. Board hardware initialization remains experimental.
 +
 +config BOARD_NEC_VERSAPRO_VX2
 +	select MAINBOARD_USES_IFD_GBE_REGION
@@ -1963,10 +2016,10 @@ index 0000000000..b317564836
 +};
 diff --git a/src/mainboard/nec/versapro_vx2/memory_init_params.c b/src/mainboard/nec/versapro_vx2/memory_init_params.c
 new file mode 100644
-index 0000000000..1ac859cbed
+index 0000000000..796a4cec2b
 --- /dev/null
 +++ b/src/mainboard/nec/versapro_vx2/memory_init_params.c
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,56 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +/*
 + * NEC VersaPro VX-2 / LA-C423P
@@ -2003,9 +2056,6 @@ index 0000000000..1ac859cbed
 +void mainboard_memory_init_params(FSPM_UPD *mupd)
 +{
 +	FSP_M_CONFIG *mem_cfg = &mupd->FspmConfig;
-+
-+	/* Keep the experimental 128 MiB graphics preallocation. */
-+	mem_cfg->IgdDvmt50PreAlloc = 0x04;
 +
 +	/* Provisional values based on the ThinkPad T580. */
 +	mem_cfg->DqPinsInterleaved = true;

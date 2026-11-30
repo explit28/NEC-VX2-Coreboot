@@ -12,3 +12,5 @@ Tested ROM SHA-256: see `../reference/ROM-SHA256.txt` (ROM not included).
 - The listed VX-2 hardware and functional tests were confirmed by the owner on 2026-11-30, except HDMI video output, which remains under investigation.
 
 The package contains no complete ROM or proprietary firmware input binaries. Review `HARDWARE-COMPATIBILITY.md` for the scope of confirmed hardware results and scope limitations.
+
+Patch series maintenance (2026-11-30): patch 0001 omits the experimental DVMT override; patch 0005 now contains only the generic IGD ACPI `_ROM` integration. The locally validated source tree `1ffcdf6987c77aa560d82709696b34584cf39190` matches the stable reference including its local source edits. No new firmware was built or flashed; the reference ROM and configurations are unchanged.

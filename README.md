@@ -56,6 +56,10 @@ The owner confirmed the previously listed VX-2 hardware and functional tests on 
 
 See [hardware compatibility](Documentation/HARDWARE-COMPATIBILITY.md) for firmware tests and scope limitations.
 
+## Patch series validation
+
+The 2026-11-30 patch cleanup moves the removal of the experimental 128 MiB DVMT override into patch 0001; the common 64 MiB default is retained without a board-specific override. [Patch 0005](patches/0005-intel-igd-acpi-rom.patch) now contains only the generic IGD ACPI `_ROM` integration. Local validation reported the identical stable source tree `1ffcdf6987c77aa560d82709696b34584cf39190`, with unchanged configuration and reference ROM hashes. The in-tree board documentation embedded in patch 0001 is historical (OEM-GOP and Code 43 notes); use this repository's current build guide and hardware matrix instead.
+
 ## Contents
 
 - `patches/`: six ordered patches on the pinned public Coreboot base.
