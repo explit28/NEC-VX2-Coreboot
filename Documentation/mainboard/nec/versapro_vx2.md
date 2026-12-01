@@ -42,7 +42,7 @@ on each newly built firmware image.
 ## Hardware history and open items
 
 Earlier development tests covered Linux and Windows boot, eDP, external
-VGA, Linux graphics acceleration, NVMe, SATA/mSATA, optical drive, USB 2.0,
+VGA, Linux graphics acceleration, NVMe, SATA and M.2 SATA, optical drive, USB 2.0,
 USB SuperSpeed, SD data transfer, 32-bit CardBus, 16-bit PCMCIA, WLAN,
 WLAN after resume, Bluetooth, Ethernet, audio, suspend/resume, TPM 2.0,
 Secure Boot and battery charging. These results are historical and are not

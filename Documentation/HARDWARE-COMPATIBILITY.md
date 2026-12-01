@@ -19,7 +19,7 @@ Firmware 26.09-928 passed hardware testing on 2026-11-30 after flashing the SHA-
 | USB SuperSpeed | ✅ | ✅ | SuperSpeed operation |
 | NVMe SSD | ✅ | ✅ | M.2 2280 drive-bay adapter `AM1SS000100` |
 | SATA SSD/HDD | ✅ | ✅ | Internal drive bay |
-| mSATA | ✅ | ✅ | Previously tested Kingston drive |
+| M.2 SATA SSD | ✅ | ✅ | Previously tested Kingston drive |
 | SATA DVD-R/RW drive | ✅ | ✅ | Built-in optical drive; hardware-tested |
 | SD/MMC card reader (`1217:8621`) | ✅ | ✅ | Dynamic PCI bus allocation; data transfer |
 | 32-bit CardBus (`1217:8134`) | ✅ | ✅ | FireWire and USB 2.0 cards; data transfer |
