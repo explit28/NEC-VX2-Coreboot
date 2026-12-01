@@ -55,8 +55,7 @@ Firmware 26.09-928 passed hardware testing on 2026-11-30 after flashing the SHA-
 
 ## Test scope
 
-Other NEC models, board revisions, panel SKUs, memory options and untested WLAN cards are not covered. TPM measured boot and individual TPM command tests are not separately documented. Individual port speeds, device models and OS-specific logs are not included for every test. Earlier results and failed approaches are preserved in the [historical test matrix](https://github.com/explit28/NEC-VX2-Coreboot/blob/31215e6668f20976f60a26c9421431d1f3354091/docs/test-matrix.md) and [Problems and solutions](PROBLEMS-AND-SOLUTIONS.md).
-
+Hardware compatibility was tested on the NEC VersaPro VX-2 with the Compal LA-C423P mainboard. TPM measured boot has not been separately documented.
 
 ## Stable release 26.09-928
 
