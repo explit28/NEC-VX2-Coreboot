@@ -4,7 +4,7 @@ This source package contains no full ROM or proprietary firmware binaries.
 
 **Mandatory: Before flashing Coreboot, create and verify a complete 16 MiB SPI flash dump of the original NEC firmware from your own target VX-2 mainboard. The Intel Flash Descriptor, Intel ME region, GbE region and original NEC VBT must be extracted from this dump. Never substitute these board-specific blobs with files or a full ROM dump from another notebook or testboard. Keep the original dump as your recovery backup.**
 
-The ThinkPad T480 legacy VBIOS (Build 1063) is a separate firmware input, extracted from the Lenovo T480 firmware package. Intel FSP and microcode are obtained through the pinned Coreboot submodules.
+Use the original NEC VX-2 Legacy VBIOS extracted from your own full SPI dump as the standard input. A slightly newer Lenovo ThinkPad T480 Legacy VBIOS (Build 1063) is an optional alternative, not a requirement. Intel FSP and microcode are obtained through the pinned Coreboot submodules.
 
 Keep your original dump read-only and extract into a separate directory. Verify the dump size and consistency with repeated reads before extraction. Preserve the target board's flash layout and board-specific data. The checksums in `../reference/firmware-input-sha256.txt` identify the developer's tested reference inputs; board-specific blobs from your own VX-2 may legitimately differ. Do not copy reference blobs from another machine merely to match these hashes. Any intentional descriptor/HAP change must be understood and validated separately before building.
 
@@ -14,9 +14,23 @@ Keep your original dump read-only and extract into a separate directory. Verify 
 | `me.bin` | Extract the Intel ME region from the same full SPI dump of your own VX-2 with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/me.bin` |
 | `gbe.bin` | Extract the GbE region from the same authorized VX-2 SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/gbe.bin` |
 | `IntelGopVbt.bin` | From your own VX-2 original firmware dump, extract the raw NEC VBT section with GUID `878AC2CC-5343-46F2-B563-51F89DAF56BA` using UEFIExtract. | `3rdparty/blobs/mainboard/nec/vx-2/IntelGopVbt.bin` |
-| `pci8086,0406.rom` | Extract the 64 KiB Legacy VBIOS Build 1063 from an authorized Lenovo T480 firmware package. | `3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom` |
+| `pci8086,0406.rom` | Extract the original 64 KiB NEC Legacy VBIOS from your own VX-2 full dump; optionally use the newer T480 Build 1063. | `3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom` |
 | Kaby Lake FSP | Use the Coreboot FSP submodule revision listed in `../reference/submodule-revisions.txt`. | `3rdparty/fsp/KabylakeFspBinPkg/Fsp.fd` |
 | Intel microcode | Use the pinned Coreboot microcode submodule. Candidate microcode content hashes and the combined CBFS blob hash are recorded in the local build report. | Paths listed in `../reference/firmware-input-sha256.txt` |
+
+
+## Legacy VBIOS options
+
+Both options use native libgfxinit for display initialization. The embedded Legacy VBIOS is not executed during boot. The actual NEC UHD 620 device remains `8086:5917`; the option ROM is stored under the configured CBFS mapping `8086:0406` (`pci8086,0406.rom`). The original NEC option ROM has previously been identified as a 64 KiB ROM with internal PCI ID `8086:0406`. The developer confirms that the original NEC VBIOS also works; the exact published 26.09-928 reference ROM used the optional newer T480 variant.
+
+| Legacy VBIOS | Version | Internal PCI ID | CBFS mapping | SHA-256 |
+| --- | --- | --- | --- | --- |
+| NEC VersaPro VX-2 (standard) | OEM build; exact version not recorded | `8086:0406` | `8086:0406` | Calculate from your own extracted ROM; developer reference hash not yet recorded |
+| Lenovo ThinkPad T480 (optional) | Build 1063 | Not separately verified here | `8086:0406` | `ce080d5e13b21e3bae3d5371fd059270e29649efad3d41dce040b53681410fea` |
+
+Extract the raw Legacy VGA option ROM (not the GOP EFI driver or the VBT), verify its PCI data structure and calculate `sha256sum pci8086,0406.rom`. Use the same configured filename for either variant. Do not expect a build with a different VBIOS to reproduce the published reference ROM hash; validate the resulting firmware on the target hardware.
+
+## Flash region extraction
 
 Example extraction from your own verified 16 MiB original VX-2 SPI dump:
 

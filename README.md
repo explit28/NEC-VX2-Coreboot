@@ -8,7 +8,9 @@ The package contains no complete firmware ROM or proprietary firmware binaries. 
 
 **Mandatory: Before flashing Coreboot, create and verify a complete 16 MiB SPI flash dump of the original NEC firmware from your own target VX-2 mainboard. The Intel Flash Descriptor, Intel ME region, GbE region and original NEC VBT must be extracted from this dump. Never substitute these board-specific blobs with files or a full ROM dump from another notebook or testboard. Keep the original dump as your recovery backup.**
 
-The ThinkPad T480 legacy VBIOS (Build 1063) is a separate firmware input, extracted from the Lenovo T480 firmware package. Intel FSP and microcode are obtained through the pinned Coreboot submodules.
+Use the original NEC VX-2 Legacy VBIOS extracted from your own full SPI dump as the standard input. A slightly newer Lenovo ThinkPad T480 Legacy VBIOS (Build 1063) is an optional alternative, not a requirement. Intel FSP and microcode are obtained through the pinned Coreboot submodules.
+
+See the [Legacy VBIOS comparison](Documentation/BLOB-EXTRACTION.md#legacy-vbios-options) for versions, PCI IDs and SHA-256 checksums.
 
 See the [firmware input extraction guide](Documentation/BLOB-EXTRACTION.md) before building.
 
@@ -20,7 +22,7 @@ The tested 16 MiB ROM is derived from the 26.09 tag, upstream distance 925, and 
 
 ## Tested firmware and hardware
 
-Hardware testing confirmed that both the previous `26.09-913` reference and the new `26.09-928` stable build boot Windows without the former Intel UHD 620 Code 43, display the coreboot logo and support the ESC boot menu. The stable profile uses native libgfxinit with the original NEC VBT, the common 64 MiB DVMT default, the non-executed ThinkPad T480 legacy VBIOS (build 1063), and a standard MrChromebox EDK2 payload with iPXE. The exact cause of the previous graphics error has not been isolated.
+Hardware testing confirmed that both the previous `26.09-913` reference and the new `26.09-928` stable build boot Windows without the former Intel UHD 620 Code 43, display the coreboot logo and support the ESC boot menu. The stable profile uses native libgfxinit with the original NEC VBT, the common 64 MiB DVMT default, an embedded, non-executed Legacy VBIOS (the optional T480 Build 1063 in the exact reference image), and a standard MrChromebox EDK2 payload with iPXE. The exact cause of the previous graphics error has not been isolated.
 
 ![NEC VersaPro VX-2 displaying the coreboot logo](docs/images/NEC_VersaPro_VX-2_Coreboot.jpg)
 

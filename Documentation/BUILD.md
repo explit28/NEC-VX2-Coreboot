@@ -25,11 +25,11 @@ The complete current series is listed in ../reference/gerrit-commit-list.txt. Th
 
 ## Firmware inputs
 
-Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building, create and verify a full 16 MiB original SPI flash dump from your own target NEC VX-2 mainboard. Extract its Flash Descriptor, Intel ME, GbE and NEC VBT from that dump; do not use board-specific blobs from another unit. The T480 legacy VBIOS and pinned FSP/microcode are separate inputs. Keep your original dump for recovery. The reference checksum list is ../reference/firmware-input-sha256.txt; machine-specific inputs may legitimately differ from the developer's reference. Proprietary firmware files are deliberately not included in the package. This candidate was built with the same target NEC Descriptor/HAP, ME, GbE, FSP, NEC VBT and T480 Legacy VBIOS bytes as the verified BASIS ROM. No testboard-specific descriptor, ME or GbE input was used.
+Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building, create and verify a full 16 MiB original SPI flash dump from your own target NEC VX-2 mainboard. Extract its Flash Descriptor, Intel ME, GbE and NEC VBT from that dump; do not use board-specific blobs from another unit. Use the original NEC Legacy VBIOS from the same dump, or optionally the newer T480 Build 1063. FSP/microcode come from the pinned submodules. Keep your original dump for recovery. The reference checksum list is ../reference/firmware-input-sha256.txt; machine-specific inputs may legitimately differ from the developer's reference. Proprietary firmware files are deliberately not included in the package. This candidate was built with the same target NEC Descriptor/HAP, ME, GbE, FSP, NEC VBT and T480 Legacy VBIOS bytes as the verified BASIS ROM. No testboard-specific descriptor, ME or GbE input was used.
 
 ## Configuration
 
-The full effective configuration is configs/NEC-VX2-26.09.config; configs/defconfig is the minimal Kconfig input. The full config sanitizes local path values. In your checkout, use the relative T480 VBIOS path in the config and keep the generated UEFIPAYLOAD at build/nec-vx2-26.09-928/UEFIPAYLOAD.fd. The configured splash is Documentation/coreboot_logo.bmp; CONFIG_EDK2_CBFS_ASSETS remains unset.
+The full effective configuration is configs/NEC-VX2-26.09.config; configs/defconfig is the minimal Kconfig input. The full config sanitizes local path values. In your checkout, use the relative Legacy VBIOS path in the config and keep the generated UEFIPAYLOAD at build/nec-vx2-26.09-928/UEFIPAYLOAD.fd. The configured splash is Documentation/coreboot_logo.bmp; CONFIG_EDK2_CBFS_ASSETS remains unset.
 
 ## Fresh build
 

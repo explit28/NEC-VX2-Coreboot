@@ -13,8 +13,8 @@ The previous 26.09-913 image, SHA-256
 The image itself is not distributed here. Hardware testing confirmed that Linux and
 Windows work with this image and that Windows Intel UHD 620 Code 43 is no
 longer present. This image includes native libgfxinit, the NEC VBT, a
-non-executed ThinkPad T480 Legacy VBIOS Build 1063, EDK2, the coreboot logo,
-and the ESC boot manager.
+non-executed Legacy VBIOS (optional T480 Build 1063 in this reference image), EDK2, the coreboot logo,
+and the ESC boot manager. The original NEC Legacy VBIOS is the standard input and also works according to the port developer; the newer T480 variant is optional.
 
 The result is recorded for that exact image. It does not isolate the cause
 of the earlier Windows graphics failure to a single source or configuration
