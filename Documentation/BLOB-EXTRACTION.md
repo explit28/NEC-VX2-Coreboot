@@ -21,14 +21,14 @@ Keep your original dump read-only and extract into a separate directory. Verify 
 
 ## Legacy VBIOS options
 
-Both options use native libgfxinit for display initialization. The embedded Legacy VBIOS is not executed during boot. The actual NEC UHD 620 device remains `8086:5917`; the option ROM is stored under the configured CBFS mapping `8086:0406` (`pci8086,0406.rom`). The original NEC option ROM has previously been identified as a 64 KiB ROM with internal PCI ID `8086:0406`. The developer confirms that the original NEC VBIOS also works; the exact published 26.09-928 reference ROM used the optional newer T480 variant.
+Both options use native libgfxinit for display initialization. The embedded Legacy VBIOS is not executed during boot. The actual NEC UHD 620 device remains `8086:5917`; the option ROM is stored under the configured CBFS mapping `8086:0406` (`pci8086,0406.rom`). The original NEC Legacy VBIOS is Build 1051 with internal PCI ID `8086:5917`; the optional T480 Legacy VBIOS is Build 1063 with internal PCI ID `8086:0406`, as confirmed by the port developer. The configured CBFS mapping is distinct from the internal PCI ID. The developer confirms that the original NEC VBIOS also works; the exact published 26.09-928 reference ROM used the optional newer T480 variant.
 
 | Legacy VBIOS | Version | Internal PCI ID | CBFS mapping | SHA-256 |
 | --- | --- | --- | --- | --- |
-| NEC VersaPro VX-2 (standard) | OEM build; exact version not recorded | `8086:0406` | `8086:0406` | Calculate from your own extracted ROM; developer reference hash not yet recorded |
-| Lenovo ThinkPad T480 (optional) | Build 1063 | Not separately verified here | `8086:0406` | `ce080d5e13b21e3bae3d5371fd059270e29649efad3d41dce040b53681410fea` |
+| NEC VersaPro VX-2 (standard) | Build 1051 | `8086:5917` | `8086:0406` (reference configuration) | Calculate from your own extracted ROM; developer reference hash not yet recorded |
+| Lenovo ThinkPad T480 (optional) | Build 1063 | `8086:0406` | `8086:0406` | `ce080d5e13b21e3bae3d5371fd059270e29649efad3d41dce040b53681410fea` |
 
-Extract the raw Legacy VGA option ROM (not the GOP EFI driver or the VBT), verify its PCI data structure and calculate `sha256sum pci8086,0406.rom`. Use the same configured filename for either variant. Do not expect a build with a different VBIOS to reproduce the published reference ROM hash; validate the resulting firmware on the target hardware.
+Extract the raw Legacy VGA option ROM (not the GOP EFI driver or the VBT), verify its PCI data structure and calculate `sha256sum pci8086,0406.rom`. The published configuration uses `pci8086,0406.rom` as the input filename and CBFS mapping. This does not change the internal PCI ID of the extracted VBIOS. The exact mapping used in earlier NEC VBIOS hardware tests is not documented here; validate the selected configuration before flashing. Do not expect a build with a different VBIOS to reproduce the published reference ROM hash; validate the resulting firmware on the target hardware.
 
 ## Flash region extraction
 
