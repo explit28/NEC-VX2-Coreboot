@@ -29,7 +29,25 @@ Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building, create and ver
 
 ## Configuration
 
-The full effective configuration is configs/NEC-VX2-26.09.config; configs/defconfig is the minimal Kconfig input. The full config sanitizes local path values. In your checkout, use the relative Legacy VBIOS path in the config and keep the generated UEFIPAYLOAD at build/nec-vx2-26.09-928/UEFIPAYLOAD.fd. The configured splash is Documentation/coreboot_logo.bmp; CONFIG_EDK2_CBFS_ASSETS remains unset.
+The full effective configuration is configs/NEC-VX2-26.09.config; configs/defconfig is the minimal Kconfig input. The full config sanitizes local path values. Select the matching Legacy VBIOS path and PCI ID as described below, and keep the generated UEFIPAYLOAD at build/nec-vx2-26.09-928/UEFIPAYLOAD.fd. The configured splash is Documentation/coreboot_logo.bmp; CONFIG_EDK2_CBFS_ASSETS remains unset.
+
+### Legacy VBIOS selection
+
+When using the original NEC VBIOS, set both configuration parameters together:
+
+```ini
+CONFIG_VGA_BIOS_ID="8086,5917"
+CONFIG_VGA_BIOS_FILE="3rdparty/blobs/mainboard/nec/vx-2/pci8086,5917.rom"
+```
+
+When using the optional T480 VBIOS, retain the published reference configuration:
+
+```ini
+CONFIG_VGA_BIOS_ID="8086,0406"
+CONFIG_VGA_BIOS_FILE="3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom"
+```
+
+Check the effective `.config` after `olddefconfig`, including when starting from the minimal defconfig. The actual NEC GPU PCI ID remains `8086:5917` in either case. The published 26.09-928 reference ROM used the T480 variant; changing to the NEC variant changes the binary and requires validation of the resulting build.
 
 ## Fresh build
 

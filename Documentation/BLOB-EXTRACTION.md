@@ -14,29 +14,38 @@ Keep your original dump read-only and extract into a separate directory. Verify 
 | `me.bin` | Extract the Intel ME region from the same full SPI dump of your own VX-2 with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/me.bin` |
 | `gbe.bin` | Extract the GbE region from the same authorized VX-2 SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/gbe.bin` |
 | `IntelGopVbt.bin` | From your own VX-2 original firmware dump, extract the raw NEC VBT section with GUID `878AC2CC-5343-46F2-B563-51F89DAF56BA` using UEFIExtract. | `3rdparty/blobs/mainboard/nec/vx-2/IntelGopVbt.bin` |
-| `pci8086,0406.rom` | Extract the original 64 KiB NEC Legacy VBIOS from your own VX-2 full dump; optionally use the newer T480 Build 1063. | `3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom` |
+| `pci8086,5917.rom` | Extract the original 64 KiB NEC Legacy VBIOS Build 1051 from your own VX-2 full dump (standard). | `3rdparty/blobs/mainboard/nec/vx-2/pci8086,5917.rom` |
+| `pci8086,0406.rom` | Optional newer T480 Legacy VBIOS Build 1063, instead of the NEC VBIOS. | `3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom` |
 | Kaby Lake FSP | Use the Coreboot FSP submodule revision listed in `../reference/submodule-revisions.txt`. | `3rdparty/fsp/KabylakeFspBinPkg/Fsp.fd` |
 | Intel microcode | Use the pinned Coreboot microcode submodule. Candidate microcode content hashes and the combined CBFS blob hash are recorded in the local build report. | Paths listed in `../reference/firmware-input-sha256.txt` |
 
 
 ## Legacy VBIOS options
 
-Both options use native libgfxinit for display initialization. The embedded Legacy VBIOS is not executed during boot. The actual NEC UHD 620 device remains `8086:5917`; the option ROM is stored under the configured CBFS mapping `8086:0406` (`pci8086,0406.rom`). The original NEC Legacy VBIOS is Build 1051 with internal PCI ID `8086:5917`; the optional T480 Legacy VBIOS is Build 1063 with internal PCI ID `8086:0406`, as confirmed by the port developer. The configured CBFS mapping is distinct from the internal PCI ID. The developer confirms that the original NEC VBIOS also works; the exact published 26.09-928 reference ROM used the optional newer T480 variant.
+Both options use native libgfxinit for display initialization. The embedded Legacy VBIOS is not executed during boot. The actual NEC UHD 620 device remains `8086:5917`. Earlier NEC VBIOS configurations used CBFS mapping `8086:5917`; the later T480 reference configuration uses `8086:0406`. The original NEC Legacy VBIOS is Build 1051 with internal PCI ID `8086:5917`; the optional T480 Legacy VBIOS is Build 1063 with internal PCI ID `8086:0406`, as confirmed by the port developer. The configured CBFS mapping is distinct from the internal PCI ID. The developer confirms that the original NEC VBIOS also works; the exact published 26.09-928 reference ROM used the optional newer T480 variant.
 
 | Legacy VBIOS | Version | Internal PCI ID | CBFS mapping | SHA-256 |
 | --- | --- | --- | --- | --- |
-| NEC VersaPro VX-2 (standard) | Build 1051 | `8086:5917` | `8086:0406` (reference configuration) | `35a56f16410dc7ac41c987c49eeb55627b9f16efa312c6100ac81c035e773445` |
+| NEC VersaPro VX-2 (standard) | Build 1051 | `8086:5917` | `8086:5917` | `35a56f16410dc7ac41c987c49eeb55627b9f16efa312c6100ac81c035e773445` |
 | Lenovo ThinkPad T480 (optional) | Build 1063 | `8086:0406` | `8086:0406` | `ce080d5e13b21e3bae3d5371fd059270e29649efad3d41dce040b53681410fea` |
 
-The original NEC Build 1051 reference file (`pci8086,5917.rom`) is 65,536 bytes (64 KiB). Its verified SHA-512 is:
+The original NEC Build 1051 reference file is 65,536 bytes (64 KiB). Extract the raw Legacy VGA option ROM, verify its PCI data structure and calculate its SHA-256 checksum. Use the filename and CBFS mapping appropriate to the selected variant.
 
-```text
-8ad8bb792b89303920dfb672cc1b5fc2238275627a0183452e64022e9cbaa36f945ec51d451cacdcc2ac2c9613ec0d706d908894a2e421cf8c48618dcef517a9
+When using the original NEC VBIOS, set both configuration parameters together:
+
+```ini
+CONFIG_VGA_BIOS_ID="8086,5917"
+CONFIG_VGA_BIOS_FILE="3rdparty/blobs/mainboard/nec/vx-2/pci8086,5917.rom"
 ```
 
-These checksums identify the developer's original NEC VBIOS sample, not the optional T480 input used in the stable reference build. The T480 SHA-512 has not been recorded.
+When using the optional T480 VBIOS, retain the published reference configuration:
 
-Extract the raw Legacy VGA option ROM (not the GOP EFI driver or the VBT), verify its PCI data structure and calculate `sha256sum pci8086,0406.rom`. The published configuration uses `pci8086,0406.rom` as the input filename and CBFS mapping. This does not change the internal PCI ID of the extracted VBIOS. The exact mapping used in earlier NEC VBIOS hardware tests is not documented here; validate the selected configuration before flashing. Do not expect a build with a different VBIOS to reproduce the published reference ROM hash; validate the resulting firmware on the target hardware.
+```ini
+CONFIG_VGA_BIOS_ID="8086,0406"
+CONFIG_VGA_BIOS_FILE="3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom"
+```
+
+Check the effective `.config` after `olddefconfig`, including when starting from the minimal defconfig. The actual NEC GPU PCI ID remains `8086:5917` in either case. The published 26.09-928 reference ROM used the T480 variant; changing to the NEC variant changes the binary and requires validation of the resulting build.
 
 ## Flash region extraction
 
