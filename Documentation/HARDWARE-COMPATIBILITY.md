@@ -60,4 +60,4 @@ Other NEC models, board revisions, panel SKUs, memory options and untested WLAN 
 
 ## Stable release 26.09-928
 
-ROM SHA-256: `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`. Hardware testing passed after flashing on 2026-11-30. The previous 26.09-913 ROM remains the protected recovery and comparison reference. See the [hardware test procedure](UPSTREAM-HARDWARE-TEST-PLAN.md) for future regression tests; its original per-check log template does not constitute a separate set of recorded test results.
+ROM SHA-256: `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`. Hardware testing passed after flashing on 2026-11-30. The previous 26.09-913 ROM remains the protected recovery and comparison reference.

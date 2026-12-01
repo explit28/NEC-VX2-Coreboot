@@ -53,7 +53,6 @@ HDMI remains unresolved: the operating systems read the monitor EDID, but
 no image is displayed. A possible contact issue on the separate HDMI
 daughterboard has not been confirmed.
 
-The 26.09-928 build is stable for the hardware-tested board; use the separate
-Linux and Windows hardware test plan for subsequent builds. Back up and verify
+The 26.Back up and verify
 the original 16 MiB flash image before any controlled flash test. Board
 specific descriptor, ME and GbE inputs are not included with coreboot.

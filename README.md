@@ -18,7 +18,7 @@ See the [firmware input extraction guide](Documentation/BLOB-EXTRACTION.md) befo
 
 ## Current stable release
 
-The tested 16 MiB ROM is derived from the 26.09 tag, upstream distance 925, and three local commits. Its SHA-256 is `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`. ExPLIT successfully flashed and tested this exact ROM on physical hardware on 2026-11-30. This is the stable **project** release, not a merged official Coreboot release. The known HDMI no-image issue remains open. Static comparison reports and the hardware test plan are included.
+The tested 16 MiB ROM is derived from the 26.09 tag, upstream distance 925, and three local commits. Its SHA-256 is `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`. ExPLIT successfully flashed and tested this exact ROM on physical hardware on 2026-11-30. This is the stable **project** release, not a merged official Coreboot release. The known HDMI no-image issue remains open. Static comparison reports are included.
 
 ## Tested firmware and hardware
 
