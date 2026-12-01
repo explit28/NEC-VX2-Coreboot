@@ -29,7 +29,7 @@ Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building, create and ver
 
 ## Configuration
 
-The full effective configuration is configs/NEC-VX2-26.09.config; configs/defconfig is the minimal Kconfig input for the T480-based reference build. The full config sanitizes local path values. Select the matching Legacy VBIOS path and PCI ID as described below, and keep the generated UEFIPAYLOAD at build/nec-vx2-26.09-928/UEFIPAYLOAD.fd. The configured splash is Documentation/coreboot_logo.bmp; CONFIG_EDK2_CBFS_ASSETS remains unset.
+Use the current stable 26.09-928 configuration: [full configuration](../configs/NEC-VX2-26.09.config) or [minimal defconfig](../configs/defconfig). Both describe the T480-based reference build. The full config sanitizes local path values. Select the matching Legacy VBIOS path and PCI ID as described below, and keep the generated UEFIPAYLOAD at build/nec-vx2-26.09-928/UEFIPAYLOAD.fd. The configured splash is Documentation/coreboot_logo.bmp; CONFIG_EDK2_CBFS_ASSETS remains unset.
 
 ### Legacy VBIOS selection
 

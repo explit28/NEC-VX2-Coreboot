@@ -82,7 +82,8 @@ A fresh build and static comparison completed locally. The protected 26.09-913 r
 
 - `patches/`: three ordered final patches on the pinned official Coreboot main commit.
 - `src/mainboard/nec/versapro_vx2/`: final board source snapshot corresponding to the minimized series.
-- `configs/`: anonymized full configuration and Kconfig-generated minimal defconfig.
+- [`configs/NEC-VX2-26.09.config`](configs/NEC-VX2-26.09.config): full configuration for the hardware-tested 26.09-928 reference build, with local identifiers and paths sanitized.
+- [`configs/defconfig`](configs/defconfig): minimal Kconfig configuration for the same stable reference build.
 - `Documentation/`: English build instructions, blob extraction, compatibility matrix, release notes, stable problem resolutions, and the Coreboot logo BMP.
 - `reference/`: upstream/submodule pins, source comparison, EDK2 module inventory, Gerrit commit list and input/ROM SHA-256 checksums.
 

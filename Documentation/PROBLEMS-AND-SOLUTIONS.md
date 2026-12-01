@@ -32,7 +32,7 @@ Earlier experiments included OEM GOP/VBT, FSP-GOP, IGD subsystem-ID correction (
 
 Earlier tests on 2026-11-29 still produced Code 43 with the T480 VBIOS and in native libgfxinit configurations. The working configuration combines the changes above; replacing the VBIOS alone did not resolve the error. The available test sequence does not isolate a single final change or establish that Windows invoked `_ROM` at runtime.
 
-**Result:** Windows Intel UHD 620 Code 43 was resolved in 26.09-913 and the fix was retained in the hardware-tested 26.09-928 release. Earlier diagnostic history remains in the [archived Windows graphics notes](https://github.com/explit28/NEC-VX2-Coreboot/blob/d5160e6fbecb2887e31692eb0bd30e780d847548/docs/windows-graphics.md).
+**Result:** Windows Intel UHD 620 Code 43 was resolved in 26.09-913 and the fix was retained in the hardware-tested 26.09-928 release. The [current stable configuration](../configs/NEC-VX2-26.09.config) contains the working graphics settings.
 
 ## Windows Intel Imaging Signal Processor 2500 — missing driver (resolved)
 
