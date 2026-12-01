@@ -25,11 +25,11 @@ The complete current series is listed in ../reference/gerrit-commit-list.txt. Th
 
 ## Firmware inputs
 
-Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building, create and verify a full 16 MiB original SPI flash dump from your own target NEC VX-2 mainboard. Extract its Flash Descriptor, Intel ME, GbE and NEC VBT from that dump; do not use board-specific blobs from another unit. Use the original NEC Legacy VBIOS from the same dump, or optionally the newer T480 Build 1063. FSP/microcode come from the pinned submodules. Keep your original dump for recovery. The reference checksum list is ../reference/firmware-input-sha256.txt; machine-specific inputs may legitimately differ from the reference build. Proprietary firmware files are deliberately not included in the package. This candidate was built with the same target NEC Descriptor/HAP, ME, GbE, FSP, NEC VBT and T480 Legacy VBIOS bytes as the verified BASIS ROM. No testboard-specific descriptor, ME or GbE input was used.
+Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building, create and verify a full 16 MiB original SPI flash dump from your own target NEC VX-2 mainboard. Extract its Flash Descriptor, Intel ME, GbE and NEC VBT from that dump; do not use board-specific blobs from another unit. Use the original NEC Legacy VBIOS from the same dump, or optionally the newer T480 Build 1063. FSP/microcode come from the pinned submodules. Keep your original dump for recovery. The reference checksum list is ../reference/firmware-input-sha256.txt; machine-specific inputs may legitimately differ from the reference build. Proprietary firmware files are deliberately not included in the package. The stable reference ROM was built with the same target NEC Descriptor/HAP, ME, GbE, FSP, NEC VBT and T480 Legacy VBIOS bytes as the verified BASIS ROM. No testboard-specific descriptor, ME or GbE input was used.
 
 ## Configuration
 
-The full effective configuration is configs/NEC-VX2-26.09.config; configs/defconfig is the minimal Kconfig input. The full config sanitizes local path values. Select the matching Legacy VBIOS path and PCI ID as described below, and keep the generated UEFIPAYLOAD at build/nec-vx2-26.09-928/UEFIPAYLOAD.fd. The configured splash is Documentation/coreboot_logo.bmp; CONFIG_EDK2_CBFS_ASSETS remains unset.
+The full effective configuration is configs/NEC-VX2-26.09.config; configs/defconfig is the minimal Kconfig input for the T480-based reference build. The full config sanitizes local path values. Select the matching Legacy VBIOS path and PCI ID as described below, and keep the generated UEFIPAYLOAD at build/nec-vx2-26.09-928/UEFIPAYLOAD.fd. The configured splash is Documentation/coreboot_logo.bmp; CONFIG_EDK2_CBFS_ASSETS remains unset.
 
 ### Legacy VBIOS selection
 
@@ -63,7 +63,7 @@ Use a new output directory. The version is derived from the commit history, not 
 
 The derived result after applying the three commits is 26.09-928. The normal Coreboot build creates a fresh EDK2 UEFIPAYLOAD.fd in the output directory. Verify that the final coreboot.rom is exactly 16 MiB and compare it with the documented BASIS before any controlled hardware test.
 
-## Rebuilding after a logo change without the old dependency patch
+## Rebuilding after a logo change
 
 The upstream EDK2 Makefile does not list the BMP as an incremental dependency. After changing the logo, clean the generated EDK2 output and use a new Coreboot output directory so no old UEFIPAYLOAD is reused:
 
@@ -75,6 +75,6 @@ The upstream EDK2 Makefile does not list the BMP as an incremental dependency. A
     KERNELVERSION="$(git -C "$COREBOOT" describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')"
     make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" KERNELVERSION="$KERNELVERSION" -j"$(nproc)"
 
-The fresh EDK2 build reconverts Documentation/coreboot_logo.bmp and builds it into LogoDxe. Confirm the converted BMP, LogoDxe, firmware volume and final CBFS payload after rebuilding. The removed historical patch 0006 was only an incremental dependency rule; it is unnecessary for this clean full build.
+The fresh EDK2 build reconverts Documentation/coreboot_logo.bmp and builds it into LogoDxe. Confirm the converted BMP, LogoDxe, firmware volume and final CBFS payload after rebuilding.
 
 This package contains source and checksums, not a ready-to-flash ROM. The exact 26.09-928 ROM identified by `reference/ROM-SHA256.txt` was successfully flashed and hardware-tested on 2026-11-30. A newly built ROM must still be validated against that reference before flashing.

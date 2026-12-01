@@ -10,14 +10,14 @@ Keep your original dump read-only and extract into a separate directory. Verify 
 
 | Input | Required source / extraction | Required Coreboot path |
 | --- | --- | --- |
-| `descriptor_hap.bin` | Extract the flash descriptor from your own target VX-2 full SPI dump with `ifdtool -x`; use only the descriptor matching the reviewed SHA-256 and HAP state. | `3rdparty/blobs/mainboard/nec/vx-2/descriptor_hap.bin` |
+| `descriptor_hap.bin` | Extract the flash descriptor from your own target VX-2 full SPI dump with `ifdtool -x`; preserve your own board-specific descriptor data and verify the intended HAP state. | `3rdparty/blobs/mainboard/nec/vx-2/descriptor_hap.bin` |
 | `me.bin` | Extract the Intel ME region from the same full SPI dump of your own VX-2 with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/me.bin` |
-| `gbe.bin` | Extract the GbE region from the same authorized VX-2 SPI image with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/gbe.bin` |
+| `gbe.bin` | Extract the GbE region from the same full SPI dump of your own VX-2 with `ifdtool -x`. | `3rdparty/blobs/mainboard/nec/vx-2/gbe.bin` |
 | `IntelGopVbt.bin` | From your own VX-2 original firmware dump, extract the raw NEC VBT section with GUID `878AC2CC-5343-46F2-B563-51F89DAF56BA` using UEFIExtract. | `3rdparty/blobs/mainboard/nec/vx-2/IntelGopVbt.bin` |
 | `pci8086,5917.rom` | Extract the original 64 KiB NEC Legacy VBIOS Build 1051 from your own VX-2 full dump (standard). | `3rdparty/blobs/mainboard/nec/vx-2/pci8086,5917.rom` |
 | `pci8086,0406.rom` | Optional newer T480 Legacy VBIOS Build 1063, instead of the NEC VBIOS. | `3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom` |
-| Kaby Lake FSP | Use the Coreboot FSP submodule revision listed in `../reference/submodule-revisions.txt`. | `3rdparty/fsp/KabylakeFspBinPkg/Fsp.fd` |
-| Intel microcode | Use the pinned Coreboot microcode submodule. Candidate microcode content hashes and the combined CBFS blob hash are recorded in the local build report. | Paths listed in `../reference/firmware-input-sha256.txt` |
+| Kaby Lake FSP | Use the Coreboot FSP submodule revision listed in `../reference/coreboot-submodule-gitlinks.txt`. | `3rdparty/fsp/KabylakeFspBinPkg/Fsp.fd` |
+| Intel microcode | Use the pinned Coreboot microcode submodule. The combined microcode blob hash is listed in the reference checksum file. | Paths listed in `../reference/firmware-input-sha256.txt` |
 
 
 ## Legacy VBIOS options
@@ -59,4 +59,4 @@ ifdtool -x /path/to/your-own-vx2-full-dump.rom
 
 `ifdtool` output names vary by version. Confirm region boundaries and record SHA-256 checksums of your extracted files. Compare them with the reference list for diagnostic purposes, not as a requirement for machine-specific data to be identical. If the flash layout or HAP state differs from the intended build configuration, investigate before proceeding. Never change a blob simply to force a checksum match.
 
-The separate testboard files `descriptor_testmb_hap.bin`, `gbe_testmb.bin` and `me_testmb.bin` are not included or used for this candidate. Do not mix them with product notebook inputs. Do not put a source SPI image, extracted blob, OEM key, UUID, or device-specific identity value in a public update package.
+The separate testboard files `descriptor_testmb_hap.bin`, `gbe_testmb.bin` and `me_testmb.bin` are not included or used in the stable reference build. Do not mix them with product notebook inputs. Do not put a source SPI image, extracted blob, OEM key, UUID, or device-specific identity value in a public update package.

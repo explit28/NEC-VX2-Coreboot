@@ -1,6 +1,6 @@
 # ROM comparison
 
-Candidate: NEC-VX2-Coreboot-26.09-928-MINIMAL-TEST-UNTESTED.rom
+Tested reference: Coreboot 26.09-928 (SHA-256 listed in [ROM-SHA256.txt](ROM-SHA256.txt)). The comparison was performed before hardware testing.
 BASIS: protected 26.09-913 reference ROM.
 
 ## Firmware regions
@@ -21,7 +21,7 @@ FMAP region layout, the embedded descriptor/ME/GbE, and the 16 MiB map are uncha
 
 ## CBFS and ACPI
 
-The complete extracted CBFS inventory is in nec-vx2-final-cbfs-comparison.txt. Eight named entries are IDENTICAL, including CPU microcode, Intel FIT, DSDT, FSP-M, FSP-S, VBT and T480 legacy VBIOS. The VBT and VBIOS extracted content hashes match the BASIS inputs. Eight entries differ: bootblock, build_info, config, fallback/payload, postcar, ramstage, romstage and revision. The first and stage/payload changes are EXPECTED UPSTREAM CHANGE / EXPECTED PATCH CLEANUP; build_info, revision and path-only config differences are EXPECTED BUILD METADATA CHANGE. No CBFS file was unexpectedly added or removed.
+The complete extracted CBFS inventory is in [CBFS-COMPARISON.txt](CBFS-COMPARISON.txt). Eight named entries are IDENTICAL, including CPU microcode, Intel FIT, DSDT, FSP-M, FSP-S, VBT and T480 legacy VBIOS. The VBT and VBIOS extracted content hashes match the BASIS inputs. Eight entries differ: bootblock, build_info, config, fallback/payload, postcar, ramstage, romstage and revision. The first and stage/payload changes are EXPECTED UPSTREAM CHANGE / EXPECTED PATCH CLEANUP; build_info, revision and path-only config differences are EXPECTED BUILD METADATA CHANGE. No CBFS file was unexpectedly added or removed.
 
 The DSDT is byte-identical to the BASIS DSDT (SHA-256 83e8f82978a705c58bdc66ed8024797d811fe411b9deaf78affb51668332879a). The source keeps the reference IGD _DSM and the COM1 PNP0501 resources. Generic IGD _ROM remains implemented in the final Intel commit.
 
@@ -33,7 +33,7 @@ No mainboard DVMT override is present. The common Skylake FSP parameter code sel
 
 ## EDK2
 
-See nec-vx2-final-edk2-comparison.txt and nec-vx2-final-edk2-module-list.txt. The fresh 10 MiB payload has the same 100 module Name/INF pairs as the saved BASIS module inventory. 90 FFS module GUIDs were found in both actual payload volumes; six build-report records have no corresponding FFS file in either volume. No candidate-only or reference-only FFS module GUID was found.
+See [EDK2-COMPARISON.txt](EDK2-COMPARISON.txt) and [edk2-module-list.txt](edk2-module-list.txt). The fresh 10 MiB payload has the same 100 module Name/INF pairs as the saved BASIS module inventory. 90 FFS module GUIDs were found in both actual payload volumes; six build-report records have no corresponding FFS file in either volume. No candidate-only or reference-only FFS module GUID was found.
 
 The generated EDK2 LogoDxe FFS is present at the same offset in both payloads. Its .text, .rsrc and .reloc sections match; .rsrc hash is 79f01eb2e16a841b4ba87d4a361f95f4f45940aa8d747d7b1df42e08058edccf. The .data section differs in build metadata. The fresh candidate fallback/payload contains the entire candidate UEFIPAYLOAD.fd byte-for-byte at offset 8192. Logo source, conversion and embedding evidence is in the EDK2 report.
 
