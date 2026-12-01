@@ -34,6 +34,14 @@ Earlier tests on 2026-11-29 still produced Code 43 with the T480 VBIOS and in na
 
 **Result:** Windows Intel UHD 620 Code 43 was resolved in 26.09-913 and the fix was retained in the hardware-tested 26.09-928 release. Earlier diagnostic history remains in the [archived Windows graphics notes](https://github.com/explit28/NEC-VX2-Coreboot/blob/d5160e6fbecb2887e31692eb0bd30e780d847548/docs/windows-graphics.md).
 
+## Windows Intel Imaging Signal Processor 2500 — missing driver (resolved)
+
+The Microsoft Update Catalog package for Intel Imaging Signal Processor 2500, version `30.18305.6.5127`, contains an INF match for `PCI\VEN_8086&DEV_1919`. Driver installation was successful and Windows recognized the device as Intel Imaging Signal Processor 2500 on the VX-2. The installed driver version was not read back; the version above identifies the recommended package.
+
+[Search the Microsoft Update Catalog](https://www.catalog.update.microsoft.com/Search.aspx?q=PCI%5CVEN_8086%26DEV_1919).
+
+The mainboard configuration retains `imgu off`. Imaging functionality and the reason for continued PCI enumeration remain unverified. No additional firmware patch is required to resolve the missing-driver issue. This driver is not established as an NEC OEM driver and is unrelated to the UHD 620 Code 43 fix.
+
 ## Stable release status
 
 The upstream-based 26.09-928 ROM was flashed and successfully hardware-tested on 2026-11-30. Its SHA-256 is `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`. Previously documented HDMI video output remains unresolved; no new regression was identified. Static evidence and hardware test results do not independently isolate the cause of the earlier Code 43 issue.
