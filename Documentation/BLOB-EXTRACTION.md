@@ -25,8 +25,16 @@ Both options use native libgfxinit for display initialization. The embedded Lega
 
 | Legacy VBIOS | Version | Internal PCI ID | CBFS mapping | SHA-256 |
 | --- | --- | --- | --- | --- |
-| NEC VersaPro VX-2 (standard) | Build 1051 | `8086:5917` | `8086:0406` (reference configuration) | Calculate from your own extracted ROM; developer reference hash not yet recorded |
+| NEC VersaPro VX-2 (standard) | Build 1051 | `8086:5917` | `8086:0406` (reference configuration) | `35a56f16410dc7ac41c987c49eeb55627b9f16efa312c6100ac81c035e773445` |
 | Lenovo ThinkPad T480 (optional) | Build 1063 | `8086:0406` | `8086:0406` | `ce080d5e13b21e3bae3d5371fd059270e29649efad3d41dce040b53681410fea` |
+
+The original NEC Build 1051 reference file (`pci8086,5917.rom`) is 65,536 bytes (64 KiB). Its verified SHA-512 is:
+
+```text
+8ad8bb792b89303920dfb672cc1b5fc2238275627a0183452e64022e9cbaa36f945ec51d451cacdcc2ac2c9613ec0d706d908894a2e421cf8c48618dcef517a9
+```
+
+These checksums identify the developer's original NEC VBIOS sample, not the optional T480 input used in the stable reference build. The T480 SHA-512 has not been recorded.
 
 Extract the raw Legacy VGA option ROM (not the GOP EFI driver or the VBT), verify its PCI data structure and calculate `sha256sum pci8086,0406.rom`. The published configuration uses `pci8086,0406.rom` as the input filename and CBFS mapping. This does not change the internal PCI ID of the extracted VBIOS. The exact mapping used in earlier NEC VBIOS hardware tests is not documented here; validate the selected configuration before flashing. Do not expect a build with a different VBIOS to reproduce the published reference ROM hash; validate the resulting firmware on the target hardware.
 
