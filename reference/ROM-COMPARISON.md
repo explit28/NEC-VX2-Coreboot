@@ -37,10 +37,10 @@ See nec-vx2-final-edk2-comparison.txt and nec-vx2-final-edk2-module-list.txt. Th
 
 The generated EDK2 LogoDxe FFS is present at the same offset in both payloads. Its .text, .rsrc and .reloc sections match; .rsrc hash is 79f01eb2e16a841b4ba87d4a361f95f4f45940aa8d747d7b1df42e08058edccf. The .data section differs in build metadata. The fresh candidate fallback/payload contains the entire candidate UEFIPAYLOAD.fd byte-for-byte at offset 8192. Logo source, conversion and embedding evidence is in the EDK2 report.
 
-Shell, UefiPxeBcDxe/iPXE, BootManagerMenuApp and SecureBootConfigDxe remain present in the fresh build. ESC handling is configured with PcdBootManagerEscape=1. These were static checks performed before flashing; the subsequent developer-confirmed runtime test is recorded in the release notes.
+Shell, UefiPxeBcDxe/iPXE, BootManagerMenuApp and SecureBootConfigDxe remain present in the fresh build. ESC handling is configured with PcdBootManagerEscape=1. These were static checks performed before flashing; the subsequent runtime test is recorded in the release notes.
 
 ## Remaining static limits
 
 Dynamic ACPI tables, real PCI bus/resource allocation, display output, Windows driver behavior, and runtime suspend/resume cannot be proven from ROM bytes alone. The HDMI no-image result is a known pre-existing issue and is not counted as a candidate regression.
 
-Static assessment before flashing: no unexpected difference was found in the critical firmware regions or static configuration. Subsequent release status: the port developer flashed and successfully hardware-tested the exact 26.09-928 ROM on 2026-11-30. The image is the stable project reference; HDMI remains a known open issue.
+Static assessment before flashing: no unexpected difference was found in the critical firmware regions or static configuration. Subsequent release status: the exact 26.09-928 ROM was flashed and passed hardware testing on 2026-11-30. The image is the stable project reference; HDMI remains a known open issue.

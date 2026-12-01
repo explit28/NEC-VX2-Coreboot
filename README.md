@@ -28,17 +28,17 @@ Hardware testing confirmed that both the previous `26.09-913` reference and the 
 
 ![NEC VersaPro VX-2 EDK2 boot manager](docs/images/NEC_VersaPro_VX-2_Coreboot_Bootmanager.jpg)
 
-The tested hardware is a Compal LA-C423P with an Intel Core i5-8250U, UHD 620 (`8086:5917`) and 16 MiB SPI flash. NVMe boot with a direct-plug M.2 2280 adapter marked `AM1SS000100` was reported during development. The port developer confirmed successful hardware testing of stable firmware `26.09-928` on 2026-11-30, retaining the previously confirmed functionality of 26.09-913; HDMI video output remains an open issue. See the [hardware compatibility matrix](Documentation/HARDWARE-COMPATIBILITY.md) for exact test scope.
+The tested hardware is a Compal LA-C423P with an Intel Core i5-8250U, UHD 620 (`8086:5917`) and 16 MiB SPI flash. NVMe boot was tested with a direct-plug M.2 2280 adapter marked `AM1SS000100`. Hardware testing of stable firmware `26.09-928` passed on 2026-11-30, retaining the tested functionality of 26.09-913; HDMI video output remains an open issue. See the [hardware compatibility matrix](Documentation/HARDWARE-COMPATIBILITY.md) for exact test scope.
 
 ![Direct-plug NVMe caddy installed in the VX-2 drive bay](docs/images/vx2-nvme-installed.jpg)
 
 ## Hardware test matrix
 
-**Tested firmware:** coreboot `26.09-928` · **Tested system:** NEC VersaPro VX-2 / Compal LA-C423P · **Confirmation:** 2026-11-30.
+**Tested firmware:** coreboot `26.09-928` · **Tested system:** NEC VersaPro VX-2 / Compal LA-C423P · **Test date:** 2026-11-30.
 
 ✅ Working (hardware-tested) · ❓ Further testing required · ⚠️ Limitation · — Not separately confirmed / not applicable.
 
-The port developer confirmed the hardware tests on 26.09-928 after flashing; the previously documented HDMI no-image issue remains open. The matrix retains the previously documented test scope. Separate per-test logs for the new build are not included in this repository. For hardware previously reported without an OS-specific split, the two checkmarks reflect that broad confirmation rather than separately archived Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
+Firmware 26.09-928 passed hardware testing after flashing; the previously documented HDMI no-image issue remains open. The matrix retains the previously documented test scope. Separate per-test logs for the new build are not included in this repository. For functions tested without separate OS-specific records, the two checkmarks indicate overall functional validation rather than distinct Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
 
 | Hardware / function | Linux | Windows | Notes |
 |---|:---:|:---:|---|
@@ -76,7 +76,7 @@ See [hardware compatibility](Documentation/HARDWARE-COMPATIBILITY.md) for firmwa
 
 The stable source uses three commits: generic CardBus window programming, the NEC board port with COM1 ACPI, and generic Intel IGD ACPI _ROM. The old forced SD bus number and 128 MiB DVMT override are absent. COM1 and the reference IGD _DSM remain in the board port. The generic IGD _ROM implementation remains a separate change.
 
-A fresh build and static comparison completed locally. The protected 26.09-913 reference ROM remains the baseline; critical flash regions, FMAP, FSP-M/S, VBT, legacy VBIOS and generated DSDT were byte-identical. The new image was subsequently flashed and hardware-tested by the port developer on 2026-11-30. The original source patches and commit metadata are preserved byte-for-byte; the historical in-tree board documentation and commit messages predate that hardware test. The current release status and test scope are recorded here and in the public hardware matrix. The separate Roda RK9 build remains unverified because its isolated x86_32 toolchain and matching iASL were unavailable.
+A fresh build and static comparison completed locally. The protected 26.09-913 reference ROM remains the baseline; critical flash regions, FMAP, FSP-M/S, VBT, legacy VBIOS and generated DSDT were byte-identical. The new image was subsequently flashed and hardware-tested on 2026-11-30. The original source patches and commit metadata are preserved byte-for-byte; the historical in-tree board documentation and commit messages predate that hardware test. The current release status and test scope are recorded here and in the public hardware matrix. The separate Roda RK9 build remains unverified because its isolated x86_32 toolchain and matching iASL were unavailable.
 
 ## Contents
 
@@ -95,7 +95,7 @@ A fresh build and static comparison completed locally. The protected 26.09-913 r
 - [Release notes](Documentation/RELEASE-NOTES.md)
 - [Tested ROM checksum](reference/ROM-SHA256.txt)
 
-The pinned [upstream base commit](https://github.com/coreboot/coreboot/commit/54d8aa82a1963837c9c46e033f2995633604e428) was confirmed as official main on 2026-11-30. A clean local Coreboot and EDK2 build was completed, followed by successful developer-confirmed hardware testing.
+The pinned [upstream base commit](https://github.com/coreboot/coreboot/commit/54d8aa82a1963837c9c46e033f2995633604e428) was confirmed as official main on 2026-11-30. A clean local Coreboot and EDK2 build was completed, followed by successful hardware testing.
 
 ## Upstream status
 

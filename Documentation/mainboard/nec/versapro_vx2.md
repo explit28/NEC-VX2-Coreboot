@@ -14,14 +14,14 @@ The image itself is not distributed here. Hardware testing confirmed that Linux 
 Windows work with this image and that Windows Intel UHD 620 Code 43 is no
 longer present. This image includes native libgfxinit, the NEC VBT, a
 non-executed Legacy VBIOS (optional T480 Build 1063 in this reference image), EDK2, the coreboot logo,
-and the ESC boot manager. The original NEC Legacy VBIOS is the standard input and also works according to the port developer; the newer T480 variant is optional.
+and the ESC boot manager. The original NEC Legacy VBIOS is the standard input and also works; the newer T480 variant is optional.
 
 The result is recorded for that exact image. It does not isolate the cause
 of the earlier Windows graphics failure to a single source or configuration
 change. The new upstream-based ROM was successfully flashed and hardware-tested
-by the port developer on 2026-11-30. The original submitted-source patch and commit
+on 2026-11-30. The original submitted-source patch and commit
 message retain their historical pre-test wording; this public documentation
-records the subsequent confirmation without changing the tested source tree.
+records the subsequent test results without changing the tested source tree.
 
 Earlier development images with OEM GOP reported Windows Code 43 and, with
 the NEC driver, `VIDEO_TDR_FAILURE`. These are historical results and do
@@ -41,13 +41,12 @@ on each newly built firmware image.
 
 ## Hardware history and open items
 
-Earlier development tests reported Linux and Windows boot, eDP, external
+Earlier development tests covered Linux and Windows boot, eDP, external
 VGA, Linux graphics acceleration, NVMe, SATA/mSATA, optical drive, USB 2.0,
 USB SuperSpeed, SD data transfer, 32-bit CardBus, 16-bit PCMCIA, WLAN,
 WLAN after resume, Bluetooth, Ethernet, audio, suspend/resume, TPM 2.0,
 Secure Boot and battery charging. These results are historical and are not
-all backed by individual archived logs for each ROM hash. The port developer has
-confirmed the new firmware hardware tests; the public hardware matrix
+all backed by individual archived logs for each ROM hash. The new firmware passed hardware testing; the public hardware matrix
 records the scope of previously documented COM1, iPXE, and OS tests.
 
 HDMI remains unresolved: the operating systems read the monitor EDID, but

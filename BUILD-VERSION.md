@@ -10,4 +10,4 @@ Recalculate only after applying the commits:
 
     KERNELVERSION="$(git describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')"
 
-The ROM contains COREBOOT_VERSION 26.09-928 and source commit c97f6753acf0. The 26.09-928 ROM was successfully flashed and hardware-tested by the port developer on 2026-11-30. The previous 26.09-913 image remains the protected recovery and comparison reference.
+The ROM contains COREBOOT_VERSION 26.09-928 and source commit c97f6753acf0. The 26.09-928 ROM was successfully flashed and hardware-tested on 2026-11-30. The previous 26.09-913 image remains the protected recovery and comparison reference.

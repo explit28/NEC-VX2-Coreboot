@@ -4,6 +4,6 @@ Release-relative distance: upstream 925, three final local commits 928
 Final local HEAD: c97f6753acf054d855a0daf51964af50e275d4da
 Final Git tree: 51d950c412daff4024ba04a19bdfbe86378cf190
 Protected prior reference firmware: 26.09-913, ROM SHA-256 in ROM-SHA256.txt
-Current stable project firmware: 26.09-928, developer-confirmed hardware test on 2026-11-30
+Current stable project firmware: 26.09-928, hardware test passed on 2026-11-30
 Previous upstream basis: 096fd34d9ca95a267802c25ce697498d41243378
 Latest GitHub main checked 2026-11-30: 562915fc28b20329d509f646d2fc3f7ea5d53dd5

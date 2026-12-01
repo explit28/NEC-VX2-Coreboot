@@ -25,7 +25,7 @@ The complete current series is listed in ../reference/gerrit-commit-list.txt. Th
 
 ## Firmware inputs
 
-Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building, create and verify a full 16 MiB original SPI flash dump from your own target NEC VX-2 mainboard. Extract its Flash Descriptor, Intel ME, GbE and NEC VBT from that dump; do not use board-specific blobs from another unit. Use the original NEC Legacy VBIOS from the same dump, or optionally the newer T480 Build 1063. FSP/microcode come from the pinned submodules. Keep your original dump for recovery. The reference checksum list is ../reference/firmware-input-sha256.txt; machine-specific inputs may legitimately differ from the developer's reference. Proprietary firmware files are deliberately not included in the package. This candidate was built with the same target NEC Descriptor/HAP, ME, GbE, FSP, NEC VBT and T480 Legacy VBIOS bytes as the verified BASIS ROM. No testboard-specific descriptor, ME or GbE input was used.
+Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building, create and verify a full 16 MiB original SPI flash dump from your own target NEC VX-2 mainboard. Extract its Flash Descriptor, Intel ME, GbE and NEC VBT from that dump; do not use board-specific blobs from another unit. Use the original NEC Legacy VBIOS from the same dump, or optionally the newer T480 Build 1063. FSP/microcode come from the pinned submodules. Keep your original dump for recovery. The reference checksum list is ../reference/firmware-input-sha256.txt; machine-specific inputs may legitimately differ from the reference build. Proprietary firmware files are deliberately not included in the package. This candidate was built with the same target NEC Descriptor/HAP, ME, GbE, FSP, NEC VBT and T480 Legacy VBIOS bytes as the verified BASIS ROM. No testboard-specific descriptor, ME or GbE input was used.
 
 ## Configuration
 
@@ -77,4 +77,4 @@ The upstream EDK2 Makefile does not list the BMP as an incremental dependency. A
 
 The fresh EDK2 build reconverts Documentation/coreboot_logo.bmp and builds it into LogoDxe. Confirm the converted BMP, LogoDxe, firmware volume and final CBFS payload after rebuilding. The removed historical patch 0006 was only an incremental dependency rule; it is unnecessary for this clean full build.
 
-This package contains source and checksums, not a ready-to-flash ROM. The exact 26.09-928 ROM identified by `reference/ROM-SHA256.txt` was successfully flashed and hardware-tested by the port developer on 2026-11-30. A newly built ROM must still be validated against that reference before flashing.
+This package contains source and checksums, not a ready-to-flash ROM. The exact 26.09-928 ROM identified by `reference/ROM-SHA256.txt` was successfully flashed and hardware-tested on 2026-11-30. A newly built ROM must still be validated against that reference before flashing.

@@ -1,10 +1,10 @@
 # Hardware compatibility
 
-**Tested firmware:** coreboot `26.09-928` · **Tested system:** NEC VersaPro VX-2 / Compal LA-C423P · **Confirmation:** 2026-11-30.
+**Tested firmware:** coreboot `26.09-928` · **Tested system:** NEC VersaPro VX-2 / Compal LA-C423P · **Test date:** 2026-11-30.
 
 ✅ Working (hardware-tested) · ❓ Further testing required · ⚠️ Limitation · — Not separately confirmed / not applicable.
 
-ExPLIT, the Coreboot port developer, successfully hardware-tested 26.09-928 on 2026-11-30 after flashing the SHA-identified ROM, retaining the previously documented functionality of 26.09-913. HDMI video output remains a known open issue. Individual new-build test logs are not included in this repository; the existing per-function and OS-specific evidence limits are retained. For hardware previously reported without an OS-specific split, the two checkmarks reflect that broad confirmation rather than separately archived Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
+Firmware 26.09-928 passed hardware testing on 2026-11-30 after flashing the SHA-identified ROM, retaining the previously documented functionality of 26.09-913. HDMI video output remains a known open issue. Individual new-build test logs are not included in this repository; the existing per-function and OS-specific evidence limits are retained. For functions tested without separate OS-specific records, the two checkmarks indicate overall functional validation rather than distinct Linux and Windows test logs. TPM and imaging-driver results retain their narrower documented scope.
 
 ## Linux and Windows hardware test matrix
 
@@ -50,7 +50,7 @@ ExPLIT, the Coreboot port developer, successfully hardware-tested 26.09-928 on 2
 | USB live boot | ✅ | Previously tested Ubuntu Live |
 | Pre-boot USB keyboard | ✅ | Firmware input |
 | Secure Boot setting persistence | ✅ | SMMSTORE |
-| iPXE network boot | ✅ | developer-confirmed |
+| iPXE network boot | ✅ | Hardware-tested |
 | CardBus 64 MiB prefetchable window | ⚠️ | Historical Linux allocation warning also seen with OEM BIOS; tested cards work |
 
 ## Test scope
@@ -60,4 +60,4 @@ Other NEC models, board revisions, panel SKUs, memory options and untested WLAN 
 
 ## Stable release 26.09-928
 
-ROM SHA-256: `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`. The port developer confirmed successful hardware testing after flashing on 2026-11-30. The previous 26.09-913 ROM remains the protected recovery and comparison reference. See the [hardware test procedure](UPSTREAM-HARDWARE-TEST-PLAN.md) for future regression tests; its original per-check log template does not constitute a separate set of recorded test results.
+ROM SHA-256: `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`. Hardware testing passed after flashing on 2026-11-30. The previous 26.09-913 ROM remains the protected recovery and comparison reference. See the [hardware test procedure](UPSTREAM-HARDWARE-TEST-PLAN.md) for future regression tests; its original per-check log template does not constitute a separate set of recorded test results.

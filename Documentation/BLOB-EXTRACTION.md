@@ -6,7 +6,7 @@ This source package contains no full ROM or proprietary firmware binaries.
 
 Use the original NEC VX-2 Legacy VBIOS extracted from your own full SPI dump as the standard input. A slightly newer Lenovo ThinkPad T480 Legacy VBIOS (Build 1063) is an optional alternative, not a requirement. Intel FSP and microcode are obtained through the pinned Coreboot submodules.
 
-Keep your original dump read-only and extract into a separate directory. Verify the dump size and consistency with repeated reads before extraction. Preserve the target board's flash layout and board-specific data. The checksums in `../reference/firmware-input-sha256.txt` identify the developer's tested reference inputs; board-specific blobs from your own VX-2 may legitimately differ. Do not copy reference blobs from another machine merely to match these hashes. Any intentional descriptor/HAP change must be understood and validated separately before building.
+Keep your original dump read-only and extract into a separate directory. Verify the dump size and consistency with repeated reads before extraction. Preserve the target board's flash layout and board-specific data. The checksums in `../reference/firmware-input-sha256.txt` identify the tested reference build inputs; board-specific blobs from your own VX-2 may legitimately differ. Do not copy reference blobs from another machine merely to match these hashes. Any intentional descriptor/HAP change must be understood and validated separately before building.
 
 | Input | Required source / extraction | Required Coreboot path |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Keep your original dump read-only and extract into a separate directory. Verify 
 
 ## Legacy VBIOS options
 
-Both options use native libgfxinit for display initialization. The embedded Legacy VBIOS is not executed during boot. The actual NEC UHD 620 device remains `8086:5917`. Earlier NEC VBIOS configurations used CBFS mapping `8086:5917`; the later T480 reference configuration uses `8086:0406`. The original NEC Legacy VBIOS is Build 1051 with internal PCI ID `8086:5917`; the optional T480 Legacy VBIOS is Build 1063 with internal PCI ID `8086:0406`, as confirmed by the port developer. The configured CBFS mapping is distinct from the internal PCI ID. The developer confirms that the original NEC VBIOS also works; the exact published 26.09-928 reference ROM used the optional newer T480 variant.
+Both options use native libgfxinit for display initialization. The embedded Legacy VBIOS is not executed during boot. The actual NEC UHD 620 device remains `8086:5917`. Earlier NEC VBIOS configurations used CBFS mapping `8086:5917`; the later T480 reference configuration uses `8086:0406`. The original NEC Legacy VBIOS is Build 1051 with internal PCI ID `8086:5917`; the optional T480 Legacy VBIOS is Build 1063 with internal PCI ID `8086:0406`. The configured CBFS mapping is distinct from the internal PCI ID. The original NEC VBIOS also works; the exact published 26.09-928 reference ROM used the optional newer T480 variant.
 
 | Legacy VBIOS | Version | Internal PCI ID | CBFS mapping | SHA-256 |
 | --- | --- | --- | --- | --- |
