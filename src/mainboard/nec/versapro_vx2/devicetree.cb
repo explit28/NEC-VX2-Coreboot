@@ -9,6 +9,7 @@ chip soc/intel/skylake
 		[2] = USB2_PORT_MID(OC1), /* Right middle */
 		[3] = USB2_PORT_MID(OC1), /* Right lower */
 		[4] = USB2_PORT_MID(OC2), /* Left */
+		[6] = USB2_PORT_MID(OC_SKIP), /* Internal webcam (OEM HS07/WCAM) */
 		[7] = USB2_PORT_MID(OC_SKIP), /* AX200 Bluetooth */
 	}"
 

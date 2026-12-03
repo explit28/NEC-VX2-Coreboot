@@ -1,13 +1,11 @@
-Stable project publication review, 2026-11-30
+Stable project publication review, 2026-12-03
 
-Prepared ZIP SHA-256: face5170e2102849ea283b076b1038005f48b8afdde7d8cf20209b58aa03af91
-All 48 original manifest entries verified. The exact three patch files, both configuration files, board-source snapshot and existing photographs/logo are unchanged from the prepared archive. Documentation was updated after successful hardware testing. The in-tree board documentation in the preserved patch predates testing; its standalone public copy has been updated accordingly. No source was rebuilt or changed during publication.
+The GitHub main branch was cloned from https://github.com/explit28/NEC-VX2-coreboot at d2f51c3087afba1d7cc67f1a69dc1196e0390be6. Existing documentation improvements were retained and updated in place.
 
-Tested 16 MiB ROM SHA-256: 6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729
-Protected 26.09-913 reference: 1d551f077da81b689457b4d51d76399f901572e9b097ec81c930b30775d1759c
-Stable source HEAD: c97f6753acf054d855a0daf51964af50e275d4da
-Stable source tree: 51d950c412daff4024ba04a19bdfbe86378cf190
-Upstream base: 54d8aa82a1963837c9c46e033f2995633604e428
-Hardware validation: PASS (2026-11-30); individual test logs for the new build are not included. Existing HDMI no-image status and narrower TPM/imaging-driver evidence limits retained. The separate Roda RK9 build remains UNVERIFIED (missing isolated x86_32 toolchain and matching iASL).
+The current stable ROM input hash was verified before copying: 0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9. The local stable-reference copy is 16,777,216 bytes and has the same hash. The prior stable 26.09-928 ROM and reference files remain preserved separately.
 
-No ROM, proprietary firmware inputs or internal corporate configuration is included. The public patch author and Signed-off-by identities are preserved. The full config contains the generic placeholder serial 123456789 as provided by the prepared package, not an independently verified hardware identity. No claim is made that the series has merged upstream.
+The public source series has three patches and preserves the three Gerrit Change-IDs. Current Gerrit status and revisions are documented in current-gerrit-revisions.txt. The tested build source list remains separate. No ROM, OEM SPI dump, proprietary firmware binary, device-specific serial number, MAC address, credential or internal corporate path is included in the GitHub repository. The effective configuration retains coreboot’s generic `CONFIG_MAINBOARD_SERIAL_NUMBER` default (`123456789`), which is not a device-specific identifier.
+
+The public effective config is based on the tested 26.09-953 config; only six local absolute paths were sanitized to package-relative locations. No other effective Kconfig values changed. The final tree matches the tested functional source; the only source difference is the mainboard documentation update.
+
+Physical webcam enumeration and video operation were tested on 2026-12-03 under Linux and Windows. No other new 26.09-953 regression tests are claimed. The public stable hash is the unchanged tested ROM, not a rebuilt image.

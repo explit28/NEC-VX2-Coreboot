@@ -1,4 +1,4 @@
-Coreboot target toolchain:
+coreboot target toolchain:
 x86_64-elf-gcc: coreboot toolchain v2026-07-28_508d4deedd, GCC 15.2.0
 GNU ld / objcopy: GNU Binutils 2.46.1
 NASM: 3.02

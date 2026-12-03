@@ -1,9 +1,15 @@
-Official release: 26.09, 8b0e34f90e08547cf19e550a43ed72f69c39d6ed
-Official review.coreboot.org main confirmed 2026-11-30: 54d8aa82a1963837c9c46e033f2995633604e428
-Release-relative distance: upstream 925, three final local commits 928
-Final local HEAD: c97f6753acf054d855a0daf51964af50e275d4da
-Final Git tree: 51d950c412daff4024ba04a19bdfbe86378cf190
-Protected prior reference firmware: 26.09-913, ROM SHA-256 in ROM-SHA256.txt
-Current stable project firmware: 26.09-928, hardware test passed on 2026-11-30
-Previous upstream basis: 096fd34d9ca95a267802c25ce697498d41243378
-Latest GitHub main checked 2026-11-30: 562915fc28b20329d509f646d2fc3f7ea5d53dd5
+Official source: https://review.coreboot.org/coreboot.git
+Current official main checked 2026-12-03 through Gerrit branch REST and the official GitHub mirror: a53565387f6354252a7fa3d52e7e9ae3a1d1fb3c.
+The same commit is the upstream base used for the tested 26.09-953 build. No separate rebase was needed, and none of the three Gerrit changes is present in upstream main.
+
+Release tag: 26.09
+Upstream-base distance from 26.09: 949 commits
+Tested-build history: four local commits; source HEAD 841679033af1147ee72f77dbedf834eaaa85d4f3; distance 953
+Prepared Gerrit history: three consolidated commits; final HEAD a20b4bacf228876247b26552bee6a06447fc690c; distance 952
+
+The one-count difference comes from folding the tested webcam commit into the existing mainboard commit. A future clean build from the three-patch series derives 26.09-952. The stable ROM remains the original 26.09-953 binary and is not modified.
+
+Current hardware-tested stable ROM: 26.09-953, 16 MiB, SHA-256 0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9, tested 2026-12-03.
+Previous stable recovery/comparison ROM: 26.09-928, SHA-256 6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729.
+
+The exact four-commit test source list is preserved in tested-26.09-953-source-commits.txt. Commit IDs for the prepared three-patch series are in gerrit-commit-list.txt. Submodule gitlinks are listed in coreboot-submodule-gitlinks.txt.

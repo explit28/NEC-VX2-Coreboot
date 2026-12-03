@@ -1,13 +1,13 @@
 # Stable release version derivation
 
-Version format: RELEASE-COMMITDISTANCE.
+The tested stable image is coreboot `26.09-953`, derived from release tag `26.09` at upstream base `a53565387f6354252a7fa3d52e7e9ae3a1d1fb3c` plus four local commits. Its SHA-256 is `0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9`.
 
-Official release tag: 26.09 (8b0e34f90e08547cf19e550a43ed72f69c39d6ed).
-Current official main: 54d8aa82a1963837c9c46e033f2995633604e428, distance 925 from the release.
-The final three commits produce distance 928 and version 26.09-928.
+The public Gerrit series integrates the webcam port entry into the existing mainboard commit and contains three commits. On the same upstream base, its distance from tag `26.09` is 952, so a future build from this consolidated series will derive `26.09-952`. This is a history-count change only. It does not rename or modify the already tested `26.09-953` ROM.
 
-Recalculate only after applying the commits:
+Derive the version from Git history after applying the patches; do not hardcode the count:
 
-    KERNELVERSION="$(git describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')"
+```sh
+KERNELVERSION="$(git describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')"
+```
 
-The ROM contains COREBOOT_VERSION 26.09-928 and source commit c97f6753acf0. The 26.09-928 ROM was successfully flashed and hardware-tested on 2026-11-30. The previous 26.09-913 image remains the protected recovery and comparison reference.
+For the clean three-patch series, the resulting value is `26.09-952`. The exact tested `26.09-953` image was hardware-tested on 2026-12-03. The previous stable `26.09-928` ROM remains the recovery and comparison baseline.

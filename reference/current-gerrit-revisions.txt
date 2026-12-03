@@ -1,0 +1,12 @@
+Read-only Gerrit REST status checked 2026-12-03. These are the current submitted revisions before the prepared patchset updates.
+
+#97774 status NEW, patchset 4; current revision `215c0f786e71c9d3e63d2b7054697c72b54bdcba`.
+Change-Id `I9a9247b7294720b599f0af9e9f421c1186163093`. Patch ID matches the prepared CardBus commit; rebase changes its commit hash.
+
+#97759 status NEW, patchset 7; current revision `123f946ce9847c78f456d3492ade019ce34588ad`.
+Change-Id `Ic47966b6d08122709f3d73ad5c3634956e62dcc8`. The prepared mainboard patch adds the tested USB2 entry [6] and updates board documentation.
+
+#97821 status NEW, patchset 3; current revision `aef2af418f47145098272919b715f52d9f9cd8b4`.
+Change-Id `I1bcec5c3098194c41a76f0f15f587591d389de6c`. Patch ID matches the prepared IGD commit; rebase changes its commit hash.
+
+No changes were pushed to Gerrit. Manual DCO re-affirmation is required for the expanded mainboard commit before a Gerrit push; no new Signed-off-by trailer was fabricated.

@@ -2,79 +2,87 @@
 
 ## Host dependencies
 
-On Debian or Ubuntu, install the Coreboot build dependencies, including build-essential, git, make, gcc, g++, gnat, bison, flex, libncurses-dev, zlib1g-dev, libssl-dev, libelf-dev, libgmp-dev, libmpc-dev, libmpfr-dev, uuid-dev, pkg-config, Python 3, NASM, ACPICA tools and ImageMagick.
+On Debian or Ubuntu, install the coreboot build dependencies, including build-essential, git, make, gcc, g++, gnat, bison, flex, libncurses-dev, zlib1g-dev, libssl-dev, libelf-dev, libgmp-dev, libmpc-dev, libmpfr-dev, uuid-dev, pkg-config, Python 3, NASM, ACPICA tools and ImageMagick.
 
-The normal build needs a working network connection to fetch the official Coreboot submodules, pinned EDK2 and edk2-platforms sources, and iPXE, unless those exact revisions are already available.
+A network connection is required to fetch the official coreboot submodules, pinned EDK2 and edk2-platforms sources, and iPXE unless those exact revisions are already available.
 
-## Upstream source and commits
+## Upstream source and patches
 
-Clone official Coreboot and check out the exact upstream base:
+Clone official coreboot and check out the upstream base used for the tested 26.09-953 source:
 
-    git clone https://review.coreboot.org/coreboot.git coreboot-vx2
-    cd coreboot-vx2
-    git checkout --detach 54d8aa82a1963837c9c46e033f2995633604e428
-    git submodule update --init --recursive
+```sh
+git clone https://review.coreboot.org/coreboot.git coreboot-vx2
+cd coreboot-vx2
+git checkout --detach a53565387f6354252a7fa3d52e7e9ae3a1d1fb3c
+git submodule update --init --recursive
+```
 
-Apply the three ordered patches as commits so the version reflects actual history and each Change-Id is preserved:
+Apply the three ordered patches as commits so the existing Change-IDs are preserved:
 
-    git am /path/to/package/patches/0001-device-cardbus-Program-bridge-window-limit-registers.patch
-    git am /path/to/package/patches/0002-mb-nec-Add-support-for-VersaPro-VX-2.patch
-    git am /path/to/package/patches/0003-soc-intel-common-Expose-IGD-option-ROM-through-ACPI-.patch
+```sh
+git am /path/to/package/patches/0001-device-cardbus-Program-bridge-window-limit-registers.patch
+git am /path/to/package/patches/0002-mb-nec-Add-support-for-VersaPro-VX-2.patch
+git am /path/to/package/patches/0003-soc-intel-common-Expose-IGD-option-ROM-through-ACPI-.patch
+```
 
-The complete current series is listed in ../reference/gerrit-commit-list.txt. The current official coreboot submodule gitlinks are in ../reference/coreboot-submodule-gitlinks.txt. EDK2 is pinned to 57642656c3ddc5d55aeb2e8c3fb86c81276da4a7; edk2-platforms to 4db2845d14425599238be86b8a73d288f7c0b4a6; iPXE to 7c39c04a537ce29dccc6f2bae9749d1d371429c1. Do not silently substitute newer revisions.
+The current official coreboot `main` was checked on 2026-12-03 and points to this same base. The tested ROM was built from four local commits; the public series combines the webcam change into the mainboard patch. Therefore the future three-patch build derives version `26.09-952`, while the unmodified tested ROM remains `26.09-953`. See [BUILD-VERSION.md](../BUILD-VERSION.md) and [the source history report](../reference/upstream-and-history.txt).
+
+coreboot submodule gitlinks are recorded in `../reference/coreboot-submodule-gitlinks.txt`. External payload revisions remain EDK2 `57642656c3ddc5d55aeb2e8c3fb86c81276da4a7`, edk2-platforms `4db2845d14425599238be86b8a73d288f7c0b4a6`, and iPXE `7c39c04a537ce29dccc6f2bae9749d1d371429c1`.
 
 ## Firmware inputs
 
-Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building, create and verify a full 16 MiB original SPI flash dump from your own target NEC VX-2 mainboard. Extract its Flash Descriptor, Intel ME, GbE and NEC VBT from that dump; do not use board-specific blobs from another unit. Use the original NEC Legacy VBIOS from the same dump, or optionally the newer T480 Build 1063. FSP/microcode come from the pinned submodules. Keep your original dump for recovery. The reference checksum list is ../reference/firmware-input-sha256.txt; machine-specific inputs may legitimately differ from the reference build. Proprietary firmware files are deliberately not included in the package. The stable reference ROM was built with the same target NEC Descriptor/HAP, ME, GbE, FSP, NEC VBT and T480 Legacy VBIOS bytes as the verified BASIS ROM. No testboard-specific descriptor, ME or GbE input was used.
+Follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Before building for a notebook, create and verify a full 16 MiB SPI dump from that same target VX-2. Extract its Flash Descriptor, Intel ME, GbE region and NEC VBT. Do not use board-specific blobs from another machine. Use the original NEC Legacy VBIOS or the optional T480 Build 1063. FSP and microcode come from the pinned submodules. Keep the original dump for recovery. Reference input checksums are in `../reference/firmware-input-sha256.txt`; target-specific values may differ. Proprietary firmware files are not included.
 
 ## Configuration
 
-Use the current stable 26.09-928 configuration: [full configuration](../configs/NEC-VX2-26.09.config) or [minimal defconfig](../configs/defconfig). Both describe the T480-based reference build. The full config sanitizes local path values. Select the matching Legacy VBIOS path and PCI ID as described below, and keep the generated UEFIPAYLOAD at build/nec-vx2-26.09-928/UEFIPAYLOAD.fd. The configured splash is Documentation/coreboot_logo.bmp; CONFIG_EDK2_CBFS_ASSETS remains unset.
+Use the complete effective 26.09-953 configuration in [NEC-VX2-26.09.config](../configs/NEC-VX2-26.09.config) or the [minimal defconfig](../configs/defconfig). The six absolute paths from the local test environment have been replaced with package-relative blob locations and a local payload output path. Kconfig values and feature settings are otherwise unchanged. The config selects the T480 Legacy VBIOS mapping `8086:0406`, keeps the original NEC VBT, and leaves legacy VBIOS execution disabled.
 
-### Legacy VBIOS selection
-
-When using the original NEC VBIOS, set both configuration parameters together:
+For the original NEC VBIOS, set both values together:
 
 ```ini
 CONFIG_VGA_BIOS_ID="8086,5917"
 CONFIG_VGA_BIOS_FILE="3rdparty/blobs/mainboard/nec/vx-2/pci8086,5917.rom"
 ```
 
-When using the optional T480 VBIOS, retain the published reference configuration:
+For the optional T480 VBIOS used in the tested image:
 
 ```ini
 CONFIG_VGA_BIOS_ID="8086,0406"
 CONFIG_VGA_BIOS_FILE="3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom"
 ```
 
-Check the effective `.config` after `olddefconfig`, including when starting from the minimal defconfig. The actual NEC GPU PCI ID remains `8086:5917` in either case. The published 26.09-928 reference ROM used the T480 variant; changing to the NEC variant changes the binary and requires validation of the resulting build.
+The physical GPU remains `8086:5917` in either configuration. Check the effective `.config` after `olddefconfig`.
 
 ## Fresh build
 
-Use a new output directory. The version is derived from the commit history, not typed into Kconfig:
+Use a new output directory. Derive the firmware version from Git history; do not type in a commit count:
 
-    COREBOOT=/path/to/coreboot-vx2
-    OBJ="$COREBOOT/build/nec-vx2-26.09-928"
-    mkdir -p "$OBJ"
-    cp /path/to/package/configs/defconfig "$OBJ/.config"
-    make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" olddefconfig
-    KERNELVERSION="$(git -C "$COREBOOT" describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')"
-    make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" KERNELVERSION="$KERNELVERSION" -j"$(nproc)"
+```sh
+COREBOOT=/path/to/coreboot-vx2
+OBJ="$COREBOOT/build/nec-vx2-26.09-952"
+mkdir -p "$OBJ"
+cp /path/to/package/configs/defconfig "$OBJ/.config"
+make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" olddefconfig
+KERNELVERSION="$(git -C "$COREBOOT" describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')"
+make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" KERNELVERSION="$KERNELVERSION" -j"$(nproc)"
+```
 
-The derived result after applying the three commits is 26.09-928. The normal Coreboot build creates a fresh EDK2 UEFIPAYLOAD.fd in the output directory. Verify that the final coreboot.rom is exactly 16 MiB and compare it with the documented BASIS before any controlled hardware test.
+The three-patch source series on the specified base derives `26.09-952`. The tested `26.09-953` ROM remains the primary stable binary. A rebuilt image with a different checksum is a separate build and must not be described as the exact tested ROM. Check that any resulting ROM is 16 MiB, compare its flash regions and CBFS with the stable reference, and test the hardware before treating it as stable.
+
+This package contains source and checksums, not a ready-to-flash ROM. The stable ROM checksum is in [ROM-SHA256.txt](../reference/ROM-SHA256.txt). Webcam operation was confirmed under Linux and Windows on 26.09-953; other compatibility results refer to earlier stable firmware unless stated otherwise.
 
 ## Rebuilding after a logo change
 
-The upstream EDK2 Makefile does not list the BMP as an incremental dependency. After changing the logo, clean the generated EDK2 output and use a new Coreboot output directory so no old UEFIPAYLOAD is reused:
+The upstream EDK2 Makefile does not list the BMP as an incremental dependency. After changing the logo, clean the generated EDK2 output and use a new coreboot output directory so no old `UEFIPAYLOAD.fd` is reused:
 
-    make -C "$COREBOOT/payloads/external/edk2" clean
-    OBJ="$COREBOOT/build/nec-vx2-logo-rebuild"
-    mkdir -p "$OBJ"
-    cp /path/to/package/configs/defconfig "$OBJ/.config"
-    make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" olddefconfig
-    KERNELVERSION="$(git -C "$COREBOOT" describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')"
-    make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" KERNELVERSION="$KERNELVERSION" -j"$(nproc)"
+```sh
+make -C "$COREBOOT/payloads/external/edk2" clean
+OBJ="$COREBOOT/build/nec-vx2-logo-rebuild"
+mkdir -p "$OBJ"
+cp /path/to/package/configs/defconfig "$OBJ/.config"
+make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" olddefconfig
+KERNELVERSION="$(git -C "$COREBOOT" describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')"
+make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" KERNELVERSION="$KERNELVERSION" -j"$(nproc)"
+```
 
-The fresh EDK2 build reconverts Documentation/coreboot_logo.bmp and builds it into LogoDxe. Confirm the converted BMP, LogoDxe, firmware volume and final CBFS payload after rebuilding.
-
-This package contains source and checksums, not a ready-to-flash ROM. The exact 26.09-928 ROM identified by `reference/ROM-SHA256.txt` was successfully flashed and hardware-tested on 2026-11-30. A newly built ROM must still be validated against that reference before flashing.
+The fresh EDK2 build reconverts `Documentation/coreboot_logo.bmp` and builds it into LogoDxe. Confirm the converted BMP, LogoDxe, firmware volume and final CBFS payload after rebuilding.

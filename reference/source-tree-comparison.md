@@ -1,9 +1,9 @@
 # Source tree comparison
 
-Base is official Coreboot main 54d8aa82a1963837c9c46e033f2995633604e428. The local final series has three commits and 24 unique changed paths across all commits.
+The tested build and the prepared Gerrit series both use official coreboot main `a53565387f6354252a7fa3d52e7e9ae3a1d1fb3c`. The tested build contains four local commits; the prepared series consolidates those changes into three ordered commits.
 
-1. Generic CardBus commit: src/device/cardbus_device.c, src/include/device/cardbus.h, src/include/device/pci_def.h, and the Roda RK9 caller.
-2. NEC board commit: new src/mainboard/nec/versapro_vx2 support plus the mainboard index and board documentation.
-3. Generic Intel IGD commit: adds pci_rom_ssdt() to the common Intel graphics ACPI callback.
+The prepared series tree was compared with tested source HEAD `841679033af1147ee72f77dbedf834eaaa85d4f3`. The only source-tree difference is `Documentation/mainboard/nec/versapro_vx2.md`, updated to document the webcam retrofit and the 2026-12-03 Linux/Windows test. All functional source files match the tested tree exactly, including `src/mainboard/nec/versapro_vx2/devicetree.cb` and its USB2 entry `[6] = USB2_PORT_MID(OC_SKIP)`.
 
-No src/device/pci_device.c fixed SD bus workaround, 128 MiB DVMT override, proprietary GOP, EDK2 Makefile dependency patch, or experimental panel/diagnostic DXE is in the source series. The complete patch files are in ../patches. Full source diff is available in the local review artifact, not included in the public package.
+In particular, the integrated webcam line is the exact line from the tested build. The existing USB2 entries, all USB3 entries, GPIO, EC, ACPI implementation, CardBus code and generic Intel IGD `_ROM` code are unchanged. No Kconfig feature, firmware input or payload revision was added for the webcam.
+
+The commit order is generic CardBus, NEC mainboard, then generic Intel IGD ACPI `_ROM`. Existing Change-IDs are retained. The webcam code and updated board documentation are part of the mainboard patch; the public series has exactly three patches.

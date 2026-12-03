@@ -1,0 +1,9 @@
+Exact source HEAD used for the tested 26.09-953 ROM: 841679033af1147ee72f77dbedf834eaaa85d4f3
+
+Four local commits above official upstream main a53565387f6354252a7fa3d52e7e9ae3a1d1fb3c:
+1. b59a52e34078e859a6936c29ebfaad7ea7c68ae7 device/cardbus: Program bridge window limit registers
+2. 6055878d643f56718ec65907b3ef899e4701db15 mb/nec: Add support for VersaPro VX-2
+3. 8bc15204902816a53bff7aff0da849745f23d311 soc/intel/common: Expose IGD option ROM through ACPI _ROM
+4. 841679033af1147ee72f77dbedf834eaaa85d4f3 mb/nec/versapro_vx2: Enable internal USB webcam port
+
+This original tested source history is retained separately from the consolidated three-commit Gerrit series in gerrit-commit-list.txt.

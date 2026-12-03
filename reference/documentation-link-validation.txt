@@ -1,0 +1,2 @@
+Local Markdown links checked: 35
+Broken links/anchors: 0

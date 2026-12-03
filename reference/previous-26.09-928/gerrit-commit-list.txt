@@ -1,0 +1,18 @@
+Base: 54d8aa82a1963837c9c46e033f2995633604e428 (official review.coreboot.org main, 2026-11-30)
+
+1. 215c0f786e71c9d3e63d2b7054697c72b54bdcba
+   device/cardbus: Program bridge window limit registers
+   Change-Id: I9a9247b7294720b599f0af9e9f421c1186163093
+   Gerrit change: #97774 (https://review.coreboot.org/c/coreboot/+/97774)
+
+2. 56427ca99827af4957641cda8013758c44976d63
+   mb/nec: Add support for VersaPro VX-2
+   Change-Id: Ic47966b6d08122709f3d73ad5c3634956e62dcc8
+   Gerrit change: #97759 (https://review.coreboot.org/c/coreboot/+/97759)
+
+3. c97f6753acf054d855a0daf51964af50e275d4da
+   soc/intel/common: Expose IGD option ROM through ACPI _ROM
+   Change-Id: I1bcec5c3098194c41a76f0f15f587591d389de6c
+   Gerrit change: #97821 (https://review.coreboot.org/c/coreboot/+/97821)
+
+All three changes were submitted on 2026-11-30. These hashes identify the source series for the stable 26.09-928 reference build, not necessarily the latest Gerrit patchsets.
