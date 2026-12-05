@@ -29,7 +29,7 @@ The tested system is a Compal LA-C423P with an Intel Core i5-8250U, UHD 620 (`80
 | External HDMI | ❓ | ❓ | EDID is read, but no image is displayed; unresolved |
 | USB 2.0 | ✅ | ✅ | Existing external ports; earlier stable validation |
 | USB SuperSpeed | ✅ | ✅ | Earlier stable validation |
-| **Integrated USB webcam (`04f2:b5ab`)** | ✅ | ✅ | Optional ThinkPad L570 Chicony webcam retrofit; USB2 HS07; tested on 26.09-953 |
+| Integrated USB webcam (`04f2:b5ab`) | ✅ | ✅ | Optional ThinkPad L570 Chicony webcam retrofit; USB2 HS07; tested on 26.09-953 |
 | NVMe SSD | ✅ | ✅ | M.2 2280 drive-bay adapter `AM1SS000100`; earlier stable validation |
 | SATA SSD/HDD | ✅ | ✅ | Internal drive bay; earlier stable validation |
 | M.2 SATA SSD | ✅ | ✅ | Previously tested Kingston drive |
