@@ -1,23 +1,19 @@
-# ROM comparison: stable 26.09-953 against previous stable 26.09-928
+# ROM comparison: stable 26.09-965 against previous stable 26.09-953
 
-The 26.09-953 image is the exact hardware-tested 16 MiB stable ROM. Its SHA-256 is `0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9`. The 26.09-928 comparison baseline is also 16 MiB and has SHA-256 `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`. The ROMs differ; 159,816 byte positions are different. This is not a byte-identical firmware update.
+The promoted 26.09-965 ROM is 16,777,216 bytes with SHA-256 `53b275501b4185e4fc7545d15c055af6fc94017785a95c1a7c4d6301f28861b6`. The previous stable 26.09-953 ROM is 16,777,216 bytes with SHA-256 `0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9`. The 26.09-965 file is an exact copy of the image that passed physical hardware testing on 2026-12-05. The ROM files remain in the local archive and are not distributed here.
 
-## Flash layout
+## Flash layout and embedded regions
 
-The IFD region boundaries are unchanged: descriptor `0x00000000–0x00000fff` (4 KiB), GbE `0x00001000–0x00002fff` (8 KiB), Intel ME `0x00003000–0x007fffff` (8,376,320 bytes), and BIOS `0x00800000–0x00ffffff` (8 MiB). The Flash Descriptor, Intel ME and GbE regions have identical hashes in both images. The BIOS region differs as expected from rebuilding on updated upstream and enabling one webcam USB2 port.
+IFD region boundaries and FMAP layouts are unchanged. Flash Descriptor `0x00000000–0x00000fff` (4 KiB), GbE `0x00001000–0x00002fff` (8 KiB), Intel ME `0x00003000–0x007fffff` (8,376,320 bytes), and BIOS `0x00800000–0x00ffffff` (8 MiB). The Flash Descriptor, Intel ME and GbE regions are byte-identical. The full `fmap.fmd` and `fmap.fmap` files are byte-identical between the two builds. Region hashes are in [IFD-REGION-COMPARISON.tsv](IFD-REGION-COMPARISON.tsv).
 
-FMAP names, offsets and sizes match, including the 7,794,688-byte COREBOOT region. Detailed IFD region hashes are in [IFD-REGION-COMPARISON.tsv](IFD-REGION-COMPARISON.tsv); CBFS entry hashes are in [CBFS-COMPARISON.txt](CBFS-COMPARISON.txt).
+The original NEC VBT extracted from the old and new ROMs is byte-identical: SHA-256 `407ceb6c1a3eafafc9aa441207bc23d69728465ebc046997d300b7052da2ad33`. The EDK2 payload is byte-identical: SHA-256 `60679ac55cfabd7e37e97871d0d0f40c1a474dabdea8d972ab19c5d6bd1aee30`. The DSDT AML and board-specific device configuration are unchanged apart from the documented review corrections; webcam support remains at HS07, USB2 entry `[6]`, `USB2_PORT_MID(OC_SKIP)`. The existing EDK2 revision, boot logo, ESC Boot Manager, LVGL, Shell, iPXE, Secure Boot, SMMSTORE and TPM settings remain preserved.
 
-## Embedded content and configuration
+## Graphics changes
 
-The extracted CPU microcode, FSP-M, FSP-S, Intel FIT, fallback DSDT, NEC VBT and T480 Build 1063 Legacy VBIOS are identical between the images. The DSDT is unchanged; no camera ACPI device or camera-specific driver was added. The entire EDK2 fallback payload matches the stable input hash `191a9132bc71292e0c7076fe4e15571ac11109cfb62946d1211da366d1b8314a`.
+The 26.09-953 ROM contained a ThinkPad T480 Build 1063 Legacy VBIOS (`pci8086,0406.rom`). The 26.09-965 ROM contains neither `pci8086,0406.rom` nor `pci8086,5917.rom`; `CONFIG_VGA_BIOS` is disabled. It uses native libgfxinit and the original NEC VBT. No proprietary Intel GOP driver was added, and the existing standard EDK2 payload is unchanged. The physical Intel UHD 620 ID is `8086:5917`; it is not spoofed.
 
-The effective configurations contain the same 752 Kconfig symbols and values except for six file-path relocations from the protected stable source to archived build inputs. Public configuration paths are sanitized to the repository layout. These path changes do not alter selected features. Native libgfxinit, NEC VBT, common 64 MiB DVMT, disabled Legacy VBIOS execution, VBIOS mapping `8086:0406`, Intel IGD ACPI `_ROM`, EDK2 payload, logo, LVGL renderer, ESC Boot Manager, Shell, iPXE, Secure Boot, SMMSTORE, TPM 2.0, ME/HAP, flash layout and existing hardware configuration are retained.
+Windows graphics acceleration passed without Code 43 and without an embedded Legacy VBIOS; Linux graphics works. Previously supported hardware remains functional. This result does not isolate the historical Code 43 root cause. HDMI remains unresolved because no successful video output was confirmed.
 
-The only webcam-specific firmware change is USB2 entry `[6]` in the NEC board devicetree, using `USB2_PORT_MID(OC_SKIP)` for the optional internal camera under OEM ACPI `HS07/WCAM`. See the [port-map comparison](USB-PORT-COMPARISON.md). The public source snapshot matches this tested configuration. Other hardware features were not all retested on 26.09-953; the physical Linux and Windows test specifically confirmed webcam detection and operation.
+## Version and source
 
-## Version and source history
-
-The tested image reports `COREBOOT_VERSION=26.09-953`, derived from the 26.09 tag plus the tested upstream base and four local commits. The prepared Gerrit series folds the webcam change into the mainboard commit and therefore derives `26.09-952` on the same base. This commit-count change applies only to future builds; the tested ROM was copied unchanged.
-
-The prior 26.09-928 comparison against its earlier baseline is preserved under `reference/previous-26.09-928/`.
+Firmware reports `COREBOOT_VERSION=26.09-965`, derived from tag `26.09`, official coreboot main `aeaf118229d6906c208412150b240ab6e8576a1f`, and two local commits. The tested ROM build provenance is documented in [upstream-and-history.txt](upstream-and-history.txt). #97821 is already merged upstream and is not an additional local patch.

@@ -1,0 +1,6 @@
+26.09-965 ROM provenance (source tree used for the exact tested ROM):
+Base aeaf118229d6906c208412150b240ab6e8576a1f
+#97774 66faa85e3f4ccea76549b8bd7fbcdc104af5d883
+#97759 ed85abd97050108ede9b3e6b0050c23ba6d10eec
+
+Firmware reports COREBOOT_VERSION=26.09-965. The prepared post-test documentation-only #97759 amendment is 7d443061849e6a864889346e20b4ea58556cdadd; it does not change functional source/configuration and the ROM was not rebuilt. Its author must renew personal DCO sign-off; the final signed hash is pending.

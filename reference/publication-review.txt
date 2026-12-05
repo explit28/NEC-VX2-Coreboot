@@ -1,11 +1,5 @@
-Stable project publication review, 2026-12-03
+Release 26.09-965 passed Windows/Linux physical testing on 2026-12-05. Its checksum is `53b275501b4185e4fc7545d15c055af6fc94017785a95c1a7c4d6301f28861b6`. No ROM or Legacy VBIOS binary is published.
 
-The GitHub main branch was cloned from https://github.com/explit28/NEC-VX2-coreboot at d2f51c3087afba1d7cc67f1a69dc1196e0390be6. Existing documentation improvements were retained and updated in place.
+NEC VBT redistribution rights remain unconfirmed. The source package omits the VBT bytes, documents local extraction/placement and publishes only the known checksum. Coreboot's `3rdparty/blobs/README.md` requires an appropriate distribution license allowing unlimited redistribution, while coreboot documentation directs non-redistributable binaries to local site-local storage. Upstream Gerrit submission of the VBT remains blocked until rights are documented.
 
-The current stable ROM input hash was verified before copying: 0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9. The local stable-reference copy is 16,777,216 bytes and has the same hash. The prior stable 26.09-928 ROM and reference files remain preserved separately.
-
-The public source series has three patches and preserves the three Gerrit Change-IDs. Current Gerrit status and revisions are documented in current-gerrit-revisions.txt. The tested build source list remains separate. No ROM, OEM SPI dump, proprietary firmware binary, device-specific serial number, MAC address, credential or internal corporate path is included in the GitHub repository. The effective configuration retains coreboot’s generic `CONFIG_MAINBOARD_SERIAL_NUMBER` default (`123456789`), which is not a device-specific identifier.
-
-The public effective config is based on the tested 26.09-953 config; only six local absolute paths were sanitized to package-relative locations. No other effective Kconfig values changed. The final tree matches the tested functional source; the only source difference is the mainboard documentation update.
-
-Physical webcam enumeration and video operation were tested on 2026-12-03 under Linux and Windows. No other new 26.09-953 regression tests are claimed. The public stable hash is the unchanged tested ROM, not a rebuilt image.
+#97821 is merged upstream and no longer part of the local patch series. The two remaining changes preserve their existing Change-IDs. Prepared post-test #97759 commit `7d443061849e6a864889346e20b4ea58556cdadd` requires renewed personal DCO sign-off from its author; no declaration was fabricated.

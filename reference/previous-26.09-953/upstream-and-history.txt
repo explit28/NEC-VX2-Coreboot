@@ -1,0 +1,15 @@
+Official source: https://review.coreboot.org/coreboot.git
+Current official main checked 2026-12-03 through Gerrit branch REST and the official GitHub mirror: a53565387f6354252a7fa3d52e7e9ae3a1d1fb3c.
+The same commit is the upstream base used for the tested 26.09-953 build. No separate rebase was needed, and none of the three Gerrit changes is present in upstream main.
+
+Release tag: 26.09
+Upstream-base distance from 26.09: 949 commits
+Tested-build history: four local commits; source HEAD 841679033af1147ee72f77dbedf834eaaa85d4f3; distance 953
+Prepared Gerrit history: three consolidated commits; final HEAD a20b4bacf228876247b26552bee6a06447fc690c; distance 952
+
+The one-count difference came from folding the tested webcam commit into the existing mainboard commit. The then-prepared three-commit series was expected to derive 26.09-952 on the 2026-12-03 base; that is historical and is superseded by the current 26.09-965 two-commit series. The 26.09-953 ROM remains unchanged.
+
+Stable release at that time: 26.09-953, 16 MiB, SHA-256 0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9, tested 2026-12-03.
+Earlier stable recovery/comparison ROM: 26.09-928, SHA-256 6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729.
+
+The exact four-commit test source list is preserved in tested-26.09-953-source-commits.txt. Commit IDs for the prepared three-patch series are in gerrit-commit-list.txt. Submodule gitlinks are listed in coreboot-submodule-gitlinks.txt.

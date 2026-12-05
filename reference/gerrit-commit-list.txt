@@ -1,18 +1,14 @@
-Base: a53565387f6354252a7fa3d52e7e9ae3a1d1fb3c (official review.coreboot.org main, checked 2026-12-03)
+Base: coreboot `main` aeaf118229d6906c208412150b240ab6e8576a1f; Git version at base is 26.09-963.
 
-1. 843e70dc391f8569b1ef9e6241768c6320471c36
-   device/cardbus: Program bridge window limit registers
+1. #97774 — device/cardbus: Program bridge window limit registers
+   Tested source commit: 66faa85e3f4ccea76549b8bd7fbcdc104af5d883
    Change-Id: I9a9247b7294720b599f0af9e9f421c1186163093
-   Gerrit change: #97774 (https://review.coreboot.org/c/coreboot/+/97774)
 
-2. 7a62e9aaef0617ffe6f4f275c51b21a19ea5267b
-   mb/nec: Add support for VersaPro VX-2
+2. #97759 — mb/nec: Add support for VersaPro VX-2
+   Tested ROM source commit: ed85abd97050108ede9b3e6b0050c23ba6d10eec
+   Prepared post-test documentation-only commit: 7d443061849e6a864889346e20b4ea58556cdadd
    Change-Id: Ic47966b6d08122709f3d73ad5c3634956e62dcc8
-   Gerrit change: #97759 (https://review.coreboot.org/c/coreboot/+/97759)
+   The post-test amendment removes the obsolete webcam-untested sentence and trailing blank line from the upstream documentation. Functional source and configuration match the tested ROM source. The author must renew personal DCO sign-off; the final signed hash is pending.
 
-3. a20b4bacf228876247b26552bee6a06447fc690c
-   soc/intel/common: Expose IGD option ROM through ACPI _ROM
-   Change-Id: I1bcec5c3098194c41a76f0f15f587591d389de6c
-   Gerrit change: #97821 (https://review.coreboot.org/c/coreboot/+/97821)
-
-The order and dependencies are preserved. The webcam port and hardware-test documentation are part of commit 2; there is no fourth webcam patch.
+#97821 — soc/intel/common: Expose IGD option ROM through ACPI `_ROM`
+   Merged upstream as `ebe7d19c7481e53b6b699dfcce72f19b436fdfbb` and included in the base. It is not a third local patch.

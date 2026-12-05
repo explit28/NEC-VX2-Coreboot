@@ -1,7 +1,3 @@
-EDK2 payload comparison: stable 26.09-953 against previous stable 26.09-928
+The extracted EDK2 payload is byte-identical between the hardware-tested 26.09-953 reference and stable 26.09-965. SHA-256: `60679ac55cfabd7e37e97871d0d0f40c1a474dabdea8d972ab19c5d6bd1aee30`.
 
-The 26.09-953 fallback payload is byte-identical to the payload in 26.09-928. Its UEFIPAYLOAD.fd content is 10,485,760 bytes with SHA-256 191a9132bc71292e0c7076fe4e15571ac11109cfb62946d1211da366d1b8314a. The existing EDK2 revision and configuration were not updated for webcam support.
-
-The 100-module Name/INF inventory, 90 matching FFS GUIDs, LogoDxe, Shell, Boot Manager, Secure Boot modules and iPXE/UefiPxeBcDxe remain as in the previous stable payload. See edk2-module-list.txt for the inventory. No proprietary GOP, experimental DXE or custom EDK2 patch was introduced.
-
-The complete payload is not distributed in this repository. Its hash is recorded in firmware-input-sha256.txt. The 26.09-953 coreboot build report and the previous 26.09-928 payload comparison are retained in the local project archive.
+The existing MrChromebox EDK2 revision, LogoDxe/coreboot logo, ESC Boot Manager, LVGL renderer, UEFI Shell, iPXE, Secure Boot, SMMSTORE and TPM settings are preserved. No proprietary Intel GOP driver was added.

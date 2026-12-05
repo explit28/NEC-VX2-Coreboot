@@ -1,0 +1,2 @@
+NEC VBT expected local SHA-256: 407ceb6c1a3eafafc9aa441207bc23d69728465ebc046997d300b7052da2ad33.
+The binary is omitted pending confirmation of redistribution rights.

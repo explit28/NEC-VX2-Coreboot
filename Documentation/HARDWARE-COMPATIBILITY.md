@@ -1,17 +1,17 @@
 # Hardware compatibility
 
-**Current stable firmware:** coreboot `26.09-953` · **System:** NEC VersaPro VX-2 / Compal LA-C423P · **Webcam test date:** 2026-12-03.
+Current stable firmware: coreboot `26.09-965` · System: NEC VersaPro VX-2 / Compal LA-C423P · Hardware validation date: 2026-12-05.
 
 ✅ Working (hardware-tested) · ❓ Further testing required · ⚠️ Limitation · — Not separately confirmed / not applicable.
 
-The exact 26.09-953 image passed physical webcam enumeration and video-operation tests under Linux and Windows. The remaining matrix rows describe hardware support established on earlier stable firmware, including 26.09-928; those functions were not all retested on 26.09-953. HDMI video output remains unresolved.
+The exact 26.09-965 VBIOS-free image passed physical hardware testing under Windows and Linux. Windows Intel UHD 620 acceleration operates without Code 43; Linux graphics works. Previously supported hardware remains functional. HDMI video output remains unresolved.
 
 ## Linux and Windows hardware test matrix
 
 | Hardware / function | Linux | Windows | Notes |
 |---|:---:|:---:|---|
 | Operating system boot | ✅ | ✅ | Linux and Windows 11; earlier stable validation |
-| Intel UHD Graphics 620 (`8086:5917`) | ✅ | ✅ | Hardware acceleration; Windows Code 43 resolved on earlier stable firmware |
+| Intel UHD Graphics 620 (`8086:5917`) | ✅ | ✅ | Windows/Linux acceleration; no Code 43 on 26.09-965 without Legacy VBIOS |
 | Internal eDP display | ✅ | ✅ | Native libgfxinit; earlier stable validation |
 | External VGA | ✅ | ✅ | Earlier stable validation |
 | External HDMI | ❓ | ❓ | EDID is read, but no image is displayed; unresolved |
@@ -43,7 +43,7 @@ The exact 26.09-953 image passed physical webcam enumeration and video-operation
 
 The webcam is an optional Lenovo ThinkPad L570 assembly from Chicony Electronics Co., Ltd. It replaces the original microphone PCB above the internal display, retains the same two-microphone arrangement, and adds an integrated USB camera. It is not standard equipment on every NEC VersaPro VX-2.
 
-The camera enumerates as **Integrated Camera**, USB ID `04f2:b5ab`. Windows hardware ID: `USB\VID_04F2&PID_B5AB&MI_00`. The OEM ACPI object `WCAM` is under xHCI port `HS07`; the stable configuration enables USB2 entry `[6]` with `USB2_PORT_MID(OC_SKIP)`. No other USB2 or USB3 port was changed for webcam support. Physical camera operation was confirmed under both Linux and Windows on 2026-12-03. The tested setup requires no camera-specific coreboot driver or proprietary firmware.
+The camera enumerates as **Integrated Camera**, USB ID `04f2:b5ab`. Windows hardware ID: `USB\VID_04F2&PID_B5AB&MI_00`. The OEM ACPI object `WCAM` is under xHCI port `HS07`; the stable configuration enables USB2 entry `[6]` with `USB2_PORT_MID(OC_SKIP)`. No other USB2 or USB3 port was changed for webcam support. Physical validation on 2026-12-05 retained the tested webcam configuration under Windows and Linux. The tested setup requires no camera-specific coreboot driver or proprietary firmware.
 
 The Intel Imaging Signal Processor 2500 (`8086:1919`) is a separate device. It is not the display-assembly USB webcam.
 
@@ -64,4 +64,4 @@ The Intel Imaging Signal Processor 2500 (`8086:1919`) is a separate device. It i
 
 ## Stable release
 
-The tested stable project ROM is coreboot `26.09-953`, 16 MiB, SHA-256 `0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9`. The previous stable `26.09-928` ROM remains the recovery and comparison baseline; its SHA-256 is `6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`. The full ROMs are not distributed in this repository.
+The current stable project ROM is coreboot `26.09-965`, 16 MiB, SHA-256 `53b275501b4185e4fc7545d15c055af6fc94017785a95c1a7c4d6301f28861b6`. Previous stable 26.09-953 (`0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9`) and 26.09-928 (`6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`) remain local recovery references. No full ROMs are distributed here.

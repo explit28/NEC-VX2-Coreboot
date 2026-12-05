@@ -1,15 +1,8 @@
-Official source: https://review.coreboot.org/coreboot.git
-Current official main checked 2026-12-03 through Gerrit branch REST and the official GitHub mirror: a53565387f6354252a7fa3d52e7e9ae3a1d1fb3c.
-The same commit is the upstream base used for the tested 26.09-953 build. No separate rebase was needed, and none of the three Gerrit changes is present in upstream main.
+Official coreboot source: https://review.coreboot.org/coreboot.git
+Latest `main` fetched on 2026-12-05: `aeaf118229d6906c208412150b240ab6e8576a1f`. Tag `26.09` to this base is 963 commits; two local commits derive `26.09-965`.
 
-Release tag: 26.09
-Upstream-base distance from 26.09: 949 commits
-Tested-build history: four local commits; source HEAD 841679033af1147ee72f77dbedf834eaaa85d4f3; distance 953
-Prepared Gerrit history: three consolidated commits; final HEAD a20b4bacf228876247b26552bee6a06447fc690c; distance 952
+The exact tested stable ROM is 26.09-965, 16 MiB, SHA-256 `53b275501b4185e4fc7545d15c055af6fc94017785a95c1a7c4d6301f28861b6`, tested 2026-12-05. ROM source provenance: base `aeaf118229d6906c208412150b240ab6e8576a1f`, #97774 `66faa85e3f4ccea76549b8bd7fbcdc104af5d883`, and #97759 `ed85abd97050108ede9b3e6b0050c23ba6d10eec`. #97821 is already merged in the base as `ebe7d19c7481e53b6b699dfcce72f19b436fdfbb`.
 
-The one-count difference comes from folding the tested webcam commit into the existing mainboard commit. A future clean build from the three-patch series derives 26.09-952. The stable ROM remains the original 26.09-953 binary and is not modified.
+The prepared post-test documentation-only #97759 commit is `7d443061849e6a864889346e20b4ea58556cdadd`. It removes the obsolete sentence that the webcam port was untested and a trailing blank line from upstream documentation; functional source and configuration remain identical to the tested ROM source. Renewed personal DCO sign-off is pending, so the final signed hash is not yet available. The firmware ROM was not rebuilt for this documentation change.
 
-Current hardware-tested stable ROM: 26.09-953, 16 MiB, SHA-256 0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9, tested 2026-12-03.
-Previous stable recovery/comparison ROM: 26.09-928, SHA-256 6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729.
-
-The exact four-commit test source list is preserved in tested-26.09-953-source-commits.txt. Commit IDs for the prepared three-patch series are in gerrit-commit-list.txt. Submodule gitlinks are listed in coreboot-submodule-gitlinks.txt.
+Prior stable ROMs are 26.09-953 (`0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9`) and 26.09-928 (`6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`). Full ROMs are retained locally and are not published.

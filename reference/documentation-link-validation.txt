@@ -1,2 +1,7 @@
-Local Markdown links checked: 35
-Broken links/anchors: 0
+Local Markdown link validation: PASS
+Markdown files scanned: 21
+Local links checked: 30
+Missing local targets: 0
+Bold table cells: 0
+
+External HTTP links were not fetched.

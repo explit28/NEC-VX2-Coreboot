@@ -1,62 +1,19 @@
-From 7a62e9aaef0617ffe6f4f275c51b21a19ea5267b Mon Sep 17 00:00:00 2001
+From 7d443061849e6a864889346e20b4ea58556cdadd Mon Sep 17 00:00:00 2001
 From: Pawel Radomychelski <explit@mailbox.org>
 Date: Mon, 30 Nov 2026 14:33:46 +0100
-Subject: [PATCH] mb/nec: Add support for VersaPro VX-2
+Subject: [PATCH 2/2] mb/nec: Add support for VersaPro VX-2
 
-Add NEC VersaPro VX-2 support for Compal LA-C423P, including board
-GPIO and EC setup, storage, USB, SD and CardBus routing, and the IGD
-subsystem ID. Keep the COM1 ACPI resources and shared Skylake/Kaby
-Lake 64 MiB DVMT default.
+Add support for the NEC VersaPro VX-2 with the Compal LA-C423P
+mainboard. Configure GPIO, EC, memory, storage, USB and PCI routing,
+including the HS07 internal webcam connection.
 
-Enable USB2 port 6 for the optional internal camera assembly at OEM
-HS07/WCAM. Keep the existing configuration of every other USB2 and
-USB3 port.
-
-Document coreboot 26.09-953 and the optional ThinkPad L570 Chicony
-webcam retrofit, tested on 2026-12-03 under Linux and Windows.
+Use native libgfxinit with the board VBT and the shared 64 MiB
+Skylake/Kaby Lake DVMT default. Update the EC _INI syntax and use PCI
+configuration update helpers for CardBus read/modify/write operations.
 
 Change-Id: Ic47966b6d08122709f3d73ad5c3634956e62dcc8
 Signed-off-by: Pawel Radomychelski <explit@mailbox.org>
 AI-generated
----
- Documentation/mainboard/index.md              |   8 ++
- Documentation/mainboard/nec/versapro_vx2.md   | 104 ++++++++++++++++++
- src/mainboard/nec/Kconfig                     |  17 +++
- src/mainboard/nec/Kconfig.name                |   4 +
- src/mainboard/nec/versapro_vx2/Kconfig        |  32 ++++++
- src/mainboard/nec/versapro_vx2/Kconfig.name   |   4 +
- src/mainboard/nec/versapro_vx2/Makefile.mk    |   9 ++
- src/mainboard/nec/versapro_vx2/acpi/ec.asl    |  33 ++++++
- .../nec/versapro_vx2/acpi/superio.asl         |  23 ++++
- src/mainboard/nec/versapro_vx2/board_info.txt |   4 +
- src/mainboard/nec/versapro_vx2/bootblock.c    |  42 +++++++
- src/mainboard/nec/versapro_vx2/cardbus.c      |  34 ++++++
- src/mainboard/nec/versapro_vx2/devicetree.cb  |  87 +++++++++++++++
- src/mainboard/nec/versapro_vx2/dsdt.asl       |  56 ++++++++++
- .../nec/versapro_vx2/gma-mainboard.ads        |  18 +++
- src/mainboard/nec/versapro_vx2/gpio.c         |  37 +++++++
- src/mainboard/nec/versapro_vx2/gpio.h         |   7 ++
- .../nec/versapro_vx2/memory_init_params.c     |  31 ++++++
- src/mainboard/nec/versapro_vx2/ramstage.c     |  10 ++
- 19 files changed, 560 insertions(+)
- create mode 100644 Documentation/mainboard/nec/versapro_vx2.md
- create mode 100644 src/mainboard/nec/Kconfig
- create mode 100644 src/mainboard/nec/Kconfig.name
- create mode 100644 src/mainboard/nec/versapro_vx2/Kconfig
- create mode 100644 src/mainboard/nec/versapro_vx2/Kconfig.name
- create mode 100644 src/mainboard/nec/versapro_vx2/Makefile.mk
- create mode 100644 src/mainboard/nec/versapro_vx2/acpi/ec.asl
- create mode 100644 src/mainboard/nec/versapro_vx2/acpi/superio.asl
- create mode 100644 src/mainboard/nec/versapro_vx2/board_info.txt
- create mode 100644 src/mainboard/nec/versapro_vx2/bootblock.c
- create mode 100644 src/mainboard/nec/versapro_vx2/cardbus.c
- create mode 100644 src/mainboard/nec/versapro_vx2/devicetree.cb
- create mode 100644 src/mainboard/nec/versapro_vx2/dsdt.asl
- create mode 100644 src/mainboard/nec/versapro_vx2/gma-mainboard.ads
- create mode 100644 src/mainboard/nec/versapro_vx2/gpio.c
- create mode 100644 src/mainboard/nec/versapro_vx2/gpio.h
- create mode 100644 src/mainboard/nec/versapro_vx2/memory_init_params.c
- create mode 100644 src/mainboard/nec/versapro_vx2/ramstage.c
 
 diff --git a/Documentation/mainboard/index.md b/Documentation/mainboard/index.md
 index 4d978a1ffd..57f0d662ce 100644
@@ -79,114 +36,17 @@ index 4d978a1ffd..57f0d662ce 100644
  ```{toctree}
 diff --git a/Documentation/mainboard/nec/versapro_vx2.md b/Documentation/mainboard/nec/versapro_vx2.md
 new file mode 100644
-index 0000000000..2d8fc1743b
+index 0000000000..90dbe10045
 --- /dev/null
 +++ b/Documentation/mainboard/nec/versapro_vx2.md
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,7 @@
 +# NEC VersaPro VX-2
 +
-+The NEC VersaPro VX-2 uses the Compal LA-C423P mainboard, an Intel Core
-+i5-8250U processor, Intel UHD Graphics 620 (`8086:5917`), two DDR4 SO-DIMM
-+slots and a 16 MiB Winbond W25Q128BV SPI flash.
++HDMI output is unresolved: the monitor EDID can be read, but no image is
++displayed.
 +
-+## Tested stable firmware
-+
-+The current stable project firmware is coreboot 26.09-953. The exact 16 MiB
-+image has SHA-256
-+`0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9` and passed
-+physical webcam testing on 2026-12-03 under Linux and Windows. The previous
-+stable 26.09-928 image, SHA-256
-+`6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`, remains the
-+recovery and comparison baseline.
-+
-+The webcam test confirmed USB detection and camera operation. The other
-+hardware results below were established on earlier stable firmware, including
-+26.09-928; they were not all repeated as part of the 26.09-953 webcam test.
-+HDMI remains unresolved: Linux and Windows read the monitor EDID, but neither
-+displays an image.
-+
-+## Graphics configuration
-+
-+The tested configuration uses native libgfxinit and the original NEC notebook
-+VBT. It keeps the common Skylake/Kaby Lake 64 MiB DVMT default; the board has
-+no DVMT override. A legacy VBIOS is embedded as a CBFS option ROM for operating
-+system access through Intel IGD ACPI `_ROM`. coreboot does not execute the
-+legacy VBIOS. The Intel IGD ACPI callback exposes the option ROM through
-+`_ROM`.
-+
-+The tested EDK2 payload uses the standard MrChromebox configuration. It does
-+not use the proprietary Intel GOP or custom NEC panel or diagnostic DXEs. The
-+custom EDK2 build parameters are empty.
-+
-+These Kconfig values are from the tested 26.09-953 configuration:
-+
-+```text
-+CONFIG_MAINBOARD_HAS_LIBGFXINIT=y
-+CONFIG_MAINBOARD_USE_LIBGFXINIT=y
-+CONFIG_NO_EARLY_GFX_INIT=y
-+CONFIG_INTEL_GMA_ADD_VBT=y
-+CONFIG_INTEL_GMA_VBT_FILE="3rdparty/blobs/mainboard/nec/vx-2/IntelGopVbt.bin"
-+CONFIG_INTEL_GMA_ACPI=y
-+CONFIG_ON_DEVICE_ROM_LOAD=y
-+CONFIG_VGA_BIOS=y
-+# CONFIG_VGA_ROM_RUN is not set
-+CONFIG_VGA_BIOS_ID="8086,0406"
-+CONFIG_VGA_BIOS_FILE="3rdparty/blobs/mainboard/nec/vx-2/pci8086,0406.rom"
-+CONFIG_PAYLOAD_EDK2=y
-+CONFIG_EDK2_UEFIPAYLOAD=y
-+CONFIG_EDK2_REPO_MRCHROMEBOX=y
-+CONFIG_EDK2_TAG_OR_REV="57642656c3ddc5d55aeb2e8c3fb86c81276da4a7"
-+CONFIG_EDK2_CUSTOM_BUILD_PARAMS=""
-+```
-+
-+The tested image uses the optional ThinkPad T480 Legacy VBIOS Build 1063. Its
-+primary PCI ID is `8086:0406`; the matching CBFS entry is `pci8086,0406.rom`.
-+The physical GPU remains `8086:5917`. The original NEC VBIOS is Build 1051 for
-+that GPU and can be selected with the matching ID and CBFS filename instead.
-+Both are legacy option ROMs and must remain unexecuted with
-+`CONFIG_VGA_ROM_RUN` unset. The VBIOS files are not distributed with coreboot.
-+
-+## Board support
-+
-+The port configures the board GPIO, embedded controller, memory and device
-+routing. The O2Micro CardBus controller is configured by the mainboard code;
-+CardBus window allocation and programming use the generic coreboot PCI bridge
-+code. The SD reader uses normal dynamic PCI bus assignment. ACPI describes
-+COM1 as a PNP0501 serial device with I/O range `0x3f8` and IRQ 4.
-+
-+The webcam retrofit is optional. It replaces the original microphone PCB above
-+the internal display with a Lenovo ThinkPad L570 webcam assembly from Chicony
-+Electronics Co., Ltd. The replacement keeps the two-microphone arrangement and
-+adds an integrated USB camera. It is not standard equipment on every VX-2.
-+
-+The camera enumerates as **Integrated Camera**, USB VID:PID `04f2:b5ab`. Windows
-+reports hardware ID `USB\VID_04F2&PID_B5AB&MI_00`. The OEM ACPI camera object
-+`WCAM` is under xHCI port `HS07`; the tested coreboot configuration enables
-+USB2 entry `[6]` with `USB2_PORT_MID(OC_SKIP)`. That is the only USB port-map
-+change for webcam support. The camera was detected and its video operation
-+confirmed under both Linux and Windows on 2026-12-03. No camera-specific
-+coreboot driver or proprietary firmware was needed for this tested setup.
-+
-+This USB webcam is separate from the Intel Imaging Signal Processor 2500
-+(`8086:1919`). The ISP is not the camera device and is not enabled by the
-+webcam port setting.
-+
-+## Earlier hardware support and open items
-+
-+Earlier firmware tests covered Linux and Windows boot, internal eDP, external
-+VGA, graphics acceleration, NVMe, SATA and M.2 SATA, the optical drive, other
-+USB 2.0 and SuperSpeed ports, the SD reader, 32-bit CardBus, 16-bit PCMCIA,
-+COM1, WLAN and resume, Bluetooth, Ethernet, audio, suspend/resume, TPM 2.0,
-+Secure Boot, battery operation and charging. Firmware tests also covered the
-+EDK2 setup, boot menu, UEFI Shell, boot logo, USB boot and iPXE. These results
-+are the previously established compatibility scope; they are not represented
-+as new regression tests of 26.09-953.
-+
-+HDMI remains unresolved: the operating systems read the monitor EDID, but no
-+image is displayed. A possible contact issue on the separate HDMI daughterboard
-+has not been confirmed. Back up and verify the original 16 MiB flash image
-+before any controlled flash operation. Board-specific descriptor, ME and GbE
-+inputs are not included with coreboot.
++The embedded controller's battery, thermal and vendor SMI methods are not
++implemented.
 diff --git a/src/mainboard/nec/Kconfig b/src/mainboard/nec/Kconfig
 new file mode 100644
 index 0000000000..6950a3543e
@@ -222,10 +82,10 @@ index 0000000000..19ebb8bbed
 +	bool "NEC"
 diff --git a/src/mainboard/nec/versapro_vx2/Kconfig b/src/mainboard/nec/versapro_vx2/Kconfig
 new file mode 100644
-index 0000000000..33a43f82fa
+index 0000000000..001dc5a02c
 --- /dev/null
 +++ b/src/mainboard/nec/versapro_vx2/Kconfig
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,37 @@
 +## SPDX-License-Identifier: GPL-2.0-only
 +# NEC VersaPro VX-2 / LA-C423P.
 +
@@ -236,6 +96,8 @@ index 0000000000..33a43f82fa
 +	select SYSTEM_TYPE_LAPTOP
 +	select HAVE_ACPI_TABLES
 +	select MAINBOARD_HAS_LIBGFXINIT
++	select INTEL_GMA_ADD_VBT
++	select INTEL_GMA_HAVE_VBT
 +	select GFX_GMA_IGNORE_PRESENCE_STRAPS
 +	select MAINBOARD_HAS_TPM2
 +	select MEMORY_MAPPED_TPM
@@ -250,6 +112,9 @@ index 0000000000..33a43f82fa
 +
 +config MAINBOARD_VERSION
 +	default "1.0"
++
++config INTEL_GMA_VBT_FILE
++	default "src/mainboard/nec/versapro_vx2/vbt.bin"
 +
 +config DIMM_MAX
 +	default 2
@@ -285,7 +150,7 @@ index 0000000000..0bf6509b02
 +ramstage-$(CONFIG_MAINBOARD_USE_LIBGFXINIT) += gma-mainboard.ads
 diff --git a/src/mainboard/nec/versapro_vx2/acpi/ec.asl b/src/mainboard/nec/versapro_vx2/acpi/ec.asl
 new file mode 100644
-index 0000000000..02dff9591e
+index 0000000000..800e352cd7
 --- /dev/null
 +++ b/src/mainboard/nec/versapro_vx2/acpi/ec.asl
 @@ -0,0 +1,33 @@
@@ -310,10 +175,10 @@ index 0000000000..02dff9591e
 +
 +	Method (_INI, 0, Serialized)
 +	{
-+		Store (WLRG, Local0)
-+		If (LNotEqual (Local0, 0xFF))
++		Local0 = WLRG
++		If (Local0 != 0xFF)
 +		{
-+			Or (Local0, 0x20, WLRG)
++			WLRG = Local0 | 0x20
 +		}
 +	}
 +	Name (_CRS, ResourceTemplate ()
@@ -363,10 +228,10 @@ index 0000000000..5b0cc1b779
 +ROM socketed: n
 diff --git a/src/mainboard/nec/versapro_vx2/bootblock.c b/src/mainboard/nec/versapro_vx2/bootblock.c
 new file mode 100644
-index 0000000000..1a2a496dd6
+index 0000000000..378c6b1d98
 --- /dev/null
 +++ b/src/mainboard/nec/versapro_vx2/bootblock.c
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,43 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +
 +/*
@@ -407,11 +272,12 @@ index 0000000000..1a2a496dd6
 +void bootblock_mainboard_early_init(void)
 +{
 +	gpio_configure_pads(early_gpio_table, ARRAY_SIZE(early_gpio_table));
++	/* Open the LPC MMIO window for EC access. */
 +	lpc_open_mmio_window(0xfe800000, 0x10000);
 +}
 diff --git a/src/mainboard/nec/versapro_vx2/cardbus.c b/src/mainboard/nec/versapro_vx2/cardbus.c
 new file mode 100644
-index 0000000000..775bd3e67c
+index 0000000000..2e1fc6c412
 --- /dev/null
 +++ b/src/mainboard/nec/versapro_vx2/cardbus.c
 @@ -0,0 +1,34 @@
@@ -434,18 +300,18 @@ index 0000000000..775bd3e67c
 +		return;
 +
 +	/* Controller-specific configuration from the NEC firmware sequence. */
-+	pci_write_config8(cardbus, 0xd3, pci_read_config8(cardbus, 0xd3) & 0x7f);
++	pci_update_config8(cardbus, 0xd3, 0x7f, 0x00);
 +	pci_write_config32(cardbus, 0x40, 0x60cd17aa);
-+	pci_write_config8(cardbus, 0xf6, (pci_read_config8(cardbus, 0xf6) & 0xf3) | 0x08);
-+	pci_write_config8(cardbus, 0xdb, pci_read_config8(cardbus, 0xdb) | 0x40);
-+	pci_write_config8(cardbus, 0xe8, pci_read_config8(cardbus, 0xe8) & 0xf3);
-+	pci_write_config8(cardbus, 0x90, pci_read_config8(cardbus, 0x90) | 0x03);
-+	pci_write_config8(cardbus, 0xf4, pci_read_config8(cardbus, 0xf4) | 0x02);
-+	pci_write_config8(cardbus, 0x91, pci_read_config8(cardbus, 0x91) | 0x01);
-+	pci_write_config8(cardbus, 0xdc, pci_read_config8(cardbus, 0xdc) & 0xbf);
-+	pci_write_config8(cardbus, 0xf1, pci_read_config8(cardbus, 0xf1) | 0x70);
-+	pci_write_config8(cardbus, 0xf5, (pci_read_config8(cardbus, 0xf5) & 0xc3) | 0x34);
-+	pci_write_config8(cardbus, 0xd3, pci_read_config8(cardbus, 0xd3) | 0x80);
++	pci_update_config8(cardbus, 0xf6, 0xf3, 0x08);
++	pci_update_config8(cardbus, 0xdb, 0xff, 0x40);
++	pci_update_config8(cardbus, 0xe8, 0xf3, 0x00);
++	pci_update_config8(cardbus, 0x90, 0xff, 0x03);
++	pci_update_config8(cardbus, 0xf4, 0xff, 0x02);
++	pci_update_config8(cardbus, 0x91, 0xff, 0x01);
++	pci_update_config8(cardbus, 0xdc, 0xbf, 0x00);
++	pci_update_config8(cardbus, 0xf1, 0xff, 0x70);
++	pci_update_config8(cardbus, 0xf5, 0xc3, 0x34);
++	pci_update_config8(cardbus, 0xd3, 0xff, 0x80);
 +}
 +
 +BOOT_STATE_INIT_ENTRY(BS_PAYLOAD_BOOT, BS_ON_ENTRY, configure_cardbus, NULL);
@@ -737,6 +603,3 @@ index 0000000000..3f77bc4a20
 +	params->PcieRpFunctionSwap = 0;
 +	mainboard_configure_late_gpios();
 +}
--- 
-2.43.0
-

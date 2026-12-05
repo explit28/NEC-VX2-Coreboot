@@ -1,0 +1,18 @@
+Base: a53565387f6354252a7fa3d52e7e9ae3a1d1fb3c (official review.coreboot.org main, checked 2026-12-03)
+
+1. 843e70dc391f8569b1ef9e6241768c6320471c36
+   device/cardbus: Program bridge window limit registers
+   Change-Id: I9a9247b7294720b599f0af9e9f421c1186163093
+   Gerrit change: #97774 (https://review.coreboot.org/c/coreboot/+/97774)
+
+2. 7a62e9aaef0617ffe6f4f275c51b21a19ea5267b
+   mb/nec: Add support for VersaPro VX-2
+   Change-Id: Ic47966b6d08122709f3d73ad5c3634956e62dcc8
+   Gerrit change: #97759 (https://review.coreboot.org/c/coreboot/+/97759)
+
+3. a20b4bacf228876247b26552bee6a06447fc690c
+   soc/intel/common: Expose IGD option ROM through ACPI _ROM
+   Change-Id: I1bcec5c3098194c41a76f0f15f587591d389de6c
+   Gerrit change: #97821 (https://review.coreboot.org/c/coreboot/+/97821)
+
+The order and dependencies are preserved. The webcam port and hardware-test documentation are part of commit 2; there is no fourth webcam patch.

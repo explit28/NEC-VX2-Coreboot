@@ -1,0 +1,17 @@
+Stable 26.09-965 release validation
+
+ROM SHA-256: 53b275501b4185e4fc7545d15c055af6fc94017785a95c1a7c4d6301f28861b6
+ROM size: 16,777,216 bytes
+Hardware test date: 2026-12-05
+Windows: Intel UHD 620 (`8086:5917`) acceleration works without Code 43 or an embedded Legacy VBIOS.
+Linux: graphics works.
+Previously supported hardware remains functional.
+HDMI: unresolved; successful video output has not been confirmed.
+
+Version and source: official coreboot main `aeaf118229d6906c208412150b240ab6e8576a1f` plus two local commits derives 26.09-965. A clean patch application reports `git describe --tags --long` as `26.09-965-g797195a054`; the generated firmware version strips the commit hash and dirty suffix. The promoted ROM's extracted revision contains `#define COREBOOT_VERSION "26.09-965"`. Tested ROM provenance is #97774 `66faa85e3f4ccea76549b8bd7fbcdc104af5d883` and #97759 `ed85abd97050108ede9b3e6b0050c23ba6d10eec`. Prepared post-test documentation-only #97759 commit `7d443061849e6a864889346e20b4ea58556cdadd` preserves its Change-Id; functional source/configuration is unchanged and the ROM was not rebuilt.
+
+Validation: exact promoted ROM checksum and 16 MiB size verified; stable ROM and prior 26.09-928 recovery references are preserved. FMAP/IFD boundaries and Flash Descriptor, ME and GbE regions match the prior stable image. The relocated VBT matches SHA-256 `407ceb6c1a3eafafc9aa441207bc23d69728465ebc046997d300b7052da2ad33`. CBFS has native libgfxinit and `vbt.bin`, with no Legacy VBIOS or proprietary GOP. Effective configuration differences are limited to VBT relocation/selection and Legacy VBIOS removal; webcam port `[6]` remains `USB2_PORT_MID(OC_SKIP)` at HS07.
+
+Stable lint and extended lint passed. Per-commit checkpatch reported zero errors and warnings for both commits; per-commit message checks passed. The Sphinx documentation build passed. The two-patch series applied cleanly to the official base and derives `26.09-965`. iASL AML equivalence, CardBus register equivalence, ROM and region checks are retained in the local NEC-VX2 archive.
+
+Publication prerequisites: personal DCO renewal for the post-test #97759 commit is pending from its author; NEC VBT redistribution rights are unconfirmed, so the binary is omitted and Gerrit submission remains blocked. Jenkins status is unavailable until final patchsets are uploaded.
