@@ -2,7 +2,7 @@
 
 Open-source firmware, hardware documentation and English-language operating-system utilities by ExPLIT.
 
-**Coreboot 26.09-969 STABLE** · Linux and Windows hardware tested · [Windows utilities 0.1.1 preview available](#windows-11-software)
+**Coreboot 26.09-969 STABLE** · Linux and Windows hardware tested · [Windows software: 0.2.0 PREVIEW](#windows-11-software)
 
 <p align="center">
   <img src="docs/images/NEC_VersaPro_VX-2_Coreboot.jpg" width="48%" alt="NEC VersaPro VX-2 coreboot startup">
@@ -43,22 +43,18 @@ The NEC VersaPro VX-2 series includes compact keyboards without a numeric keypad
 
 ## Windows 11 software
 
-English-language portable x64 command-line utilities, version 0.1.1, are available as a public pre-release. Reproducible builds and automated tests passed; physical Windows 11 hardware acceptance remains pending.
+**Windows software: 0.2.0 PREVIEW** · **Firmware: 26.09-969 STABLE**. These independent x64 tray applications run on Windows 11 without proprietary NEC drivers or a firmware update.
 
-**[Download ExPLIT VX-2 Windows x64 v0.1.1 (ZIP)](https://github.com/explit28/NEC-VX2-Coreboot/releases/download/windows-v0.1.1/ExPLIT-VX2-Windows-x64-0.1.1.zip)** — 1,362,254 bytes
+**[Download the graphical x64 installer (recommended)](https://github.com/explit28/NEC-VX2-Coreboot/releases/download/windows-v0.2.0/ExPLIT-VX2-Windows-x64-0.2.0-Setup.exe)** — choose either application or both for the current user. No PowerShell is required. For installation-free use, [download the portable x64 ZIP](https://github.com/explit28/NEC-VX2-Coreboot/releases/download/windows-v0.2.0/ExPLIT-VX2-Windows-x64-0.2.0.zip).
 
-[Release notes and downloads](https://github.com/explit28/NEC-VX2-Coreboot/releases/tag/windows-v0.1.1)
-
-SHA-256: `0fdd0e4ca3c09d037e939456711c63c86ebd3d3491b5c58144f5009d92650e50`
-
-The ZIP includes both utilities, source code, installation and removal instructions, and hardware acceptance procedures. Start ECO testing with `vx2-eco.exe --observe` before enabling power-plan switching.
-
-| Utility | Purpose | Status |
+| Application | Individual download | Function |
 | --- | --- | --- |
-| NEC VX-2 ECO Key | Observe the ECO key event and optionally switch power plans | Hardware test pending |
-| NEC VX-2 Battery Diagnostics | Read-only battery reporting via standard Windows interfaces | Hardware test pending |
+| NEC VX-2 Battery Information | [vx2-battery.exe](https://github.com/explit28/NEC-VX2-Coreboot/releases/download/windows-v0.2.0/vx2-battery.exe) | Read-only charge, capacity, wear and available battery measurements, with a dynamic tray icon. |
+| NEC VX-2 ECO Key | [vx2-eco.exe](https://github.com/explit28/NEC-VX2-Coreboot/releases/download/windows-v0.2.0/vx2-eco.exe) | Handles the physical ECO button and switches between Balanced and Power Saver when both plans are installed. |
 
-Neither utility requires a proprietary NEC driver or background service. Neither currently includes a GUI or tray icon.
+[SHA-256 checksums](https://github.com/explit28/NEC-VX2-Coreboot/releases/download/windows-v0.2.0/SHA256SUMS.txt) · [Complete release notes](https://github.com/explit28/NEC-VX2-Coreboot/releases/tag/windows-v0.2.0) · [Source and usage](software/windows/README.md) · [Hardware acceptance procedure](software/windows/ACCEPTANCE.md)
+
+The 0.2.0 builds are reproducible. GUI, installer and uninstall smoke tests passed under Wine; **physical Windows 11 acceptance of 0.2.0 is pending**. The installer and executables are unsigned. The [previous hardware-tested 0.1.1 command-line release](https://github.com/explit28/NEC-VX2-Coreboot/releases/tag/windows-v0.1.1) remains available for the VX-2.
 
 [Official NEC Windows 10 driver catalogue (Japanese)](https://search.smartupdate.jp/download/pc/module/sabun/win1064_versa_2018.htm) · [GitHub Releases](https://github.com/explit28/NEC-VX2-Coreboot/releases)
 
