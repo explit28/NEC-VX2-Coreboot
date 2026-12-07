@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#include <windows.h>
+#include "version.h"
+LANGUAGE 9, 1
+1 24 "application.manifest"
+1 VERSIONINFO
+ FILEVERSION VX2_FILEVERSION
+ PRODUCTVERSION VX2_FILEVERSION
+ FILEFLAGSMASK 0x3f
+ FILEFLAGS 0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "CompanyName", VX2_PROJECT
+   VALUE "FileDescription", VX2_NAME
+   VALUE "FileVersion", VX2_VERSION
+   VALUE "InternalName", VX2_EXE
+   VALUE "OriginalFilename", VX2_EXE
+   VALUE "ProductName", "ExPLIT VersaPro VX-2 Windows Tools"
+   VALUE "ProductVersion", VX2_VERSION
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x0409, 1200
+ END
+END
+
+#ifdef VX2_ECO
+100 ICON "icons/saver.ico"
+101 ICON "icons/balanced.ico"
+102 ICON "icons/other.ico"
+#elif defined(VX2_SETUP)
+100 ICON "icons/battery.ico"
+#else
+100 ICON "icons/battery.ico"
+101 ICON "icons/unknown.ico"
+110 ICON "icons/pack0.ico"
+111 ICON "icons/pack1.ico"
+112 ICON "icons/pack2.ico"
+113 ICON "icons/pack3.ico"
+114 ICON "icons/pack4.ico"
+115 ICON "icons/pack5.ico"
+116 ICON "icons/pack6.ico"
+117 ICON "icons/pack7.ico"
+118 ICON "icons/pack8.ico"
+119 ICON "icons/pack9.ico"
+120 ICON "icons/pack10.ico"
+121 ICON "icons/pack11.ico"
+122 ICON "icons/pack12.ico"
+123 ICON "icons/pack13.ico"
+124 ICON "icons/pack14.ico"
+#endif

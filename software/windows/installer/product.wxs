@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+ <Product Id="{2E748E30-8899-48DD-BF2F-D9741BA11CD0}" UpgradeCode="{F943FA82-AF0A-43A7-8A8C-644C6F9BB368}" Name="ExPLIT NEC VX-2 Windows Tools" Language="1033" Version="0.2.0" Manufacturer="ExPLIT">
+  <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"/>
+  <Media Id="1" Cabinet="apps.cab" EmbedCab="yes"/>
+  <Property Id="ARPNOMODIFY" Value="1"/>
+  <Property Id="ARPURLINFOABOUT" Value="https://github.com/explit28/NEC-VX2-Coreboot"/>
+  <Directory Id="TARGETDIR" Name="SourceDir">
+   <Directory Id="LocalAppDataFolder"><Directory Id="VendorDir" Name="ExPLIT"><Directory Id="INSTALLDIR" Name="VX-2 Windows Tools">
+    <Component Id="BatteryApp" Guid="{C40AD4B4-FB66-4642-92DE-0123C6AADAB3}" Win64="yes">
+     <File Id="BatteryExe" Name="vx2-battery.exe" Source="vx2-battery.exe" KeyPath="yes"/>
+     <Shortcut Id="BatteryMenu" Directory="MenuDir" Name="NEC VX-2 Battery Information" Target="[#BatteryExe]" WorkingDirectory="INSTALLDIR"/>
+    </Component>
+    <Component Id="EcoApp" Guid="{A30A32AB-EF15-4826-916E-33EF46742BCD}" Win64="yes">
+     <File Id="EcoExe" Name="vx2-eco.exe" Source="vx2-eco.exe" KeyPath="yes"/>
+     <Shortcut Id="EcoMenu" Directory="MenuDir" Name="NEC VX-2 ECO Key" Target="[#EcoExe]" WorkingDirectory="INSTALLDIR"/>
+    </Component>
+    <Component Id="Docs" Guid="{DD18F215-1EE1-4642-B2DE-9B12A52E181C}" Win64="yes">
+     <File Id="Guide" Name="README.txt" Source="README.md" KeyPath="yes"/>
+     <File Id="Acceptance" Name="ACCEPTANCE.txt" Source="ACCEPTANCE.md"/>
+     <File Id="License" Name="GPL-2.0.txt" Source="GPL-2.0.txt"/>
+     <File Id="MinGW" Name="mingw-w64-notices.txt" Source="mingw-w64-notices.txt"/>
+     <File Id="GCC" Name="gcc-runtime-exception.txt" Source="gcc-runtime-exception.txt"/>
+     <RemoveFolder Id="CleanMenu" On="uninstall"/>
+    </Component>
+   </Directory></Directory></Directory>
+   <Directory Id="ProgramMenuFolder"><Directory Id="MenuDir" Name="ExPLIT VX-2"/></Directory>
+   <Directory Id="StartupFolder">
+    <Component Id="BatteryLogin" Guid="{1575167B-8BEC-4CA8-902F-D9D165428E70}" Win64="yes">
+     <RegistryValue Root="HKCU" Key="Software\ExPLIT\VX2\Install" Name="BatteryLogin" Type="integer" Value="1" KeyPath="yes"/>
+     <Shortcut Id="StartupBattery" Name="ExPLIT VX2 Battery" Target="[#BatteryExe]" Arguments="--tray" WorkingDirectory="INSTALLDIR"/>
+    </Component>
+    <Component Id="EcoLogin" Guid="{5B7CDED6-F16D-4DC8-823C-EE577AF9E18F}" Win64="yes">
+     <RegistryValue Root="HKCU" Key="Software\ExPLIT\VX2\Install" Name="EcoLogin" Type="integer" Value="1" KeyPath="yes"/>
+     <Shortcut Id="StartupEco" Name="ExPLIT VX2 ECO" Target="[#EcoExe]" Arguments="--tray" WorkingDirectory="INSTALLDIR"/>
+    </Component>
+   </Directory>
+  </Directory>
+  <Feature Id="Common" Title="Documentation" Level="1"><ComponentRef Id="Docs"/></Feature>
+  <Feature Id="Battery" Title="Battery Information" Level="2"><ComponentRef Id="BatteryApp"/></Feature>
+  <Feature Id="Eco" Title="ECO Key" Level="2"><ComponentRef Id="EcoApp"/></Feature>
+  <Feature Id="BatteryStartup" Title="Battery at sign-in" Level="2"><ComponentRef Id="BatteryLogin"/></Feature>
+  <Feature Id="EcoStartup" Title="ECO at sign-in" Level="2"><ComponentRef Id="EcoLogin"/></Feature>
+ </Product>
+</Wix>

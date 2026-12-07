@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#include <windows.h>
+#include "application.rc"
+200 RCDATA "vx2.msi"
+300 DIALOGEX 0,0,276,162
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "ExPLIT VX-2 Windows Tools Setup"
+FONT 9, "Segoe UI"
+BEGIN
+ ICON 100, -1, 12,12,24,24
+ LTEXT "Install VX-2 Windows Tools", -1,44,10,210,14
+ LTEXT "Version 0.2.0   |   Current user only", -1,44,26,220,12
+ LTEXT "Choose applications to install:", -1,14,48,245,12
+ AUTOCHECKBOX "NEC VX-2 Battery Information", 301,16,65,248,12,WS_TABSTOP
+ AUTOCHECKBOX "NEC VX-2 ECO Key", 302,16,83,248,12,WS_TABSTOP
+ AUTOCHECKBOX "Start selected apps in the tray when I sign in",303,16,105,248,12,WS_TABSTOP
+ DEFPUSHBUTTON "Install",IDOK,150,135,52,16
+ PUSHBUTTON "Cancel",IDCANCEL,208,135,52,16
+END

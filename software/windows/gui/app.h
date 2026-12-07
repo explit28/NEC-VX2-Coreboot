@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#ifndef VX2_APP_H
+#define VX2_APP_H
+#include <windows.h>
+#include <stdio.h>
+#include <wchar.h>
+#include "../resources/version.h"
+#define WIDEN2(x) L##x
+#define WIDEN(x) WIDEN2(x)
+#define TITLE WIDEN(VX2_NAME)
+enum { CMD_SHOW=101, CMD_REFRESH, CMD_STARTUP, CMD_ABOUT, CMD_EXIT,
+       CMD_BALANCED, CMD_SAVER, CMD_HANDLING };
+typedef struct {
+    WCHAR heading[140], tip[128], details[12000];
+    int icon, percent;
+    BOOL switching, handling;
+} View;
+extern HWND window;
+extern BOOL diagnostic;
+BOOL startup_owned(void);
+void toggle_startup(void);
+void refresh(void);
+void notice(const WCHAR *text, BOOL error);
+void append(WCHAR *buf, size_t n, const WCHAR *format, ...);
+BOOL model_start(HWND hwnd);
+void model_update(View *view);
+void model_command(int id);
+void model_input(UINT msg, WPARAM wp, LPARAM lp);
+void model_resume(void);
+int model_cli(int argc, WCHAR **argv); /* -1: continue to event loop */
+extern const WCHAR app_class[], app_mutex[], run_name[];
+#endif

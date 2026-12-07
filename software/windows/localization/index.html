@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>NEC utility labels — English companion</title>
+<style>body{font:1rem system-ui,sans-serif;max-width:50rem;margin:3rem auto;padding:0 1rem}input{font:inherit;padding:.5rem}td,th{padding:.5rem;text-align:left;border-bottom:1px solid #aaa}table{border-collapse:collapse;width:100%}</style>
+<h1>NEC utility labels</h1><p>Use this offline companion to identify a screen in the original Japanese software. It does not edit or launch NEC software. Refresh and charge-mode controls below are for recognition only.</p>
+<label>Find a Japanese or English term <input id="filter" type="search"></label>
+<table><thead><tr><th>Japanese</th><th>English / meaning</th></tr></thead><tbody>
+<tr><td lang="ja">電源プラン</td><td>Power plan — a Windows scheme.</td></tr>
+<tr><td lang="ja">ECOモードの設定</td><td>ECO mode settings — assign plans to the button.</td></tr>
+<tr><td lang="ja">設定なし</td><td>Unassigned — skip this mode.</td></tr>
+<tr><td lang="ja">詳細設定</td><td>Advanced settings.</td></tr>
+<tr><td lang="ja">適用</td><td>Apply the selected settings.</td></tr>
+<tr><td lang="ja">バッテリ状態</td><td>Battery condition — NEC's assessment, not a capacity measurement.</td></tr>
+<tr><td lang="ja">前回実施日</td><td>Date of the previous refresh.</td></tr>
+<tr><td lang="ja">開始</td><td>Start — on the refresh screen, begins a charge/discharge operation.</td></tr>
+<tr><td lang="ja">次回開始日時の設定</td><td>Schedule the next refresh.</td></tr>
+<tr><td lang="ja">充電モードの設定</td><td>Charge mode settings — model-dependent maximum charge.</td></tr>
+<tr><td lang="ja">フル充電モード</td><td>Full charge mode.</td></tr>
+<tr><td lang="ja">8割充電モード</td><td>Approximately 80% charge mode.</td></tr>
+<tr><td lang="ja">5割充電モード</td><td>Approximately 50% charge mode.</td></tr>
+<tr><td lang="ja">劣化</td><td>Degraded.</td></tr>
+<tr><td lang="ja">警告</td><td>Warning.</td></tr>
+</tbody></table>
+<script>const input=document.querySelector('#filter');input.addEventListener('input',()=>{for(const row of document.querySelectorAll('tbody tr'))row.hidden=!row.textContent.toLowerCase().includes(input.value.trim().toLowerCase());});</script></html>

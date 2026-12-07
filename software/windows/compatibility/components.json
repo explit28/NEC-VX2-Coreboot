@@ -1,0 +1,527 @@
+[
+  {
+    "archive": "18q1_t6_chp_09.zip",
+    "file": "Chipset/SetupChipset.exe",
+    "arch": "x86",
+    "requested_execution_level": [
+      "asInvoker"
+    ],
+    "manifest_os_guids": [
+      "{1f676c76-80e1-4239-95bb-83d0f6d0da78}",
+      "{35138b9a-5d96-4fbd-8e2d-a2440225f93a}",
+      "{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}",
+      "{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}",
+      "{e2011457-1546-43c5-a5fe-008deee3d3f0}"
+    ],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 10320,
+    "direct_dll_imports": [
+      "ADVAPI32.dll",
+      "USER32.dll",
+      "OLEAUT32.dll",
+      "GDI32.dll",
+      "SHELL32.dll",
+      "ole32.dll",
+      "KERNEL32.dll",
+      "Cabinet.dll",
+      "CRYPT32.dll",
+      "msi.dll",
+      "RPCRT4.dll",
+      "WININET.dll",
+      "WINTRUST.dll",
+      "VERSION.dll",
+      "SHLWAPI.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_rid_09.zip",
+    "file": "IRST/SetupRST.exe",
+    "arch": "x86",
+    "requested_execution_level": [
+      "asInvoker"
+    ],
+    "manifest_os_guids": [
+      "{1f676c76-80e1-4239-95bb-83d0f6d0da78}",
+      "{35138b9a-5d96-4fbd-8e2d-a2440225f93a}",
+      "{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}",
+      "{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"
+    ],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 10312,
+    "direct_dll_imports": [
+      "VERSION.dll",
+      "KERNEL32.dll",
+      "USER32.dll",
+      "GDI32.dll",
+      "ADVAPI32.dll",
+      "SHELL32.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "SHLWAPI.dll",
+      "SETUPAPI.dll",
+      "Cabinet.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_mei_09.zip",
+    "file": "MEI/SetupME.exe",
+    "arch": "x86",
+    "requested_execution_level": [
+      "asInvoker"
+    ],
+    "manifest_os_guids": [
+      "{1f676c76-80e1-4239-95bb-83d0f6d0da78}",
+      "{35138b9a-5d96-4fbd-8e2d-a2440225f93a}",
+      "{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}",
+      "{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}",
+      "{e2011457-1546-43c5-a5fe-008deee3d3f0}"
+    ],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 10896,
+    "direct_dll_imports": [
+      "KERNEL32.dll",
+      "USER32.dll",
+      "GDI32.dll",
+      "ADVAPI32.dll",
+      "SHELL32.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "SHLWAPI.dll",
+      "SETUPAPI.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_pow_04.zip",
+    "file": "PowerManager/x64/ibmpmsvc.exe",
+    "arch": "x64",
+    "requested_execution_level": [
+      "asInvoker"
+    ],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 22096,
+    "direct_dll_imports": [
+      "SETUPAPI.dll",
+      "KERNEL32.dll",
+      "USER32.dll",
+      "ADVAPI32.dll",
+      "SHELL32.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "SHLWAPI.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_grp_11.zip",
+    "file": "INTELHDG/Graphics/igfxCUIService.exe",
+    "arch": "x64",
+    "requested_execution_level": [
+      "asInvoker"
+    ],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 11816,
+    "direct_dll_imports": [
+      "KERNEL32.dll",
+      "USER32.dll",
+      "ADVAPI32.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "SHLWAPI.dll",
+      "GDI32.dll",
+      "SETUPAPI.dll",
+      "USERENV.dll",
+      "WTSAPI32.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_snd_10.zip",
+    "file": "Audio/Setup.exe",
+    "arch": "x86",
+    "requested_execution_level": [
+      "asInvoker",
+      "highestAvailable"
+    ],
+    "manifest_os_guids": [
+      "{1f676c76-80e1-4239-95bb-83d0f6d0da78}",
+      "{35138b9a-5d96-4fbd-8e2d-a2440225f93a}",
+      "{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}",
+      "{e2011457-1546-43c5-a5fe-008deee3d3f0}"
+    ],
+    "ui_resource_langids": [
+      0,
+      1033
+    ],
+    "embedded_certificate_table_bytes": 9152,
+    "direct_dll_imports": [
+      "COMCTL32.dll",
+      "VERSION.dll",
+      "LZ32.dll",
+      "msi.dll",
+      "KERNEL32.dll",
+      "USER32.dll",
+      "GDI32.dll",
+      "ADVAPI32.dll",
+      "SHELL32.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "RPCRT4.dll",
+      "gdiplus.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_lan_10.zip",
+    "file": "IntelLAN/e1d65x64.sys",
+    "arch": "x64",
+    "requested_execution_level": [],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 10304,
+    "direct_dll_imports": [
+      "ntoskrnl.exe",
+      "HAL.dll",
+      "WppRecorder.sys",
+      "NDIS.SYS"
+    ]
+  },
+  {
+    "archive": "18q1_t6_wln_08.zip",
+    "file": "INTELWLAN/NETwtw06.sys",
+    "arch": "x64",
+    "requested_execution_level": [],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 19976,
+    "direct_dll_imports": [
+      "ntoskrnl.exe",
+      "NDIS.SYS",
+      "HAL.dll",
+      "WDFLDR.SYS"
+    ]
+  },
+  {
+    "archive": "18q1_t6_blt_08.zip",
+    "file": "IntelBT/WSP/ibtusb.sys",
+    "arch": "x64",
+    "requested_execution_level": [],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 19976,
+    "direct_dll_imports": [
+      "ntoskrnl.exe",
+      "WDFLDR.SYS"
+    ]
+  },
+  {
+    "archive": "18q1_t6_aun_03.zip",
+    "file": "NXPAD/Vi64/Apoint.exe",
+    "arch": "x64",
+    "requested_execution_level": [
+      "asInvoker"
+    ],
+    "manifest_os_guids": [
+      "{1f676c76-80e1-4239-95bb-83d0f6d0da78}",
+      "{35138b9a-5d96-4fbd-8e2d-a2440225f93a}",
+      "{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}",
+      "{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}",
+      "{e2011457-1546-43c5-a5fe-008deee3d3f0}"
+    ],
+    "ui_resource_langids": [
+      1028,
+      1030,
+      1031,
+      1033,
+      1035,
+      1036,
+      1040,
+      1041,
+      1042,
+      1043,
+      1044,
+      1046,
+      1049,
+      1053,
+      2052,
+      3082
+    ],
+    "embedded_certificate_table_bytes": 30200,
+    "direct_dll_imports": [
+      "KERNEL32.dll",
+      "ADVAPI32.dll",
+      "USER32.dll",
+      "GDI32.dll",
+      "WINMM.dll",
+      "SHELL32.dll",
+      "ole32.dll",
+      "PSAPI.DLL",
+      "SHLWAPI.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_mou_01.zip",
+    "file": "CMOUSE/setup.exe",
+    "arch": "x86",
+    "requested_execution_level": [
+      "asInvoker",
+      "requireAdministrator"
+    ],
+    "manifest_os_guids": [
+      "{1f676c76-80e1-4239-95bb-83d0f6d0da78}",
+      "{35138b9a-5d96-4fbd-8e2d-a2440225f93a}",
+      "{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}",
+      "{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}",
+      "{e2011457-1546-43c5-a5fe-008deee3d3f0}"
+    ],
+    "ui_resource_langids": [
+      0,
+      1033
+    ],
+    "embedded_certificate_table_bytes": 7704,
+    "direct_dll_imports": [
+      "COMCTL32.dll",
+      "KERNEL32.dll",
+      "USER32.dll",
+      "GDI32.dll",
+      "ADVAPI32.dll",
+      "SHELL32.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "RPCRT4.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_crd_04.zip",
+    "file": "BHT/Win10x64/bhtpcrdr.sys",
+    "arch": "x64",
+    "requested_execution_level": [],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [],
+    "embedded_certificate_table_bytes": 16720,
+    "direct_dll_imports": [
+      "storport.sys",
+      "ntoskrnl.exe",
+      "HAL.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_aps_04.zip",
+    "file": "APS/setup.exe",
+    "arch": "x86",
+    "requested_execution_level": [
+      "asInvoker",
+      "requireAdministrator"
+    ],
+    "manifest_os_guids": [
+      "{1f676c76-80e1-4239-95bb-83d0f6d0da78}",
+      "{35138b9a-5d96-4fbd-8e2d-a2440225f93a}",
+      "{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}",
+      "{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}",
+      "{e2011457-1546-43c5-a5fe-008deee3d3f0}"
+    ],
+    "ui_resource_langids": [
+      0,
+      1033
+    ],
+    "embedded_certificate_table_bytes": 7320,
+    "direct_dll_imports": [
+      "KERNEL32.dll",
+      "USER32.dll",
+      "GDI32.dll",
+      "ADVAPI32.dll",
+      "SHELL32.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "RPCRT4.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_eco_02.zip",
+    "file": "DRV/NPSpeed/setup.exe",
+    "arch": "x86",
+    "requested_execution_level": [
+      "asInvoker"
+    ],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 13392,
+    "direct_dll_imports": [
+      "KERNEL32.dll",
+      "GDI32.dll",
+      "ole32.dll",
+      "SHELL32.dll",
+      "USER32.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_wol_03.zip",
+    "file": "WOL/CTRLWOL/ctrlwol_inst.exe",
+    "arch": "x86",
+    "requested_execution_level": [],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [],
+    "embedded_certificate_table_bytes": 0,
+    "direct_dll_imports": [
+      "KERNEL32.DLL",
+      "USER32.DLL"
+    ]
+  },
+  {
+    "archive": "18q1_t6_kbd_02.zip",
+    "file": "DRV/MFK/necmfk.exe",
+    "arch": "x64",
+    "requested_execution_level": [],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [
+      1041
+    ],
+    "embedded_certificate_table_bytes": 22120,
+    "direct_dll_imports": [
+      "WINMM.dll",
+      "WTSAPI32.dll",
+      "ADVAPI32.dll",
+      "IMM32.dll",
+      "POWRPROF.dll",
+      "KERNEL32.dll",
+      "USER32.dll",
+      "SHELL32.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "SHLWAPI.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_bat_03.zip",
+    "file": "DRV/NECBATT/setup.exe",
+    "arch": "x86",
+    "requested_execution_level": [
+      "asInvoker"
+    ],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 13392,
+    "direct_dll_imports": [
+      "KERNEL32.dll",
+      "GDI32.dll",
+      "ole32.dll",
+      "SHELL32.dll",
+      "USER32.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_pst_02.zip",
+    "file": "DRV/PeakShiftTool/setup.exe",
+    "arch": "x86",
+    "requested_execution_level": [
+      "asInvoker"
+    ],
+    "manifest_os_guids": [],
+    "ui_resource_langids": [
+      1033
+    ],
+    "embedded_certificate_table_bytes": 13392,
+    "direct_dll_imports": [
+      "KERNEL32.dll",
+      "GDI32.dll",
+      "ole32.dll",
+      "SHELL32.dll",
+      "USER32.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_bse_04.zip",
+    "file": "Hotkey/amd64/fnf3.exe",
+    "arch": "x64",
+    "requested_execution_level": [],
+    "manifest_os_guids": [
+      "{1f676c76-80e1-4239-95bb-83d0f6d0da78}",
+      "{35138b9a-5d96-4fbd-8e2d-a2440225f93a}",
+      "{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}",
+      "{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"
+    ],
+    "ui_resource_langids": [],
+    "embedded_certificate_table_bytes": 41752,
+    "direct_dll_imports": [
+      "USER32.dll",
+      "KERNEL32.dll"
+    ]
+  },
+  {
+    "archive": "18q1_t6_inf_04.zip",
+    "file": "MONITOR/dpinst.exe",
+    "arch": "x64",
+    "requested_execution_level": [
+      "highestAvailable"
+    ],
+    "manifest_os_guids": [
+      "{1f676c76-80e1-4239-95bb-83d0f6d0da78}",
+      "{35138b9a-5d96-4fbd-8e2d-a2440225f93a}",
+      "{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}",
+      "{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}",
+      "{e2011457-1546-43c5-a5fe-008deee3d3f0}"
+    ],
+    "ui_resource_langids": [
+      1025,
+      1028,
+      1029,
+      1030,
+      1031,
+      1032,
+      1033,
+      1035,
+      1036,
+      1037,
+      1038,
+      1040,
+      1041,
+      1042,
+      1043,
+      1044,
+      1045,
+      1046,
+      1049,
+      1053,
+      1055,
+      2052,
+      2070,
+      3082
+    ],
+    "embedded_certificate_table_bytes": 13120,
+    "direct_dll_imports": [
+      "ADVAPI32.dll",
+      "KERNEL32.dll",
+      "GDI32.dll",
+      "USER32.dll",
+      "msvcrt.dll",
+      "ntdll.dll",
+      "SHELL32.dll",
+      "SETUPAPI.dll",
+      "WINTRUST.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "COMCTL32.dll",
+      "COMDLG32.dll",
+      "CRYPT32.dll",
+      "VERSION.dll"
+    ]
+  }
+]
