@@ -8,6 +8,16 @@
 #include "gpio.h"
 
 static const struct pad_config nec_late_gpio_table[] = {
+	/* ECO switch: OEM pad snapshot GPP_D7 DW0 0x82880102. */
+	_PAD_CFG_STRUCT(GPP_D7, PAD_FUNC(GPIO) | PAD_RESET(PLTRST) |
+		PAD_TRIG(EDGE_SINGLE) | PAD_IRQ_ROUTE(SCI) | PAD_RX_POL(INVERT) |
+		PAD_BUF(TX_DISABLE) | (1 << 1), 0),
+
+	/* EC runtime SCI: OEM pad snapshot GPP_E16 DW0 0x82880102. */
+	_PAD_CFG_STRUCT(GPP_E16, PAD_FUNC(GPIO) | PAD_RESET(PLTRST) |
+		PAD_TRIG(EDGE_SINGLE) | PAD_IRQ_ROUTE(SCI) | PAD_RX_POL(INVERT) |
+		PAD_BUF(TX_DISABLE) | (1 << 1), 0),
+
 	/* SLP_WLAN#: match the NEC factory pad configuration. */
 	_PAD_CFG_STRUCT(GPD9, PAD_FUNC(NF1) | PAD_TRIG(OFF) |
 		PAD_BUF(RX_DISABLE), 0),

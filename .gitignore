@@ -3,3 +3,8 @@
 /build/
 /payloads/UEFIPAYLOAD.fd
 /3rdparty/blobs/mainboard/nec/vx-2/
+
+**/versapro_vx2/data.vbt
+**/versapro_vx2/hda_verb.c
+*.rom
+/.site-local/

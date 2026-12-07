@@ -1,10 +1,10 @@
 # Hardware compatibility
 
-Current stable firmware: coreboot `26.09-965` · System: NEC VersaPro VX-2 / Compal LA-C423P · Hardware validation date: 2026-12-05.
+Current stable firmware: coreboot `26.09-981` · System: NEC VersaPro VX-2 / Compal LA-C423P · Hardware validation date: 2026-12-07.
 
 ✅ Working (hardware-tested) · ❓ Further testing required · ⚠️ Limitation · — Not separately confirmed / not applicable.
 
-The exact 26.09-965 VBIOS-free image passed physical hardware testing under Windows and Linux. Windows Intel UHD 620 acceleration operates without Code 43; Linux graphics works. Previously supported hardware remains functional. HDMI video output remains unresolved.
+The owner tested the complete 981 firmware on Linux and Windows. The Linux results below identify individual functions. Windows confirmation is for the firmware as a whole; earlier per-device results remain historical evidence. A dash does not mean a test failed. On historical 965 only internal speakers were confirmed among the analog audio functions.
 
 ## Linux and Windows hardware test matrix
 
@@ -14,9 +14,9 @@ The exact 26.09-965 VBIOS-free image passed physical hardware testing under Wind
 | Intel UHD Graphics 620 (`8086:5917`) | ✅ | ✅ | Windows/Linux acceleration; no Code 43 on 26.09-965 without Legacy VBIOS |
 | Internal eDP display | ✅ | ✅ | Native libgfxinit; earlier stable validation |
 | External VGA | ✅ | ✅ | Earlier stable validation |
-| External HDMI | ❓ | ❓ | EDID is read, but no image is displayed; unresolved |
+| External HDMI video | ❓ | ❓ | 981 Linux: external display not detected. Earlier tests: EDID read, no visible picture. Cause unknown. |
 | USB 2.0 | ✅ | ✅ | Existing external ports; earlier stable validation |
-| USB SuperSpeed | ✅ | ✅ | Earlier stable validation |
+| USB 3.0 (SuperSpeed) | ✅ | ✅ | Earlier stable validation |
 | Integrated USB webcam (`04f2:b5ab`) | ✅ | ✅ | Optional ThinkPad L570 Chicony webcam retrofit; USB2 HS07 |
 | NVMe SSD | ✅ | ✅ | M.2 2280 drive-bay adapter `AM1SS000100`; earlier stable validation |
 | SATA SSD/HDD | ✅ | ✅ | Internal drive bay; earlier stable validation |
@@ -29,10 +29,31 @@ The exact 26.09-965 VBIOS-free image passed physical hardware testing under Wind
 | Internal WLAN | ✅ | ✅ | Retrofitted Intel AX200; earlier stable validation |
 | WLAN after resume | ✅ | ✅ | Earlier stable validation |
 | Bluetooth | ✅ | ✅ | Earlier stable validation |
-| Audio | ✅ | ✅ | Playback; earlier stable validation |
+| Internal speaker playback | ✅ | — | 981 Linux |
+| Speakers selected with jack empty | ✅ | — | 981 Linux |
+| Headphone playback | ✅ | — | 981 Linux |
+| Headphone insertion detection | ✅ | — | 981 Linux |
+| Headphone removal detection | ✅ | — | 981 Linux |
+| Automatic speaker/headphone switching | ✅ | — | 981 Linux |
+| Internal microphone capture | ✅ | — | 981 Linux |
+| Volume control | ✅ | — | 981 Linux |
+| Mute | ✅ | — | 981 Linux |
+| Audio after suspend/resume | ✅ | — | 981 Linux |
+| HDMI audio | ✅ | — | 981 Linux |
+| External microphone | ❓ | — | Not separately confirmed |
 | RJ45 Ethernet | ✅ | ✅ | Earlier stable validation |
 | Internal keyboard / touchpad | ✅ | ✅ | Earlier stable validation |
-| Suspend / resume | ✅ | ✅ | Earlier stable validation |
+| Suspend / resume | ✅ | ✅ | 981 Linux; earlier Windows result |
+| Shutdown | ✅ | — | 981 Linux |
+| Battery reporting | ✅ | — | 981 Linux |
+| Battery charge level | ✅ | — | 981 Linux |
+| Charging/discharging status | ✅ | — | 981 Linux |
+| AC adapter insertion | ✅ | — | 981 Linux |
+| AC adapter removal | ✅ | — | 981 Linux |
+| Charging LED while powered on | ✅ | — | 981 Linux |
+| Charging LED while powered off | ✅ | — | 981 Linux |
+| ECO button | ❓ | ❓ | Handler included; individual test pending |
+| ECO LED | ❓ | ❓ | Individual test pending |
 | Battery operation | ✅ | ✅ | Earlier stable validation |
 | Battery charging | ✅ | ✅ | Earlier stable validation |
 | TPM 2.0 | ✅ | — | Linux detection via `tpm_tis`; Windows-specific result not recorded |
@@ -64,4 +85,4 @@ The Intel Imaging Signal Processor 2500 (`8086:1919`) is a separate device. It i
 
 ## Stable release
 
-The current stable project ROM is coreboot `26.09-965`, 16 MiB, SHA-256 `53b275501b4185e4fc7545d15c055af6fc94017785a95c1a7c4d6301f28861b6`. Previous stable 26.09-953 (`0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9`) and 26.09-928 (`6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729`) remain local recovery references. No full ROMs are distributed here.
+See [firmware identities](../BUILD-VERSION.md) for the tested 981 checksum and historical rollback references. No ROM is distributed here.

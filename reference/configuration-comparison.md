@@ -1,17 +1,7 @@
-# Effective configuration comparison
+# Effective firmware configuration
 
-The complete effective Kconfig for stable 26.09-953 and promoted 26.09-965 was compared. Seven values differ, all from requested VBT relocation and Legacy VBIOS removal.
+The archived 981 full configuration SHA-256 is `08d71de6ba552c0dac963dd1e596de8f97fb48ddc0a6dbd5bdac3e759fa0ca71`. The versioned public copy and the unversioned alias are identical. Exactly four string values were relocated: IFD_BIN_PATH, ME_BIN_PATH and GBE_BIN_PATH point into the documented per-board blob directory; PAYLOAD_FILE points to build/vx2/UEFIPAYLOAD.fd. No other lines changed. The minimal defconfig expands to the same full config for that object directory.
 
-| Symbol | 26.09-953 | 26.09-965 | Reason |
-|---|---|---|---|
-| `CONFIG_INTEL_GMA_HAVE_VBT` | absent | `y` | Board selects its mainboard VBT. |
-| `CONFIG_INTEL_GMA_VBT_FILE` | blob tree VBT path | `src/mainboard/nec/versapro_vx2/vbt.bin` | Relocated, byte-identical NEC VBT. |
-| `CONFIG_VGA_BIOS` | `y` | `n` | Legacy VBIOS removed. |
-| `CONFIG_VGA_BIOS_DGPU` | `n` | absent | Hidden when `CONFIG_VGA_BIOS=n`. |
-| `CONFIG_VGA_BIOS_FILE` | T480 Legacy VBIOS path | absent | No VBIOS file configured. |
-| `CONFIG_VGA_BIOS_SECOND` | `n` | absent | Hidden when `CONFIG_VGA_BIOS=n`. |
-| `CONFIG_VGA_ROM_RUN_DEFAULT` | `y` | absent | Hidden when `CONFIG_VGA_BIOS=n`. |
+The tested descriptor/HAP, ME, GbE, FMAP, CBFS, native libgfxinit, default 64 MiB DVMT and NEC VBT are retained. No Legacy VBIOS or proprietary GOP is selected. The NEC board selects active HDA and includes the EC, AC and battery implementation. MrChromebox EDK2 revision 57642656c3ddc5d55aeb2e8c3fb86c81276da4a7, edk2-platforms revision 4db2845d14425599238be86b8a73d288f7c0b4a6, logo, ESC Boot Manager, LVGL, UEFI Shell, iPXE, Secure Boot, SMMSTORE and TPM 2.0 are unchanged.
 
-All other effective Kconfig values match, including 16 MiB ROM / 8 MiB BIOS layout, common 64 MiB DVMT, native libgfxinit, EDK2 revision and payload settings, boot logo, ESC Boot Manager, LVGL, Shell, iPXE, Secure Boot, SMMSTORE, TPM 2.0, ME/HAP, GPIO, PCI resource allocation, USB2/USB3, storage and webcam entry `[6]` at HS07 using `USB2_PORT_MID(OC_SKIP)`.
-
-The full current configuration uses repository-relative paths; machine-specific paths from the clean test build are preserved in the local archive. The minimal defconfig does not set a VBIOS ID or file path. The effective Kconfig may display the SoC's hidden default `CONFIG_VGA_BIOS_ID="8086,0406"`; with `CONFIG_VGA_BIOS=n` it does not select, map or spoof a GPU. The actual GPU remains `8086:5917`.
+Raw tested UEFIPAYLOAD.fd SHA-256: 191a9132bc71292e0c7076fe4e15571ac11109cfb62946d1211da366d1b8314a. Extracted CBFS fallback/payload SHA-256: 60679ac55cfabd7e37e97871d0d0f40c1a474dabdea8d972ab19c5d6bd1aee30 (CBFS payload format).

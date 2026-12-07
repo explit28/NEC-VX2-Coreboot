@@ -17,18 +17,18 @@ static void configure_cardbus(void *unused)
 		return;
 
 	/* Controller-specific configuration from the NEC firmware sequence. */
-	pci_write_config8(cardbus, 0xd3, pci_read_config8(cardbus, 0xd3) & 0x7f);
+	pci_update_config8(cardbus, 0xd3, 0x7f, 0x00);
 	pci_write_config32(cardbus, 0x40, 0x60cd17aa);
-	pci_write_config8(cardbus, 0xf6, (pci_read_config8(cardbus, 0xf6) & 0xf3) | 0x08);
-	pci_write_config8(cardbus, 0xdb, pci_read_config8(cardbus, 0xdb) | 0x40);
-	pci_write_config8(cardbus, 0xe8, pci_read_config8(cardbus, 0xe8) & 0xf3);
-	pci_write_config8(cardbus, 0x90, pci_read_config8(cardbus, 0x90) | 0x03);
-	pci_write_config8(cardbus, 0xf4, pci_read_config8(cardbus, 0xf4) | 0x02);
-	pci_write_config8(cardbus, 0x91, pci_read_config8(cardbus, 0x91) | 0x01);
-	pci_write_config8(cardbus, 0xdc, pci_read_config8(cardbus, 0xdc) & 0xbf);
-	pci_write_config8(cardbus, 0xf1, pci_read_config8(cardbus, 0xf1) | 0x70);
-	pci_write_config8(cardbus, 0xf5, (pci_read_config8(cardbus, 0xf5) & 0xc3) | 0x34);
-	pci_write_config8(cardbus, 0xd3, pci_read_config8(cardbus, 0xd3) | 0x80);
+	pci_update_config8(cardbus, 0xf6, 0xf3, 0x08);
+	pci_update_config8(cardbus, 0xdb, 0xff, 0x40);
+	pci_update_config8(cardbus, 0xe8, 0xf3, 0x00);
+	pci_update_config8(cardbus, 0x90, 0xff, 0x03);
+	pci_update_config8(cardbus, 0xf4, 0xff, 0x02);
+	pci_update_config8(cardbus, 0x91, 0xff, 0x01);
+	pci_update_config8(cardbus, 0xdc, 0xbf, 0x00);
+	pci_update_config8(cardbus, 0xf1, 0xff, 0x70);
+	pci_update_config8(cardbus, 0xf5, 0xc3, 0x34);
+	pci_update_config8(cardbus, 0xd3, 0xff, 0x80);
 }
 
 BOOT_STATE_INIT_ENTRY(BS_PAYLOAD_BOOT, BS_ON_ENTRY, configure_cardbus, NULL);

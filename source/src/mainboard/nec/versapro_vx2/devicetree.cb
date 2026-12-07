@@ -1,6 +1,12 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # NEC VersaPro VX-2 / LA-C423P
 chip soc/intel/skylake
+	# Route GPP C/D/E to GPE0 dwords 0/1/2. OEM GPP_D7 maps to GPE 0x27
+	# for the ECO switch; GPP_E16 maps to the EC device's GPE 0x50.
+	register "gpe0_dw0" = "GPP_C"
+	register "gpe0_dw1" = "GPP_D"
+	register "gpe0_dw2" = "GPP_E"
+
 	# External USB 2.0 ports. Overcurrent mapping from NEC BIOS 1.21.
 	# Use provisional PHY tuning until the OEM values are verified.
 	register "usb2_ports" = "{
@@ -80,7 +86,9 @@ chip soc/intel/skylake
 				device pnp 0c31.0 on end
 			end
 		end
-		device ref hda on end
+		device ref hda on
+			subsystemid 0x17aa 0x224a
+		end
 		device ref smbus on end
 		device ref gbe on end
 	end

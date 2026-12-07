@@ -1,0 +1,33 @@
+# Problems and solutions
+
+This file preserves the bring-up history and test scope. The current stable firmware is coreboot 26.09-965; physical validation on 2026-12-05 confirmed Windows and Linux graphics operation without a Legacy VBIOS. The historical cause of Windows Code 43 has not been isolated.
+
+| Problem | Change or finding | Result |
+|---|---|---|
+| Internal panel stayed black with early libgfxinit | eDP AUX and external DDC probes did not read EDID. Native libgfxinit was later restored with the NEC VBT. | Internal graphics works with native libgfxinit on 26.09-965. |
+| Legacy Intel VGA ROM ran but produced no visible image | VBE modes `0x118` and `0x11b` lit the backlight without visible output. | Legacy VBIOS is removed; native libgfxinit is used. |
+| USB boot was unreliable during bring-up | Updated board USB port configuration and PCIe initialization. | USB live boot remains functional. |
+| Internal NVMe disappeared with trimmed Intel ME | Restored the full original ME; compared HAP settings and ME cleaning behavior. | NVMe boot remains functional with the tested full ME/HAP configuration. The earlier reboot loop has no isolated cause. |
+| UEFI Secure Boot needed a variable store | Enabled SMMSTORE and MrChromebox EDK2 Secure Boot support. | Secure Boot configuration remains functional. |
+| Internal WLAN reported a hardware RF-kill block | The OEM GPD9 pad setting alone did not clear the block; board EC initialization sets the OEM `DCWL` bit. | Internal WLAN and RF-kill behavior remain functional. |
+| CardBus prefetchable window allocation failed | The same Linux warning also occurs with the original NEC BIOS. | CardBus and PCMCIA transfers remain functional. |
+| Windows reported Code 31 for the CardBus bridge | Matched the OEM root-port function and register order; added generic bridge window allocation and limits. | CardBus and 16-bit PCMCIA data transfer remain functional. |
+| Windows could not use the internal SD reader | Removed the fixed secondary-bus workaround and returned to dynamic PCI bus allocation. | SD/MMC transfer remains functional. |
+| HDMI detects the monitor but produces no image | EDID is read under Linux and Windows; no image is displayed. The separate daughterboard contact theory is unconfirmed. | Unresolved. |
+| Windows listed Intel multimedia controller `8086:1919` without a driver | Installed a matching Intel Imaging Signal Processor 2500 driver. | Windows device recognition works; imaging functionality and continued PCI enumeration are not established. This is separate from the USB webcam. |
+| TPM 2.0 was absent in Linux | Added the coreboot LPC TPM driver node. | Linux detection via `tpm_tis` remains functional. |
+| COM1 missing or unusable under Windows | Added ACPI PNP0501 device UARA, UID `0x0A`, I/O `0x3F8–0x3FF`, IRQ 4. | COM1 remains functional. |
+
+## Historical Windows Intel UHD 620 Code 43 investigation
+
+Earlier coreboot builds produced Windows Code 43 with Intel driver 31.0.101.2140; an older NEC 2019 driver could produce `VIDEO_TDR_FAILURE`. Linux graphics and firmware display output could work while Windows acceleration failed.
+
+The investigation tested OEM GOP/VBT, FSP-GOP, IGD subsystem-ID correction, ACPI `_DSM`/SWSCI and OpRegion changes, DVMT changes, the original NEC Legacy VBIOS, the ThinkPad T480 Build 1063 Legacy VBIOS without executing it, and HAP/ME configurations. Earlier native libgfxinit builds also produced i915 display timeouts. Those experiments did not isolate one root cause for Code 43. The available history does not establish that Windows invoked ACPI `_ROM` at runtime.
+
+The current 26.09-965 hardware test confirms Windows UHD 620 acceleration without Code 43 and without an embedded Legacy VBIOS. This demonstrates that an embedded Legacy VBIOS is unnecessary for the tested configuration; it does not identify the historical Code 43 cause. The merged generic Intel ACPI `_ROM` support remains in coreboot `main`; with no ROM available, generic probing emits a missing-ROM warning and omits the `_ROM` method.
+
+## Webcam retrofit
+
+The optional Lenovo ThinkPad L570 Chicony assembly replaces the original microphone PCB above the display, retains the two-microphone arrangement and adds the USB camera. The camera is `04f2:b5ab`; OEM ACPI places `WCAM` under xHCI port HS07. The coreboot port enables USB2 entry `[6]` with `USB2_PORT_MID(OC_SKIP)`. The camera and previously supported USB devices remain functional. The Intel Imaging Signal Processor `8086:1919` is separate from this camera.
+
+The full hardware matrix and current test scope are in [HARDWARE-COMPATIBILITY.md](https://github.com/explit28/NEC-VX2-Coreboot/blob/47157b19c3b8d4e3352d1fd6986ca88e9682f5f6/Documentation/HARDWARE-COMPATIBILITY.md). HDMI remains unresolved.

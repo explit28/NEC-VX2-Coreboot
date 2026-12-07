@@ -1,6 +1,16 @@
-# Stable release 26.09-965 — 2026-12-05
+# Release notes
 
-coreboot 26.09-965 is the current stable project release for the NEC VersaPro VX-2 / Compal LA-C423P. The 16 MiB VBIOS-free ROM has SHA-256 `53b275501b4185e4fc7545d15c055af6fc94017785a95c1a7c4d6301f28861b6` and passed physical hardware testing under Windows and Linux on 2026-12-05. Windows Intel UHD 620 acceleration works without Code 43; Linux graphics works. Previously supported hardware remains functional.
+## 26.09-981 STABLE — 2026-12-07
+
+The owner hardware-tested the complete firmware under Linux and Windows. NEC’s full ALC293 initialization enables headphone playback, jack detection, automatic output switching and internal microphone capture. ACPI battery reporting, AC adapter detection, EC initialization, charging LED operation and power management were validated. The ECO handler is included; individual ECO button/LED tests remain pending. External microphone operation is not separately confirmed. HDMI audio worked under Linux; HDMI video remains unresolved.
+
+The displayed version is derived from the release tag and Git distance without a hash suffix. The existing board review was updated to [patch set 9](https://review.coreboot.org/c/coreboot/+/97759/9); the four latest review requests were addressed (HDA table, VBT provenance, Kconfig ordering and standard VBT path).
+
+Size: 16,777,216 bytes. SHA-256: `225eec6c3b0660497bca29704f11266d91da4a6485920bb91280578a42b2cff0`. Tested source: `00c0cc49450b73a7b84331b5b9c4b986c2a835c4`.
+
+## Historical stable release 26.09-965 — 2026-12-05
+
+coreboot 26.09-965 was the stable project release for the NEC VersaPro VX-2 / Compal LA-C423P. The 16 MiB VBIOS-free ROM has SHA-256 `53b275501b4185e4fc7545d15c055af6fc94017785a95c1a7c4d6301f28861b6` and passed physical hardware testing under Windows and Linux on 2026-12-05. Windows Intel UHD 620 acceleration works without Code 43; Linux graphics works. Previously supported hardware remains functional.
 
 The embedded Legacy VBIOS is removed. The firmware uses native libgfxinit and the original NEC VBT. It retains the common 64 MiB DVMT default, existing MrChromebox EDK2 revision, coreboot logo, ESC Boot Manager, LVGL renderer, UEFI Shell, iPXE, Secure Boot, SMMSTORE, TPM 2.0, Intel ME/HAP and flash configuration. The physical GPU remains `8086:5917`. HDMI output remains unresolved; no successful HDMI video output was reported.
 

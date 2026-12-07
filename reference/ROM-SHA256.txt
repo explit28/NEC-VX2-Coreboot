@@ -1,4 +1,1 @@
-Current stable 26.09-965: 53b275501b4185e4fc7545d15c055af6fc94017785a95c1a7c4d6301f28861b6 (16,777,216 bytes; hardware-tested 2026-12-05).
-Previous stable 26.09-953: 0cf9e6da07c6f94e66e4087b18c56ff891d0451986c13a3d4489003c39e187f9 (preserved locally).
-Previous stable 26.09-928: 6897d3218f95047f9542c4f6308642f8bbc91c4b61729c952fe33ae75df38729 (preserved locally).
-No ROM binary is distributed in this repository.
+225eec6c3b0660497bca29704f11266d91da4a6485920bb91280578a42b2cff0  NEC-VX2-Coreboot-26.09-981-STABLE.rom

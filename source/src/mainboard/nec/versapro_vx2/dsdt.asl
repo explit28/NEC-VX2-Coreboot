@@ -3,7 +3,8 @@
  * NEC VersaPro VX-2 / LA-C423P
  * Mainboard ACPI tables.
  * Minimal EC is included automatically by Skylake lpc.asl.
- * Battery, fan and hotkeys are not yet implemented.
+ * Battery and ECO methods are board-specific; fan controls and hotkeys are
+ * not ported.
  */
 
 #include <acpi/acpi.h>
@@ -50,6 +51,18 @@ DefinitionBlock(
 
 			Return (Buffer (One) { Zero })
 		}
+	}
+
+	Scope (\_SB.PCI0.LPCB.EC)
+	{
+		#include "acpi/ac_adapter.asl"
+		#include "acpi/battery.asl"
+		#include "acpi/power_events.asl"
+	}
+
+	Scope (\_GPE)
+	{
+		#include "acpi/eco_button.asl"
 	}
 
 	#include <southbridge/intel/common/acpi/sleepstates.asl>

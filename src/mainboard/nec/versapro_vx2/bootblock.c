@@ -38,5 +38,6 @@ static const struct pad_config early_gpio_table[] = {
 void bootblock_mainboard_early_init(void)
 {
 	gpio_configure_pads(early_gpio_table, ARRAY_SIZE(early_gpio_table));
+	/* Open the LPC MMIO window for EC access. */
 	lpc_open_mmio_window(0xfe800000, 0x10000);
 }

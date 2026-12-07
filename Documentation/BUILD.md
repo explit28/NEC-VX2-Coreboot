@@ -1,52 +1,52 @@
-# Build guide
+# Building for the NEC VX-2
 
-## Host tools
+The 981 STABLE ROM is a specific, tested binary. These instructions assemble the **two-commit upstream tree**, whose version is 26.09-965. A local build is not the tested 981 binary. Use coreboot’s documented host dependencies, cross toolchain and iASL, a full clone with release tags, and pinned submodules. Use your own board’s firmware inputs.
 
-Install coreboot's documented build requirements, including a C/C++ toolchain, GNAT, make, Git, bison, flex, ncurses, OpenSSL, libelf, GMP/MPFR/MPC, UUID, pkg-config, Python 3, NASM, ACPICA tools and ImageMagick. Network access is needed to fetch pinned submodules, EDK2, edk2-platforms and iPXE unless the revisions are already available.
+## Assemble and verify the source
 
-## Source and patches
+Set `PACKAGE` to the absolute path of this publication checkout and `VBT` to the raw VBT extracted from your own NEC firmware ([procedure](BLOB-EXTRACTION.md)). Run the following in Bash. The public patches contain neither the VBT nor the ordered audio table. Supply the latter from an authorized local copy of the pinned source. This example reads the exact C file from the public review for private assembly. Do not redistribute the omitted files.
 
-Use official coreboot main `aeaf118229d6906c208412150b240ab6e8576a1f`. Apply only the two open changes, in order; #97821 is already merged in this base.
-
-```sh
+```bash
+set -eu
+: "${PACKAGE:?set the publication checkout path}" "${VBT:?set the extracted VBT path}"
 git clone https://review.coreboot.org/coreboot.git coreboot-vx2
 cd coreboot-vx2
-git checkout --detach aeaf118229d6906c208412150b240ab6e8576a1f
+base=aeaf118229d6906c208412150b240ab6e8576a1f
+ps9=c597c1a48b0cb261372264a240211819675d6d31
+git checkout --detach "$base"
+git fetch --no-tags origin refs/changes/59/97759/9
+test "$(git rev-parse FETCH_HEAD)" = "$ps9"
+for patch in "$PACKAGE"/patches/*.patch; do git apply --index "$patch"; done
+board=src/mainboard/nec/versapro_vx2
+cp "$VBT" "$board/data.vbt"
+git show "$ps9:$board/hda_verb.c" > "$board/hda_verb.c"
+printf '%s  %s\n' '407ceb6c1a3eafafc9aa441207bc23d69728465ebc046997d300b7052da2ad33' "$board/data.vbt" | sha256sum -c -
+printf '%s  %s\n' 'f03f7acdaaa847a0a61d6e1b55e2abe33f7213e012bf78a3e7be9342509105da' "$board/hda_verb.c" | sha256sum -c -
+git add -f -- "$board/data.vbt" "$board/hda_verb.c"
+test "$(git write-tree)" = "$(git rev-parse "$ps9^{tree}")"
+git restore --source=HEAD --staged --worktree -- .
+git checkout --detach "$ps9"
 git submodule update --init --recursive
-git am /path/to/package/patches/0001-device-cardbus-Program-bridge-window-limit-registers.patch
-git am /path/to/package/patches/0002-mb-nec-Add-support-for-VersaPro-VX-2.patch
 ```
 
-Before building, follow [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md) to supply the board-specific Flash Descriptor, Intel ME, GbE and locally extracted NEC VBT. The VBT must be placed at `src/mainboard/nec/versapro_vx2/vbt.bin`; it is not included because redistribution rights are unconfirmed. The build does not use or require either Legacy VBIOS. Do not add a proprietary GOP.
+Use a **fresh clone** for these commands: the restore step discards only the staged assembly in that clone before selecting the identical signed source tree. The public patches alone cannot reproduce the complete board. The active HDA path is required.
 
-## Configuration and clean build
+## Configuration, inputs and version
 
-Use [the full effective 26.09-965 configuration](../configs/NEC-VX2-26.09-965.config) or [minimal defconfig](../configs/defconfig). These keep native libgfxinit and the original NEC VBT and disable `CONFIG_VGA_BIOS`. Local path values in the full config are repository-relative. The physical GPU is `8086:5917`.
+Install your own descriptor with the tested HAP configuration, ME and GbE at the paths in [BLOB-EXTRACTION.md](BLOB-EXTRACTION.md). Keep private inputs untracked and locally excluded, including within submodules. Do not substitute another machine’s data. Use [the full effective configuration](../configs/NEC-VX2-26.09-981.config). The four path relocations and the payload checksum are in [the configuration record](../reference/configuration-comparison.md).
 
-```sh
-COREBOOT=/path/to/coreboot-vx2
-OBJ="$COREBOOT/build/nec-vx2-26.09-965"
-mkdir -p "$OBJ"
-cp /path/to/package/configs/defconfig "$OBJ/.config"
-make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" olddefconfig
-KERNELVERSION="$(git -C "$COREBOOT" describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')"
-make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" KERNELVERSION="$KERNELVERSION" -j"$(nproc)"
+```bash
+obj="$PWD/build/vx2"
+mkdir -p "$obj"
+cp "$PACKAGE/configs/NEC-VX2-26.09-981.config" "$obj/.config"
+test -z "$(git status --porcelain)"
+desc=$(git describe --match '[0-9][0-9].[0-9][0-9]' --long --abbrev=12 --dirty)
+[[ $desc =~ ^([0-9]{2}\.[0-9]{2}-[0-9]+)-g[0-9a-f]+$ ]]
+version=${BASH_REMATCH[1]}
+args=(obj="$obj" DOTCONFIG="$obj/.config" KCONFIG_CONFIG="$obj/.config" KERNELVERSION="$version")
+make "${args[@]}" olddefconfig
+cmp "$PACKAGE/configs/NEC-VX2-26.09-981.config" "$obj/.config"
+make "${args[@]}" -j"$(nproc)"
 ```
 
-The two-commit series on the specified base derives `26.09-965`. Do not hardcode the count or include a Git hash or dirty suffix in the firmware version. Verify effective configuration, 16 MiB size, FMAP and IFD regions, VBT checksum, CBFS contents, and absence of Legacy VBIOS entries before testing. The 26.09-965 project release was physically tested on 2026-12-05; a locally rebuilt image with a different checksum is a separate firmware image.
-
-The archive retains the stable ROM checksum but this repository does not distribute ROMs or original SPI dumps. See [release notes](RELEASE-NOTES.md), [ROM comparison](../reference/ROM-COMPARISON.md) and [hardware compatibility](HARDWARE-COMPATIBILITY.md).
-
-## Rebuilding after a logo change
-
-After changing `Documentation/coreboot_logo.bmp`, clean the generated EDK2 output and use a new coreboot output directory so an old `UEFIPAYLOAD.fd` is not reused:
-
-```sh
-make -C "$COREBOOT/payloads/external/edk2" clean
-OBJ="$COREBOOT/build/nec-vx2-logo-rebuild"
-mkdir -p "$OBJ"
-cp /path/to/package/configs/defconfig "$OBJ/.config"
-make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" olddefconfig
-KERNELVERSION="$(git -C "$COREBOOT" describe --abbrev=12 --dirty --always | sed -E 's/-g[0-9a-f]+(-dirty)?$//; s/-dirty$//')"
-make -C "$COREBOOT" obj="$OBJ" DOTCONFIG="$OBJ/.config" KCONFIG_CONFIG="$OBJ/.config" KERNELVERSION="$KERNELVERSION" -j"$(nproc)"
-```
+Use the pinned MrChromebox EDK2 settings and the existing coreboot logo. For comparison with the archived payload, check the SHA-256 of the generated or privately supplied UEFIPAYLOAD.fd. Confirm the 16 MiB size, ROM regions, CBFS revision and build_info, generated version header, SMBIOS version path and firmware inputs before hardware testing. Do not hardcode 981 into a consolidated build.

@@ -1,0 +1,7 @@
+Read-only Gerrit audit: 2026-12-05.
+
+#97759 remains NEW at patchset 7, current revision `123f946ce9847c78f456d3492ade019ce34588ad`. Gerrit’s change-comments endpoint confirms the eight listed inline comments on patchset 7 and no additional inline comments on that patchset. Older patchset 1 threads are historical and have author responses.
+#97774 remains NEW at patchset 4, current revision `215c0f786e71c9d3e63d2b7054697c72b54bdcba`; its patch is equivalent to the latest-main local CardBus commit `66faa85e3f4ccea76549b8bd7fbcdc104af5d883` (`git range-diff` reports an exact match). Its prior patchset 2 sign-off discussion has an author response.
+#97821 is MERGED as `ebe7d19c7481e53b6b699dfcce72f19b436fdfbb` and is included in coreboot main.
+
+No final patchsets were uploaded, no review replies were posted, and no threads were resolved. Jenkins status for the prepared final commits is not available until Gerrit upload. Gerrit submission remains blocked on VBT distribution rights and renewed personal DCO sign-off for #97759.

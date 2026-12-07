@@ -1,29 +1,16 @@
-# NEC VersaPro VX-2 — coreboot 26.09-965 stable
+# NEC VersaPro VX-2 — coreboot 26.09-981 stable
 
-The current stable project firmware for the NEC VersaPro VX-2 / Compal LA-C423P is coreboot 26.09-965. The exact 16 MiB ROM passed physical testing under Windows and Linux on 2026-12-05. Its SHA-256 is `53b275501b4185e4fc7545d15c055af6fc94017785a95c1a7c4d6301f28861b6`. The Windows Intel UHD 620 (`8086:5917`) supports graphics acceleration without Code 43 and without an embedded Legacy VBIOS; Linux graphics works as well. Previously supported hardware remains functional.
+ExPLIT’s coreboot port for the NEC VersaPro VX-2 / Compal LA-C423P was hardware-tested under Linux and Windows on **2026-12-07**. Intel UHD 620 graphics use native libgfxinit and the NEC VBT, without a Legacy VBIOS or proprietary GOP.
 
-HDMI remains unresolved: the operating systems read the monitor EDID, but no image is displayed. Do not interpret the current graphics result as identifying the root cause of historical Code 43 behavior; the development history does not isolate one cause.
+The NEC Realtek ALC293 initialization restores headphone detection, automatic speaker/headphone switching and internal microphone capture. EC and ACPI support provide battery and AC adapter reporting, charging LED operation and suspend/resume. The optional HS07 webcam retrofit, CardBus and 16-bit PCMCIA remain supported.
 
-The tested configuration retains native libgfxinit, the original NEC VBT, the common 64 MiB DVMT default, the existing MrChromebox EDK2 revision and payload settings, coreboot boot logo, ESC Boot Manager behavior, LVGL renderer, UEFI Shell, iPXE, Secure Boot, SMMSTORE, TPM 2.0, Intel ME/HAP and existing flash settings. The physical GPU remains `8086:5917`. No Legacy VBIOS is required. The existing standard EDK2 payload remains unchanged; no proprietary Intel GOP driver was added.
+**HDMI audio works under Linux; HDMI video remains unresolved.** The latest Linux test did not detect the external display. Earlier tests read its EDID but produced no picture. See the [hardware matrix](Documentation/HARDWARE-COMPATIBILITY.md) for test scope, including the external microphone and ECO controls.
 
-The optional ThinkPad L570 Chicony webcam retrofit is supported at HS07, USB2 entry `[6]`, using `USB2_PORT_MID(OC_SKIP)`. The camera is `04f2:b5ab`. See [the hardware compatibility matrix](Documentation/HARDWARE-COMPATIBILITY.md) for detailed results and scope.
+The [CardBus](https://review.coreboot.org/c/coreboot/+/97774/5) and [mainboard](https://review.coreboot.org/c/coreboot/+/97759/9) changes are under review. The two-patch validation build derives version 26.09-965 and was not separately hardware-tested. [Build versions and ROM identities](BUILD-VERSION.md) distinguish it from both stable releases.
 
-## Build inputs and VBT rights
+- [Release notes](Documentation/RELEASE-NOTES.md) and [bring-up history](Documentation/PROBLEMS-AND-SOLUTIONS.md)
+- [Build guide](Documentation/BUILD.md), [981 configuration](configs/NEC-VX2-26.09-981.config) and [local OEM inputs](Documentation/BLOB-EXTRACTION.md)
+- [Source comparison and package exclusions](reference/source-series-validation.md) and [stable ROM checksum](reference/ROM-SHA256.txt)
+- [Project photographs and boot screenshots](docs/images/)
 
-The source package contains no ROM, Legacy VBIOS or VBT binary. Build from the two local source patches on official coreboot `main` `aeaf118229d6906c208412150b240ab6e8576a1f`; #97821 is already merged upstream. Extract the NEC VBT locally from your own original VX-2 firmware, verify SHA-256 `407ceb6c1a3eafafc9aa441207bc23d69728465ebc046997d300b7052da2ad33`, and place it at `src/mainboard/nec/versapro_vx2/vbt.bin`. No redistribution grant has been established, so this repository does not upload that binary. See [VBT extraction and placement](Documentation/BLOB-EXTRACTION.md#nec-vbt-local-extraction-and-rights).
-
-The project keeps firmware binaries and board-specific SPI dumps out of this repository. The stable ROM and previous recovery images remain in the local development archive. The earlier stable releases 26.09-953 and 26.09-928 are documented under `reference/previous-26.09-953/` and `reference/previous-26.09-928/`.
-
-## Source series
-
-The current package contains only the two remaining changes: #97774 (CardBus) and #97759 (NEC VX-2). Their Change-IDs are preserved. The generic Intel IGD ACPI `_ROM` change #97821 is merged as `ebe7d19c7481e53b6b699dfcce72f19b436fdfbb` and is not a local patch.
-
-See the [source series and version validation](reference/source-series-validation.md) for the base, commit provenance and clean-application result.
-
-- [Build instructions](Documentation/BUILD.md)
-- [Firmware input extraction](Documentation/BLOB-EXTRACTION.md)
-- [VBT distribution review](reference/VBT-RIGHTS-REVIEW.md)
-- [Problems and Code 43 history](Documentation/PROBLEMS-AND-SOLUTIONS.md)
-- [Release notes](Documentation/RELEASE-NOTES.md)
-- [Effective 26.09-965 configuration](configs/NEC-VX2-26.09-965.config) and [minimal defconfig](configs/defconfig)
-- [ROM checksum](reference/ROM-SHA256.txt), [ROM comparison](reference/ROM-COMPARISON.md), and [configuration comparison](reference/configuration-comparison.md)
+Firmware images are not distributed. The public patches require two local source inputs before building.
