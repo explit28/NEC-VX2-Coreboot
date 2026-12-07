@@ -5,5 +5,7 @@ cd "$(dirname "$0")/.."
 out=${1:?absolute test output path}
 mkdir -p "$out"
 for name in windows-smoke installer-smoke; do
-    "${WINCC:-x86_64-w64-mingw32-gcc}" -std=c11 -Wall -Wextra -Werror -Os -municode -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0A00 -Wl,--no-insert-timestamp -s "tests/$name.c" -o "$out/$name.exe" -lshell32 -lmsi -lole32 -luuid
+    "${WINCC:-x86_64-w64-mingw32-gcc}" -std=c11 -Wall -Wextra -Werror -Os -municode -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0A00 -Wl,--no-insert-timestamp -s "tests/$name.c" -o "$out/$name.exe" -lshell32 -lmsi -lole32 -luuid -lversion
 done
+
+"${WINCC:-x86_64-w64-mingw32-gcc}" -std=c11 -Os -Wall -Wextra -Werror -DUNICODE -D_UNICODE -Wl,--no-insert-timestamp -s tests/provision.c -o "$out/provision.exe" -luuid -lole32 -lpowrprof

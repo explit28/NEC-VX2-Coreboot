@@ -1,5 +1,6 @@
 ACCEPTANCE.md
 BUILD.md
+PROVISIONING.md
 README.md
 VALIDATION.md
 battery-diagnostics/README.md
@@ -15,13 +16,17 @@ drivers/README.md
 eco-key/README.md
 eco-key/eco.c
 eco-key/key.h
+eco-key/schemes.c
+eco-key/schemes.h
 gui/app.h
 gui/policy.h
 gui/shell.c
 gui/startup.c
 installer/product.wxs
+installer/recovery.h
 installer/setup.c
 installer/setup.rc
+installer/upgrade.h
 licenses/GPL-2.0.txt
 licenses/README.md
 licenses/gcc-runtime-exception.txt
@@ -31,6 +36,9 @@ localization/README.md
 localization/Start-EnglishDisplaySetup.ps1
 localization/index.html
 release/0.1.1/SHA256SUMS.txt
+release/0.2.0/NOTES.md
+release/0.2.0/SHA256SUMS.txt
+release/0.2.1/NOTES.md
 release/README.md
 release/SHA256SUMS.txt
 resources/application.manifest
@@ -59,9 +67,11 @@ resources/icons/unknown.ico
 resources/version.h
 scripts/Inspect-VX2.ps1
 scripts/Verify-NECPackage.ps1
+scripts/build-rollback-fixture.sh
 scripts/build-setup.sh
 scripts/build-tests.sh
 scripts/build.sh
+scripts/embed-setup.sh
 scripts/normalize-msi.py
 scripts/package.py
 scripts/source-files.txt
@@ -69,4 +79,5 @@ scripts/verify-catalog.py
 tests/installer-smoke.c
 tests/logic.c
 tests/policy.c
+tests/provision.c
 tests/windows-smoke.c

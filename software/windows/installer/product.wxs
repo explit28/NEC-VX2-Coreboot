@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-2.0-only -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
- <Product Id="{2E748E30-8899-48DD-BF2F-D9741BA11CD0}" UpgradeCode="{F943FA82-AF0A-43A7-8A8C-644C6F9BB368}" Name="ExPLIT NEC VX-2 Windows Tools" Language="1033" Version="0.2.0" Manufacturer="ExPLIT">
+ <Product Id="{2E748E30-8899-48DD-BF2F-D9741BA11CD0}" UpgradeCode="{F943FA82-AF0A-43A7-8A8C-644C6F9BB368}" Name="ExPLIT NEC VX-2 Windows Tools" Language="1033" Version="0.2.1" Manufacturer="ExPLIT">
   <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"/>
   <Media Id="1" Cabinet="apps.cab" EmbedCab="yes"/>
   <Property Id="ARPNOMODIFY" Value="1"/>
@@ -19,6 +19,7 @@
     <Component Id="Docs" Guid="{DD18F215-1EE1-4642-B2DE-9B12A52E181C}" Win64="yes">
      <File Id="Guide" Name="README.txt" Source="README.md" KeyPath="yes"/>
      <File Id="Acceptance" Name="ACCEPTANCE.txt" Source="ACCEPTANCE.md"/>
+     <File Id="ProvisionGuide" Name="PROVISIONING.txt" Source="PROVISIONING.md"/>
      <File Id="License" Name="GPL-2.0.txt" Source="GPL-2.0.txt"/>
      <File Id="MinGW" Name="mingw-w64-notices.txt" Source="mingw-w64-notices.txt"/>
      <File Id="GCC" Name="gcc-runtime-exception.txt" Source="gcc-runtime-exception.txt"/>

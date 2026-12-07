@@ -33,14 +33,45 @@ static void feature(const WCHAR *name,BOOL expected)
     INSTALLSTATE state=MsiQueryFeatureStateW(PRODUCT,name);
     check(expected?state==INSTALLSTATE_LOCAL:state==INSTALLSTATE_ABSENT,"selected MSI feature state");
 }
+static void setup(const WCHAR *cmd,int mask,int select,BOOL login,BOOL upgrade,DWORD refuse)
+{
+    BOOL battery=!!(select&1),eco=!!(select&2);
+        STARTUPINFOW si={.cb=sizeof si}; PROCESS_INFORMATION pi={0};
+
+        check(CreateProcessW(cmd,NULL,NULL,NULL,FALSE,0,NULL,NULL,&si,&pi),"launch graphical installer");
+        pid=pi.dwProcessId; CloseHandle(pi.hThread); dialog=NULL;
+        for (int i=0;!dialog && i<200;i++) { EnumWindows(search,0); Sleep(50); }
+        if (!refuse || refuse==ERROR_INSTALL_FAILURE) {
+        check(dialog && GetDlgItem(dialog,301),"component selection dialog");
+        if (upgrade) check((IsDlgButtonChecked(dialog,301)==BST_CHECKED)==!!(mask&1) &&
+                          (IsDlgButtonChecked(dialog,302)==BST_CHECKED)==!!(mask&2),"previous components preselected");
+        SendDlgItemMessageW(dialog,301,BM_SETCHECK,battery?BST_CHECKED:BST_UNCHECKED,0);
+        SendDlgItemMessageW(dialog,302,BM_SETCHECK,eco?BST_CHECKED:BST_UNCHECKED,0);
+        SendDlgItemMessageW(dialog,303,BM_SETCHECK,login?BST_CHECKED:BST_UNCHECKED,0);
+        PostMessageW(dialog,WM_COMMAND,IDOK,0);
+        }
+        for (int i=0;i<600 && WaitForSingleObject(pi.hProcess,100)==WAIT_TIMEOUT;i++) {
+            dialog=NULL; EnumWindows(search,0);
+            if (dialog && !GetDlgItem(dialog,301)) {
+                WCHAR title[80]; GetWindowTextW(dialog,title,80);
+                if (!wcscmp(title,L"ExPLIT VX-2 Windows Tools Setup") ||
+                    (refuse==ERROR_INSTALL_FAILURE && !wcscmp(title,L"Error"))) PostMessageW(dialog,WM_COMMAND,IDOK,0);
+            }
+        }
+        DWORD code=0; GetExitCodeProcess(pi.hProcess,&code); CloseHandle(pi.hProcess);
+        if (code && !refuse) fprintf(stderr,"Setup exit: %lu\n",code);
+        check(refuse?code==refuse:code==0,refuse?"expected refusal; no replacement":"Setup completed");
+}
 int wmain(int argc,WCHAR **argv)
 {
-    if (argc!=2 || wcscmp(argv[1],L"--disposable-session")) {
+    BOOL migrate=argc==3 && !wcscmp(argv[2],L"--upgrade");
+    BOOL rollback=argc==3 && !wcscmp(argv[2],L"--rollback");
+    if ((argc!=2 && !migrate && !rollback) || wcscmp(argv[1],L"--disposable-session")) {
         puts("Requires an empty disposable test account. Pass --disposable-session beside Setup.");return 2;
     }
     WCHAR *local=NULL,*startup=NULL,*programs=NULL, dir[MAX_PATH], keep[MAX_PATH];
     check(SUCCEEDED(SHGetKnownFolderPath(&FOLDERID_LocalAppData,0,NULL,&local)) &&
-          SUCCEEDED(SHGetKnownFolderPath(&FOLDERID_Startup,0,NULL,&startup)) &&
+          SUCCEEDED(SHGetKnownFolderPath(&FOLDERID_Startup,KF_FLAG_CREATE,NULL,&startup)) &&
           SUCCEEDED(SHGetKnownFolderPath(&FOLDERID_Programs,0,NULL,&programs)), "user folders");
     check(swprintf(dir,MAX_PATH,L"%ls\\ExPLIT\\VX-2 Windows Tools",local)>0 &&
           swprintf(keep,MAX_PATH,L"%ls\\unrelated-test-file.txt",dir)>0,"test path");
@@ -50,29 +81,87 @@ int wmain(int argc,WCHAR **argv)
           !present(programs,L"ExPLIT VX-2"),"no existing application or shortcuts");
     for (int mask=1;mask<=3;mask++) {
         BOOL battery=(mask&1)!=0,eco=(mask&2)!=0,login=mask!=1;
-        STARTUPINFOW si={.cb=sizeof si}; PROCESS_INFORMATION pi={0};
-        WCHAR cmd[]=L"ExPLIT-VX2-Windows-x64-0.2.0-Setup.exe";
-        check(CreateProcessW(cmd,NULL,NULL,NULL,FALSE,0,NULL,NULL,&si,&pi),"launch graphical installer");
-        pid=pi.dwProcessId; CloseHandle(pi.hThread); dialog=NULL;
-        for (int i=0;!dialog && i<200;i++) { EnumWindows(search,0); Sleep(50); }
-        check(dialog && GetDlgItem(dialog,301),"component selection dialog");
-        SendDlgItemMessageW(dialog,301,BM_SETCHECK,battery?BST_CHECKED:BST_UNCHECKED,0);
-        SendDlgItemMessageW(dialog,302,BM_SETCHECK,eco?BST_CHECKED:BST_UNCHECKED,0);
-        SendDlgItemMessageW(dialog,303,BM_SETCHECK,login?BST_CHECKED:BST_UNCHECKED,0);
-        PostMessageW(dialog,WM_COMMAND,IDOK,0);
-        for (int i=0;i<600 && WaitForSingleObject(pi.hProcess,100)==WAIT_TIMEOUT;i++) {
-            dialog=NULL; EnumWindows(search,0);
-            if (dialog && !GetDlgItem(dialog,301)) {
-                WCHAR title[80]; GetWindowTextW(dialog,title,80);
-                if (!wcscmp(title,L"ExPLIT VX-2 Windows Tools Setup")) PostMessageW(dialog,WM_COMMAND,IDOK,0);
+        const WCHAR *now=L"ExPLIT-VX2-Windows-x64-0.2.1-Setup.exe",*old=L"ExPLIT-VX2-Windows-x64-0.2.0-Setup.exe";
+        setup((migrate || rollback)?old:now,mask,mask,login,FALSE,FALSE);
+        if (rollback) {
+            MsiSetInternalUI(INSTALLUILEVEL_NONE,NULL);
+            setup(L"rollback-test-setup.exe",1,1,FALSE,TRUE,ERROR_INSTALL_FAILURE);
+            WCHAR v[32],path[MAX_PATH];DWORD n=32;
+            BOOL restored=!MsiGetProductInfoW(PRODUCT,INSTALLPROPERTY_VERSIONSTRING,v,&n) && !wcscmp(v,L"0.2.0");
+            if (restored) swprintf(path,MAX_PATH,L"%ls\\vx2-battery.exe",dir);
+            else {
+                WCHAR pattern[MAX_PATH];WIN32_FIND_DATAW fd;
+                swprintf(pattern,MAX_PATH,L"%ls\\ExPLIT\\VX-2 Recovery *",local);
+                HANDLE find=FindFirstFileW(pattern,&fd);check(find!=INVALID_HANDLE_VALUE,"incomplete MSI rollback retained recovery folder");FindClose(find);
+                swprintf(path,MAX_PATH,L"%ls\\ExPLIT\\%ls\\vx2-battery.exe",local,fd.cFileName);
             }
+            DWORD z=GetFileVersionInfoSizeW(path,NULL);void *buf=malloc(z);VS_FIXEDFILEINFO *info;UINT len;
+            check(buf && GetFileVersionInfoW(path,0,z,buf) && VerQueryValueW(buf,L"\\",(void**)&info,&len)
+                  && info->dwFileVersionMS==2 && info->dwFileVersionLS==0,restored?"rollback restored 0.2.0 executable":"previous executable retained for recovery");free(buf);
+            STARTUPINFOW si={.cb=sizeof si};PROCESS_INFORMATION pi;
+            check(CreateProcessW(path,NULL,NULL,NULL,FALSE,0,NULL,NULL,&si,&pi),"launch previous executable after failed upgrade");
+            HWND h=NULL;for (int j=0;j<150 && !(h=FindWindowW(L"ExPLIT.VX2.Battery",NULL));j++) Sleep(50);
+            check(h!=NULL,"previous app window available after failure");PostMessageW(h,WM_COMMAND,105,0);
+            CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
+            return 0;
         }
-        DWORD code=0; GetExitCodeProcess(pi.hProcess,&code); CloseHandle(pi.hProcess);
-        if (code) fprintf(stderr,"Setup exit: %lu\n",code);
-        check(code==0,"Setup completed");
+        if (migrate) {
+            /* Each migration scenario starts with 0.2.0, which had no persisted handling switch. */
+            RegDeleteKeyValueW(HKEY_CURRENT_USER,L"Software\\ExPLIT\\VX2\\Eco",L"Handling");
+            HWND apps[2]={0}; HANDLE procs[2]={0};
+            const WCHAR *cls[]={L"ExPLIT.VX2.Battery",L"ExPLIT.VX2.EcoKey"};
+            for (int i=0;i<2;i++) if (mask&(1<<i)) {
+                WCHAR path[MAX_PATH];swprintf(path,MAX_PATH,L"%ls\\vx2-%ls.exe",dir,i?L"eco":L"battery");
+                STARTUPINFOW si={.cb=sizeof si};PROCESS_INFORMATION pi;
+                check(CreateProcessW(path,NULL,NULL,NULL,FALSE,0,NULL,NULL,&si,&pi),"start installed 0.2.0 client");
+                CloseHandle(pi.hThread);procs[i]=pi.hProcess;
+                for (int j=0;j<150 && !(apps[i]=FindWindowW(cls[i],NULL));j++) Sleep(50);
+                check(apps[i]!=NULL,"old app running");
+            }
+            if (mask==1) {
+                WCHAR collision[MAX_PATH];swprintf(collision,MAX_PATH,L"%ls\\ExPLIT VX2 ECO.lnk",startup);
+                HANDLE file=CreateFileW(collision,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+                check(file!=INVALID_HANDLE_VALUE,"simulate conflicting unrelated startup file");CloseHandle(file);
+                setup(now,mask,mask,login,FALSE,ERROR_ALREADY_EXISTS);
+                check(IsWindow(apps[0]) && GetFileAttributesW(collision)!=INVALID_FILE_ATTRIBUTES,"failed preflight preserved running old app and unrelated file");
+                DeleteFileW(collision);
+            }
+            if (mask==3) {
+                SendMessageW(apps[0],WM_COMMAND,103,0);
+                check(!present(startup,L"ExPLIT VX2 Battery.lnk"),"0.2.0 disabled battery sign-in before upgrade");
+                SendMessageW(apps[1],WM_COMMAND,108,0);
+            }
+            setup(now,mask,mask,login,TRUE,FALSE);
+            WCHAR v[32];DWORD n=32;
+            check(!MsiGetProductInfoW(PRODUCT,INSTALLPROPERTY_VERSIONSTRING,v,&n) && !wcscmp(v,L"0.2.1"),"installed version 0.2.1");
+            for (int i=0;i<2;i++) if (procs[i]) {
+                check(WaitForSingleObject(procs[i],0)==WAIT_OBJECT_0,"old client exited gracefully");
+                CloseHandle(procs[i]); HWND h=NULL;
+                for (int j=0;j<150 && !(h=FindWindowW(cls[i],NULL));j++) Sleep(50);
+                check(h!=NULL,"installed client restarted");
+                WCHAR path[MAX_PATH];swprintf(path,MAX_PATH,L"%ls\\vx2-%ls.exe",dir,i?L"eco":L"battery");
+                DWORD z=GetFileVersionInfoSizeW(path,NULL);void *buf=malloc(z);VS_FIXEDFILEINFO *info;UINT len;
+                check(buf && GetFileVersionInfoW(path,0,z,buf) && VerQueryValueW(buf,L"\\",(void**)&info,&len)
+                      && info->dwFileVersionMS==2 && info->dwFileVersionLS==65536,"installed executable has 0.2.1 metadata");
+                free(buf);
+                PostMessageW(h,WM_COMMAND,105,0);
+                for (int j=0;j<100 && IsWindow(h);j++) Sleep(50);
+            }
+            if (mask==3) {
+                DWORD v=99,n=sizeof v;
+                check(!RegGetValueW(HKEY_CURRENT_USER,L"Software\\ExPLIT\\VX2\\Eco",L"Handling",RRF_RT_REG_DWORD,NULL,&v,&n) && !v,"migrated disabled handling");
+            }
+            setup(now,mask,mask,login,TRUE,FALSE);
+            if (mask==1) {
+                setup(now,mask,3,login,TRUE,FALSE);feature(L"Eco",TRUE);
+                setup(now,3,mask,login,TRUE,FALSE);feature(L"Eco",FALSE);
+            }
+            setup(old,mask,mask,login,FALSE,ERROR_PRODUCT_VERSION);
+            WCHAR other[39];check(MsiEnumRelatedProductsW(L"{F943FA82-AF0A-43A7-8A8C-644C6F9BB368}",0,1,other)==ERROR_NO_MORE_ITEMS,"one installed product");
+        }
         feature(L"Battery",battery); feature(L"Eco",eco);
         check(present(dir,L"vx2-battery.exe")==battery && present(dir,L"vx2-eco.exe")==eco,"selected binaries only");
-        check(present(startup,L"ExPLIT VX2 Battery.lnk")== (login&&battery) &&
+        check(present(startup,L"ExPLIT VX2 Battery.lnk")== (login&&battery&&!(migrate&&mask==3)) &&
               present(startup,L"ExPLIT VX2 ECO.lnk")== (login&&eco),"startup is opt-in per selected app");
         check(present(programs,L"ExPLIT VX-2\\NEC VX-2 Battery Information.lnk")==battery &&
               present(programs,L"ExPLIT VX-2\\NEC VX-2 ECO Key.lnk")==eco,"Start Menu shortcuts");

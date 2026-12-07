@@ -1,6 +1,6 @@
 # Historical test records — Windows x64 tools 0.1.0 and 0.1.1
 
-The owner subsequently confirmed 0.1.1 on the physical Windows 11 notebook. The observations below record earlier test sessions. For the new GUI candidate see [0.2.0 test results](../VALIDATION.md).
+The owner subsequently confirmed 0.1.1 on the physical Windows 11 notebook. The observations below record earlier test sessions. For the new GUI candidate see [current test results](../VALIDATION.md).
 
 **Release status: candidate for physical testing.** Both EXEs were cross-built on Linux. Neither has been tested in a Windows 11 session or on a physical VX-2 by this development run. The owner's original-tool failures and the previously validated firmware features are separate evidence.
 

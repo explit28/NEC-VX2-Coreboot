@@ -106,6 +106,7 @@ static void menu(POINT pt)
     AppendMenuW(m,MF_STRING,CMD_REFRESH,L"Refresh");
 #ifdef VX2_ECO
     UINT flags=MF_STRING|(view.switching?0:MF_GRAYED);
+    AppendMenuW(m,MF_STRING,CMD_REPAIR,L"Repair power schemes");
     AppendMenuW(m,flags,CMD_BALANCED,L"Select Balanced");
     AppendMenuW(m,flags,CMD_SAVER,L"Select Power Saver");
     AppendMenuW(m,MF_STRING|(view.handling?MF_CHECKED:0),CMD_HANDLING,L"Handle ECO button");
@@ -184,7 +185,8 @@ static LRESULT CALLBACK wndproc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp)
     case WM_APP+2: if (!diagnostic) reveal(); return 0;
     case WM_CONTEXTMENU: if (!diagnostic) {POINT p; GetCursorPos(&p); menu(p);} return 0;
     case WM_COMMAND:
-        if (!diagnostic && LOWORD(wp)>=CMD_SHOW && LOWORD(wp)<=CMD_HANDLING) dispatch(LOWORD(wp));
+        if (diagnostic && LOWORD(wp)==CMD_EXIT) {DestroyWindow(hwnd);return 0;}
+        if (!diagnostic && LOWORD(wp)>=CMD_SHOW && LOWORD(wp)<=CMD_REPAIR) dispatch(LOWORD(wp));
         return 0;
     case WM_INPUT: case WM_INPUT_DEVICE_CHANGE: model_input(msg,wp,lp); break;
     case WM_POWERBROADCAST:
@@ -264,6 +266,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,LPWSTR args,int show)
         HMENU app=CreatePopupMenu();
         AppendMenuW(app,MF_STRING,CMD_REFRESH,L"&Refresh");
 #ifdef VX2_ECO
+        AppendMenuW(app,MF_STRING,CMD_REPAIR,L"Repair power schemes");
         AppendMenuW(app,MF_STRING,CMD_HANDLING,L"Toggle ECO button handling");
 #endif
         AppendMenuW(app,MF_STRING,CMD_STARTUP,L"Toggle start with Windows");

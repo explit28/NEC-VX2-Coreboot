@@ -9,7 +9,7 @@
 #define WIDEN(x) WIDEN2(x)
 #define TITLE WIDEN(VX2_NAME)
 enum { CMD_SHOW=101, CMD_REFRESH, CMD_STARTUP, CMD_ABOUT, CMD_EXIT,
-       CMD_BALANCED, CMD_SAVER, CMD_HANDLING };
+       CMD_BALANCED, CMD_SAVER, CMD_HANDLING, CMD_REPAIR };
 typedef struct {
     WCHAR heading[140], tip[128], details[12000];
     int icon, percent;

@@ -5,12 +5,13 @@
 #include <objbase.h>
 #include <stdlib.h>
 #include "key.h"
+#include "schemes.h"
 #include "../gui/app.h"
 #include "../gui/policy.h"
 
 const WCHAR app_class[]=L"ExPLIT.VX2.EcoKey", app_mutex[]=L"Local\\ExPLIT.VX2.EcoKey", run_name[]=L"ExPLIT VX2 ECO";
-static const GUID balanced={0x381b4222,0xf694,0x41f0,{0x96,0x85,0xff,0x5b,0xb2,0x60,0xdf,0x2e}};
-static const GUID saver={0xa1841308,0x3541,0x4fab,{0xbc,0x81,0xf7,0x15,0x56,0xf2,0x0b,0x4a}};
+#define balanced selected[0]
+#define saver selected[1]
 static HANDLE internal;
 static int held;
 static BOOL enabled=TRUE,cli_switch;
@@ -57,24 +58,13 @@ static enum plan active(GUID *out)
     return IsEqualGUID(out,&balanced)?BALANCED:IsEqualGUID(out,&saver)?SAVER:OTHER;
 }
 
-static BOOL installed(const GUID *id)
-{
-    GUID item; DWORD bytes;
-    for (DWORD i=0;;i++) {
-        bytes=sizeof item;
-        if (PowerEnumerate(NULL,NULL,NULL,ACCESS_SCHEME,i,(BYTE *)&item,&bytes)!=ERROR_SUCCESS) return FALSE;
-        if (bytes==sizeof item && IsEqualGUID(&item,id)) return TRUE;
-    }
-}
-
-static const WCHAR missing[]=L"Balanced and Power Saver must both be installed. Check powercfg /list. See the guide for importing an existing Power Saver plan where Windows permits.";
-
 static void select_plan(enum plan target)
 {
-    if (!installed(&balanced)||!installed(&saver)) { notice(missing,TRUE); return; }
-    DWORD err=PowerSetActiveScheme(NULL,target==SAVER?&saver:&balanced);
+    if (!verified || !scheme_exists(&balanced)||!scheme_exists(&saver)) { notice(scheme_status,TRUE); return; }
+    DWORD err=activate_checked(target==SAVER?&saver:&balanced);
     GUID id;
     if (err) {
+        verified=FALSE; wcscpy(scheme_status,L"Activation failed. Choose Repair power schemes to retry.");
         WCHAR text[128]; swprintf(text,128,L"Windows refused the power plan change (error %lu).",err);
         notice(text,TRUE);
     } else if (active(&id)!=target) notice(L"The requested plan could not be confirmed active.",TRUE);
@@ -88,8 +78,8 @@ static void press(void)
     if (!enabled || (diagnostic && !cli_switch)) return;
     GUID id;
     enum plan current=active(&id);
-    enum plan target=next_plan(current,installed(&balanced)&&installed(&saver),enabled);
-    if (target==UNKNOWN) { notice(current==UNKNOWN?L"Windows could not read the active power plan.":missing,TRUE); return; }
+    enum plan target=next_plan(current,verified && scheme_exists(&balanced)&&scheme_exists(&saver),enabled);
+    if (target==UNKNOWN) { notice(current==UNKNOWN?L"Windows could not read the active power plan.":scheme_status,TRUE); return; }
     select_plan(target);
 }
 
@@ -118,15 +108,21 @@ BOOL model_start(HWND hwnd)
 {
     RAWINPUTDEVICE device={1,6,RIDEV_INPUTSINK|RIDEV_DEVNOTIFY,hwnd};
     if (!RegisterRawInputDevices(&device,1,sizeof device)) return FALSE;
+    enabled=handling_setting(FALSE,1);
+    if (!diagnostic || cli_switch) prepare_schemes();
     show_keyboards();
-    if (diagnostic) wprintf(L"%ls. Ctrl+C to stop.\n",cli_switch?L"Balanced / Power Saver switching enabled":L"Observe only");
+    if (diagnostic) wprintf(L"%ls. Ctrl+C to stop.\n",cli_switch?(verified?L"Balanced / Power Saver switching enabled":scheme_status):L"Observe only");
     return TRUE;
 }
 void model_command(int cmd)
 {
     if (cmd==CMD_BALANCED) select_plan(BALANCED);
     if (cmd==CMD_SAVER) select_plan(SAVER);
-    if (cmd==CMD_HANDLING) enabled=!enabled;
+    if (cmd==CMD_REPAIR) prepare_schemes();
+    if (cmd==CMD_HANDLING) {
+        if (!handling_setting(TRUE,!enabled)) enabled=!enabled;
+        else notice(L"Could not save the ECO handling preference.",TRUE);
+    }
 }
 void model_update(View *v)
 {
@@ -141,31 +137,35 @@ void model_update(View *v)
         else if (PowerReadFriendlyName(NULL,&id,NULL,NULL,(BYTE*)name,&bytes)!=ERROR_SUCCESS)
             wcscpy(name,L"Other power plan");
     }
-    BOOL b=installed(&balanced),s=installed(&saver);
-    v->switching=b&&s; v->handling=enabled;
+    WCHAR bid[40],sid[40];StringFromGUID2(&balanced,bid,40);StringFromGUID2(&saver,sid,40);
+    BOOL b=scheme_exists(&balanced),s=scheme_exists(&saver);
+    if (verified && (!b || !s)) { verified=FALSE; wcscpy(scheme_status,L"A selected scheme disappeared. Checking again.");
+        PostMessageW(window,WM_COMMAND,CMD_REPAIR,0); }
+    v->switching=verified&&b&&s; v->handling=enabled;
     v->icon=plan_icon(p);
     lstrcpynW(v->heading,name,ARRAYSIZE(v->heading));
     wcscpy(v->tip,L"Active power plan: "); append(v->tip,ARRAYSIZE(v->tip),L"%.100ls",name);
     append(v->details,ARRAYSIZE(v->details),
         L"ACTIVE WINDOWS PLAN\r\n%ls\r\n\r\nECO button: %ls\r\nMatching internal keyboards: %u\r\n"
-        L"Balanced: %ls    |    Power Saver: %ls\r\n\r\n%ls",
+        L"Balanced: %ls  %ls\r\nPower Saver: %ls  %ls\r\n\r\n%ls",
         guid,enabled?(v->switching?L"Enabled":L"Waiting for both plans"):L"Disabled",count,
-        b?L"Installed":L"Unavailable",s?L"Installed":L"Unavailable",
-        v->switching?L"Press the physical ECO button to alternate between Power Saver and Balanced.":missing);
+        b?L"Available":L"Missing",bid,s?L"Available":L"Missing",sid,
+        scheme_status);
 }
 int model_cli(int argc,WCHAR **argv)
 {
     wprintf(L"%ls\n",WIDEN(VX2_BANNER));
+    if (argc==2 && !wcscmp(argv[1],L"--provision")) { CoInitialize(NULL);DWORD err=prepare_schemes();CoUninitialize();wprintf(L"%ls\n",scheme_status);return err?1:0; }
     if (argc==2 && !wcscmp(argv[1],L"--observe")) return -1;
     if ((argc==2 || argc==4) && !wcscmp(argv[1],L"--switch")) {
         if (argc==4 && (_wcsicmp(argv[2],L"a1841308-3541-4fab-bc81-f71556f20b4a") ||
             _wcsicmp(argv[3],L"381b4222-f694-41f0-9685-ff5bb260df2e"))) {
             fwprintf(stderr,L"Only Power Saver and Balanced are supported. Use --switch without arguments.\n"); return 2;
         }
-        if (!installed(&balanced)||!installed(&saver)) { fwprintf(stderr,L"%ls\n",missing); return 1; }
+
         cli_switch=TRUE; return -1;
     }
     if (argc==2 && !wcscmp(argv[1],L"--version")) return 0;
-    wprintf(L"Usage: vx2-eco.exe [--tray | --observe | --switch | --help | --version]\n");
+    wprintf(L"Usage: vx2-eco.exe [--tray | --observe | --switch | --provision | --help | --version]\n");
     return argc==2 && !wcscmp(argv[1],L"--help")?0:2;
 }
