@@ -1,4 +1,19 @@
-# NEC VersaPro VX-2 — coreboot 26.09-969 stable
+# NEC VersaPro VX-2 — Coreboot & Software
+
+Open-source firmware, hardware documentation and English-language operating-system utilities by ExPLIT.
+
+**Coreboot 26.09-969 STABLE** · Linux and Windows hardware tested · Windows utilities 0.1.1 preview pending publication
+
+<p align="center">
+  <img src="docs/images/NEC_VersaPro_VX-2_Coreboot.jpg" width="48%" alt="NEC VersaPro VX-2 coreboot startup">
+  <img src="docs/images/NEC_VersaPro_VX-2_Coreboot_Bootmanager.jpg" width="48%" alt="NEC VersaPro VX-2 EDK2 Boot Manager">
+</p>
+
+*Original project photographs — coreboot startup and EDK2 Boot Manager.*
+
+[Stable firmware](#stable-firmware) · [Model variants](#model-variants) · [Windows software](#windows-11-software) · [Hardware compatibility](Documentation/HARDWARE-COMPATIBILITY.md) · [Build guide](Documentation/BUILD.md)
+
+## Stable firmware
 
 ExPLIT’s coreboot port for the NEC VersaPro VX-2 / Compal LA-C423P was hardware-tested under Linux and Windows on **2026-12-07**. Intel UHD 620 graphics use native libgfxinit and the NEC VBT, without a Legacy VBIOS or proprietary GOP.
 
@@ -14,3 +29,32 @@ The [CardBus](https://review.coreboot.org/c/coreboot/+/97774/5) and [mainboard](
 - [Project photographs and boot screenshots](docs/images/)
 
 Firmware images are not distributed. The public patches require two local source inputs before building.
+
+## Model variants
+
+The NEC VersaPro VX-2 series includes compact keyboards without a numeric keypad and full-size keyboards with a numeric keypad. The compact-keyboard project device has been hardware-tested with coreboot. Compatibility with other variants has not been established. Reference photographs of other configurations do not imply firmware compatibility.
+
+## Windows 11 software
+
+English-language portable x64 command-line utilities, version 0.1.1, have been prepared locally. Reproducible builds and automated tests passed; physical Windows 11 acceptance and public downloads are pending.
+
+| Utility | Purpose | Status |
+| --- | --- | --- |
+| NEC VX-2 ECO Key | Observe the ECO key event and optionally switch power plans | Hardware test pending |
+| NEC VX-2 Battery Diagnostics | Read-only battery reporting via standard Windows interfaces | Hardware test pending |
+
+Neither utility requires a proprietary NEC driver or background service. Neither currently includes a GUI or tray icon.
+
+[Official NEC Windows 10 driver catalogue (Japanese)](https://search.smartupdate.jp/download/pc/module/sabun/win1064_versa_2018.htm) · [GitHub Releases](https://github.com/explit28/NEC-VX2-Coreboot/releases)
+
+## Linux integration
+
+See the [ECO integration guide](Documentation/ECO.md) for input mapping and power-profile switching.
+
+## Hardware gallery
+
+<img src="docs/images/vx2-nvme-installed.jpg" width="65%" alt="NVMe SSD installed in the project NEC VersaPro VX-2">
+
+*Original project photograph — NVMe installation.*
+
+[All project photographs](docs/images/)
