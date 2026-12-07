@@ -2,7 +2,7 @@
 
 Open-source firmware, hardware documentation and English-language operating-system utilities by ExPLIT.
 
-**Coreboot 26.09-969 STABLE** · Linux and Windows hardware tested · Windows utilities 0.1.1 preview pending publication
+**Coreboot 26.09-969 STABLE** · Linux and Windows hardware tested · [Windows utilities 0.1.1 preview available](#windows-11-software)
 
 <p align="center">
   <img src="docs/images/NEC_VersaPro_VX-2_Coreboot.jpg" width="48%" alt="NEC VersaPro VX-2 coreboot startup">
@@ -34,9 +34,24 @@ Firmware images are not distributed. The public patches require two local source
 
 The NEC VersaPro VX-2 series includes compact keyboards without a numeric keypad and full-size keyboards with a numeric keypad. The compact-keyboard project device has been hardware-tested with coreboot. Compatibility with other variants has not been established. Reference photographs of other configurations do not imply firmware compatibility.
 
+| Compact keyboard — without numeric keypad | Full-size keyboard — with numeric keypad |
+| :---: | :---: |
+| <img src="docs/images/VersaPro_VX-2_Short_KB.png" width="420" alt="NEC VersaPro VX-2 compact Japanese keyboard without numeric keypad"> | <img src="docs/images/VersaPro_VX-2_Long_KB.png" width="420" alt="NEC VersaPro VX-2 full-size Japanese keyboard with numeric keypad"> |
+| Reference photograph of the tested keyboard variant | Reference photograph; coreboot compatibility not yet verified |
+
+*Both keyboard photographs are illustrative reference images supplied for this project.*
+
 ## Windows 11 software
 
-English-language portable x64 command-line utilities, version 0.1.1, have been prepared locally. Reproducible builds and automated tests passed; physical Windows 11 acceptance and public downloads are pending.
+English-language portable x64 command-line utilities, version 0.1.1, are available as a public pre-release. Reproducible builds and automated tests passed; physical Windows 11 hardware acceptance remains pending.
+
+**[Download ExPLIT VX-2 Windows x64 v0.1.1 (ZIP)](https://github.com/explit28/NEC-VX2-Coreboot/releases/download/windows-v0.1.1/ExPLIT-VX2-Windows-x64-0.1.1.zip)** — 1,362,254 bytes
+
+[Release notes and downloads](https://github.com/explit28/NEC-VX2-Coreboot/releases/tag/windows-v0.1.1)
+
+SHA-256: `0fdd0e4ca3c09d037e939456711c63c86ebd3d3491b5c58144f5009d92650e50`
+
+The ZIP includes both utilities, source code, installation and removal instructions, and hardware acceptance procedures. Start ECO testing with `vx2-eco.exe --observe` before enabling power-plan switching.
 
 | Utility | Purpose | Status |
 | --- | --- | --- |
