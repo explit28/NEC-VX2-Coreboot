@@ -1,13 +1,13 @@
-# NEC VX-2 Windows Tools 0.2.1
+# NEC VX-2 Windows Tools 0.2.2
 
-**Hardware-test candidate for Windows 11 x64.** The owner confirmed both 0.1.1 console applications on the NEC VersaPro VX-2, coreboot 26.09-969 STABLE. This candidate uses the same battery-class queries and NCT0011 keyboard input in two native Win32 tray applications. The new UI, installer and two-plan policy still need acceptance on the notebook. Developed by ExPLIT; independent of NEC.
+**Windows 11 x64 pre-release.** The owner confirmed 0.2.1 on the physical VX-2. Version 0.2.2 retains its battery interface, keyboard filter and per-user installer, and adds native Windows Power Mode support. Hardware acceptance of this version is pending. Developed by ExPLIT; independent of NEC.
 
 ## Install or run portable
 
-* **Installer:** run ExPLIT-VX2-Windows-x64-0.2.1-Setup.exe. Select Battery Information, ECO Key, or both. Start at sign-in is off unless selected. The x64 graphical setup embeds a standard x64 Windows Installer package. It installs for the current user under Local AppData > ExPLIT > VX-2 Windows Tools, with Start Menu shortcuts. No PowerShell, service or third-party runtime is required. Setup upgrades the installed version in place and reopens previously running apps. Exit any separate portable listener first.
-* **Portable:** extract the entire 0.2.1 ZIP to a folder you own. Double-click vx2-battery.exe or vx2-eco.exe. No console opens. They show their window initially; use the notification area (including its overflow) afterward.
+* **Installer:** run ExPLIT-VX2-Windows-x64-0.2.2-Setup.exe. Select Battery Information, ECO Key, or both. Start at sign-in is off unless selected. The x64 graphical setup embeds a standard x64 Windows Installer package. It installs for the current user under Local AppData > ExPLIT > VX-2 Windows Tools, with Start Menu shortcuts. No PowerShell, service or third-party runtime is required. Setup upgrades the installed version in place and reopens previously running apps. Exit any separate portable listener first.
+* **Portable:** extract the entire 0.2.2 ZIP to a folder you own. Double-click vx2-battery.exe or vx2-eco.exe. No console opens. They show their window initially; use the notification area (including its overflow) afterward.
 * **Signing:** installer and apps are unsigned. Compare SHA-256 with the separate delivery manifest. Honor your normal Windows and organization software policies. No change to Defender, SmartScreen, Secure Boot, execution policy or driver-signature settings is needed.
-* **Removal:** choose Exit in each app. Use Settings > Apps > Installed apps > ExPLIT NEC VX-2 Windows Tools > Uninstall. MSI removes the selected files and project shortcuts, not arbitrary files in the install directory. Rerun Setup to change components. For portable use, turn off Start with Windows before moving/removing the folder. A portable copy and an installed copy should not both be set to start at sign-in. The installer does not remove the separate 0.1.1 package; ECO briefly tests activation and restores the original plan.
+* **Removal:** choose Exit in each app. Use Settings > Apps > Installed apps > ExPLIT NEC VX-2 Windows Tools > Uninstall. MSI removes the selected files and project shortcuts, not arbitrary files in the install directory. Rerun Setup to change components. For portable use, turn off Start with Windows before moving/removing the folder. A portable copy and an installed copy should not both be set to start at sign-in. The installer does not remove the separate 0.1.1 package; fallback provisioning briefly tests activation and restores the original plan.
 
 ## Use
 
@@ -15,14 +15,9 @@ Left-click an icon to open the window. Right-click for actions, About, startup o
 
 **Battery Information.** The battery icon shows approximate charge with an AC or discharge mark where known. Hover for percentage and live status. The window provides per-pack readings and a charge bar; if multiple system batteries are present the tray represents the first readable pack, not their sum. The app refreshes on Windows power notifications, resume, a ten-second timer, and manual Refresh. Capacity health is full charge divided by design capacity; wear is derived capacity loss, not a manufacturer health diagnosis. Relative units are not mWh. No charge percentages are inferred without live remaining capacity and usable full capacity. Runtime appears only for a discharging pack with a positive, non-unknown class-driver time estimate. Pack temperature, voltage and cycles are shown only if reported. No writes, calibration or charge-limit controls.
 
-**ECO Key.** The keyboard filter accepts only the internal ACPI NCT0011 device's extended E0 17 make/break. A hold counts once. The app reads the actual active GUID on each press. From Power Saver it selects Balanced; from any other readable plan it selects Power Saver. Both selected schemes must pass activation checks. Successful changes are read back before notification. External selections appear through power notifications or at the next poll; a third plan has a neutral icon. Handling can be disabled and the preference is saved without disabling manual selection. Windows may suppress notification banners.
+**ECO Key.** Starting in Balanced, press the physical ECO button four times: **Best Power Efficiency → Balanced → Best Performance → Best Power Efficiency**. A held button counts once. After startup the cycle follows the current OS selection, including changes made in Settings. In the window or tray menu choose any of the three modes directly. The tray menu marks the configured selection for the current power source.
 
-| Standard scheme | Exact GUID |
-|---|---|
-| Balanced | 381b4222-f694-41f0-9685-ff5bb260df2e |
-| Power Saver | a1841308-3541-4fab-bc81-f71556f20b4a |
-
-**Automatic provisioning:** ECO finds or creates missing schemes, verifies activation, then restores the prior selection. On restricted devices it tries a Balanced-derived efficiency profile where possible. If Windows refuses switching, the window explains why. See [power scheme provisioning, upgrades and portable updates](PROVISIONING.md).
+Use **Application > Open Power & battery settings** to compare the app with Windows. The window shows AC and DC preferences separately, the current source, effective mode (when reported), and the backend. ECO normally sets both preferences. Energy Saver and other Windows overrides can change effective behavior without changing the configured preference. On older or restricted systems the app identifies its traditional power scheme fallback. See [integration and upgrade details](PROVISIONING.md).
 
 ## Diagnostics
 

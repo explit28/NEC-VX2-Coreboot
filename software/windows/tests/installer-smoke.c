@@ -81,13 +81,13 @@ int wmain(int argc,WCHAR **argv)
           !present(programs,L"ExPLIT VX-2"),"no existing application or shortcuts");
     for (int mask=1;mask<=3;mask++) {
         BOOL battery=(mask&1)!=0,eco=(mask&2)!=0,login=mask!=1;
-        const WCHAR *now=L"ExPLIT-VX2-Windows-x64-0.2.1-Setup.exe",*old=L"ExPLIT-VX2-Windows-x64-0.2.0-Setup.exe";
+        const WCHAR *now=L"ExPLIT-VX2-Windows-x64-0.2.2-Setup.exe",*old=L"ExPLIT-VX2-Windows-x64-0.2.1-Setup.exe";
         setup((migrate || rollback)?old:now,mask,mask,login,FALSE,FALSE);
         if (rollback) {
             MsiSetInternalUI(INSTALLUILEVEL_NONE,NULL);
             setup(L"rollback-test-setup.exe",1,1,FALSE,TRUE,ERROR_INSTALL_FAILURE);
             WCHAR v[32],path[MAX_PATH];DWORD n=32;
-            BOOL restored=!MsiGetProductInfoW(PRODUCT,INSTALLPROPERTY_VERSIONSTRING,v,&n) && !wcscmp(v,L"0.2.0");
+            BOOL restored=!MsiGetProductInfoW(PRODUCT,INSTALLPROPERTY_VERSIONSTRING,v,&n) && !wcscmp(v,L"0.2.1");
             if (restored) swprintf(path,MAX_PATH,L"%ls\\vx2-battery.exe",dir);
             else {
                 WCHAR pattern[MAX_PATH];WIN32_FIND_DATAW fd;
@@ -97,7 +97,7 @@ int wmain(int argc,WCHAR **argv)
             }
             DWORD z=GetFileVersionInfoSizeW(path,NULL);void *buf=malloc(z);VS_FIXEDFILEINFO *info;UINT len;
             check(buf && GetFileVersionInfoW(path,0,z,buf) && VerQueryValueW(buf,L"\\",(void**)&info,&len)
-                  && info->dwFileVersionMS==2 && info->dwFileVersionLS==0,restored?"rollback restored 0.2.0 executable":"previous executable retained for recovery");free(buf);
+                  && info->dwFileVersionMS==2 && info->dwFileVersionLS==65536,restored?"rollback restored 0.2.1 executable":"previous executable retained for recovery");free(buf);
             STARTUPINFOW si={.cb=sizeof si};PROCESS_INFORMATION pi;
             check(CreateProcessW(path,NULL,NULL,NULL,FALSE,0,NULL,NULL,&si,&pi),"launch previous executable after failed upgrade");
             HWND h=NULL;for (int j=0;j<150 && !(h=FindWindowW(L"ExPLIT.VX2.Battery",NULL));j++) Sleep(50);
@@ -106,14 +106,14 @@ int wmain(int argc,WCHAR **argv)
             return 0;
         }
         if (migrate) {
-            /* Each migration scenario starts with 0.2.0, which had no persisted handling switch. */
+            /* Each migration scenario starts with 0.2.1, with default handling. */
             RegDeleteKeyValueW(HKEY_CURRENT_USER,L"Software\\ExPLIT\\VX2\\Eco",L"Handling");
             HWND apps[2]={0}; HANDLE procs[2]={0};
             const WCHAR *cls[]={L"ExPLIT.VX2.Battery",L"ExPLIT.VX2.EcoKey"};
             for (int i=0;i<2;i++) if (mask&(1<<i)) {
                 WCHAR path[MAX_PATH];swprintf(path,MAX_PATH,L"%ls\\vx2-%ls.exe",dir,i?L"eco":L"battery");
                 STARTUPINFOW si={.cb=sizeof si};PROCESS_INFORMATION pi;
-                check(CreateProcessW(path,NULL,NULL,NULL,FALSE,0,NULL,NULL,&si,&pi),"start installed 0.2.0 client");
+                check(CreateProcessW(path,NULL,NULL,NULL,FALSE,0,NULL,NULL,&si,&pi),"start installed 0.2.1 client");
                 CloseHandle(pi.hThread);procs[i]=pi.hProcess;
                 for (int j=0;j<150 && !(apps[i]=FindWindowW(cls[i],NULL));j++) Sleep(50);
                 check(apps[i]!=NULL,"old app running");
@@ -128,12 +128,12 @@ int wmain(int argc,WCHAR **argv)
             }
             if (mask==3) {
                 SendMessageW(apps[0],WM_COMMAND,103,0);
-                check(!present(startup,L"ExPLIT VX2 Battery.lnk"),"0.2.0 disabled battery sign-in before upgrade");
+                check(!present(startup,L"ExPLIT VX2 Battery.lnk"),"0.2.1 disabled battery sign-in before upgrade");
                 SendMessageW(apps[1],WM_COMMAND,108,0);
             }
             setup(now,mask,mask,login,TRUE,FALSE);
             WCHAR v[32];DWORD n=32;
-            check(!MsiGetProductInfoW(PRODUCT,INSTALLPROPERTY_VERSIONSTRING,v,&n) && !wcscmp(v,L"0.2.1"),"installed version 0.2.1");
+            check(!MsiGetProductInfoW(PRODUCT,INSTALLPROPERTY_VERSIONSTRING,v,&n) && !wcscmp(v,L"0.2.2"),"installed version 0.2.2");
             for (int i=0;i<2;i++) if (procs[i]) {
                 check(WaitForSingleObject(procs[i],0)==WAIT_OBJECT_0,"old client exited gracefully");
                 CloseHandle(procs[i]); HWND h=NULL;
@@ -142,7 +142,7 @@ int wmain(int argc,WCHAR **argv)
                 WCHAR path[MAX_PATH];swprintf(path,MAX_PATH,L"%ls\\vx2-%ls.exe",dir,i?L"eco":L"battery");
                 DWORD z=GetFileVersionInfoSizeW(path,NULL);void *buf=malloc(z);VS_FIXEDFILEINFO *info;UINT len;
                 check(buf && GetFileVersionInfoW(path,0,z,buf) && VerQueryValueW(buf,L"\\",(void**)&info,&len)
-                      && info->dwFileVersionMS==2 && info->dwFileVersionLS==65536,"installed executable has 0.2.1 metadata");
+                      && info->dwFileVersionMS==2 && info->dwFileVersionLS==131072,"installed executable has 0.2.2 metadata");
                 free(buf);
                 PostMessageW(h,WM_COMMAND,105,0);
                 for (int j=0;j<100 && IsWindow(h);j++) Sleep(50);

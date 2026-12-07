@@ -19,7 +19,7 @@ static INT_PTR CALLBACK options(HWND h,UINT m,WPARAM w,LPARAM l)
         CheckDlgButton(h,301,!existing||previous[0]?BST_CHECKED:BST_UNCHECKED);
         CheckDlgButton(h,302,!existing||previous[1]?BST_CHECKED:BST_UNCHECKED);
         if (existing) {
-            WCHAR label[96];swprintf(label,96,L"Installed: %ls   |   Update to 0.2.1",version);
+            WCHAR label[96];swprintf(label,96,L"Installed: %ls   |   Update to 0.2.2",version);
             SetDlgItemTextW(h,304,label);SetDlgItemTextW(h,IDOK,L"Update");
             SetDlgItemTextW(h,303,L"Keep each application's sign-in preference");
             EnableWindow(GetDlgItem(h,303),FALSE);
@@ -114,7 +114,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,LPWSTR args,int show)
         if (launch(i,L"--tray",FALSE)) reopen=1;
     if (success)
         MessageBoxW(NULL,start_error?L"Installation complete. A sign-in shortcut could not be preserved. Check Start with Windows in each application.":
-            repair?L"Installation complete. Windows could not validate both power schemes. Open ECO Key for details and Repair power schemes.":
+            repair?L"Installation complete. Open ECO Key and choose Reinitialize power integration to review Windows power support.":
             reopen?L"Installation complete. An application could not restart. Open it from Start > ExPLIT VX-2.":
             L"Installation complete. Open your selected apps from Start > ExPLIT VX-2.",title,MB_OK|MB_ICONINFORMATION);
     else if (rescue) {

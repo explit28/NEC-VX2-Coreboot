@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include "key.h"
 #include "schemes.h"
+#include "modes.h"
+#include <shellapi.h>
 #include "../gui/app.h"
 #include "../gui/policy.h"
 
@@ -50,36 +52,114 @@ static void show_keyboards(void)
 }
 
 
-static enum plan active(GUID *out)
+static BOOL native;
+static struct cycle sequence;
+static int effective=-1;
+static const WCHAR *label(enum plan p)
 {
-    GUID *id=NULL;
-    if (PowerGetActiveScheme(NULL,&id)!=ERROR_SUCCESS || !id) return UNKNOWN;
-    *out=*id; LocalFree(id);
-    return IsEqualGUID(out,&balanced)?BALANCED:IsEqualGUID(out,&saver)?SAVER:OTHER;
+    return p==SAVER?L"Best Power Efficiency":p==BALANCED?L"Balanced":
+           p==PERFORMANCE?L"Best Performance":p==OTHER?L"Other plan":L"Unavailable";
 }
-
+static enum plan active_plan(const GUID *id)
+{
+    for (int i=0;i<3;i++) if (IsEqualGUID(&selected[i],id)) return (enum plan)(BALANCED+i);
+    if (IsEqualGUID(id,&GUID_TYPICAL_POWER_SAVINGS)) return BALANCED;
+    if (IsEqualGUID(id,&GUID_MAX_POWER_SAVINGS)) return SAVER;
+    if (IsEqualGUID(id,&GUID_MIN_POWER_SAVINGS)) return PERFORMANCE;
+    return OTHER;
+}
+static BOOL base_guid(GUID *id)
+{
+    GUID *g=NULL;
+    DWORD e=PowerGetActiveScheme(NULL,&g);
+    if (!e && g) {*id=*g;LocalFree(g);return TRUE;}
+    return FALSE;
+}
+static BOOL balanced_base(const GUID *id)
+{
+    if (IsEqualGUID(id,&GUID_TYPICAL_POWER_SAVINGS)) return TRUE;
+    if (IsEqualGUID(id,&GUID_MAX_POWER_SAVINGS) || IsEqualGUID(id,&GUID_MIN_POWER_SAVINGS)) return FALSE;
+    DWORD ac,dc;
+    return !PowerReadACValueIndex(NULL,id,&NO_SUBGROUP_GUID,&GUID_POWERSCHEME_PERSONALITY,&ac) &&
+           !PowerReadDCValueIndex(NULL,id,&NO_SUBGROUP_GUID,&GUID_POWERSCHEME_PERSONALITY,&dc) &&
+           ac==2 && dc==2;
+}
+static BOOL all_plans(void)
+{
+    return verified && scheme_exists(&selected[0]) && scheme_exists(&selected[1]) && scheme_exists(&selected[2]);
+}
+static DWORD initialize(void)
+{
+    native=mode_api();
+    if (native) {
+        ModeState st; GUID base;read_modes(&st);
+        /* On a non-Balanced base some builds reject even the getter. Only
+         * change the base on a user action, never when polling Settings. */
+        BOOL unsupported=st.source<0?(mode_unsupported(st.error[0]) && mode_unsupported(st.error[1])):
+                                         mode_unsupported(st.error[st.source]);
+        if (base_guid(&base) && !IsEqualGUID(&base,&GUID_TYPICAL_POWER_SAVINGS)) return 0;
+        if (!unsupported) return on_source(&st)!=UNKNOWN?0:
+            st.source>=0 && st.error[st.source]?st.error[st.source]:ERROR_INVALID_STATE;
+        native=FALSE;
+    }
+    return prepare_schemes();
+}
+static enum plan actual(const ModeState *s)
+{
+    GUID base;
+    if (native && on_source(s)!=UNKNOWN) return on_source(s);
+    if (!base_guid(&base)) return UNKNOWN;
+    if (native && (s->source<0 || s->error[s->source]==ERROR_ACCESS_DENIED)) return UNKNOWN;
+    if (native && IsEqualGUID(&base,&GUID_TYPICAL_POWER_SAVINGS)) return UNKNOWN;
+    return active_plan(&base);
+}
 static void select_plan(enum plan target)
 {
-    if (!verified || !scheme_exists(&balanced)||!scheme_exists(&saver)) { notice(scheme_status,TRUE); return; }
-    DWORD err=activate_checked(target==SAVER?&saver:&balanced);
-    GUID id;
+    DWORD err=0;GUID old;
+    if (native) {
+        BOOL moved=FALSE;
+        if (!base_guid(&old)) err=ERROR_INVALID_STATE;
+        else if (!balanced_base(&old)) {
+            err=activate_checked(&GUID_TYPICAL_POWER_SAVINGS);moved=!err;
+        }
+        if (!err) {
+            err=write_modes(target);
+            if (mode_unsupported(err) && !moved && !IsEqualGUID(&old,&GUID_TYPICAL_POWER_SAVINGS)) {
+                err=activate_checked(&GUID_TYPICAL_POWER_SAVINGS);moved=!err;
+                if (!err) err=write_modes(target);
+            }
+            GUID check;
+            if (!err && (!base_guid(&check) || !IsEqualGUID(&check,moved?&GUID_TYPICAL_POWER_SAVINGS:&old))) err=ERROR_INVALID_STATE;
+        }
+        if (err && moved) {
+            GUID now;
+            if (!base_guid(&now) || (IsEqualGUID(&now,&GUID_TYPICAL_POWER_SAVINGS) && activate_checked(&old)))
+                err=ERROR_PARTIAL_COPY;
+        }
+        if (mode_unsupported(err) || err==ERROR_FILE_NOT_FOUND) {native=FALSE;err=prepare_schemes();}
+    }
+    if (!native && !err) {
+        if (!all_plans()) {notice(scheme_status,TRUE);refresh();return;}
+        err=activate_checked(&selected[target-BALANCED]);
+    }
     if (err) {
-        verified=FALSE; wcscpy(scheme_status,L"Activation failed. Choose Repair power schemes to retry.");
-        WCHAR text[128]; swprintf(text,128,L"Windows refused the power plan change (error %lu).",err);
-        notice(text,TRUE);
-    } else if (active(&id)!=target) notice(L"The requested plan could not be confirmed active.",TRUE);
-    else notice(target==SAVER?L"Power Saver is active.":L"Balanced is active.",FALSE);
+        WCHAR msg[180];swprintf(msg,180,L"Windows did not confirm the requested mode (error %lu). Check the displayed AC/DC values and policy.",err);
+        notice(msg,TRUE);
+    } else {
+        sequence.seen=1;sequence.initial_balanced=0;
+        WCHAR msg[128];swprintf(msg,128,L"%ls: %ls",native?L"Configured Windows power mode":L"Active fallback plan",label(target));
+        notice(msg,FALSE);
+    }
     refresh();
 }
-
 static void press(void)
 {
     if (diagnostic) wprintf(L"NCT0011: ECO press (E0 17).\n");
     if (!enabled || (diagnostic && !cli_switch)) return;
-    GUID id;
-    enum plan current=active(&id);
-    enum plan target=next_plan(current,verified && scheme_exists(&balanced)&&scheme_exists(&saver),enabled);
-    if (target==UNKNOWN) { notice(current==UNKNOWN?L"Windows could not read the active power plan.":scheme_status,TRUE); return; }
+    ModeState s;read_modes(&s);
+    enum plan p=actual(&s);observe_plan(&sequence,p);
+    enum plan target=next_plan(p,native || all_plans(),sequence.initial_balanced);
+    if (target==UNKNOWN) {notice(native?L"Cannot read the current Windows power mode.":scheme_status,TRUE);return;}
     select_plan(target);
 }
 
@@ -109,16 +189,23 @@ BOOL model_start(HWND hwnd)
     RAWINPUTDEVICE device={1,6,RIDEV_INPUTSINK|RIDEV_DEVNOTIFY,hwnd};
     if (!RegisterRawInputDevices(&device,1,sizeof device)) return FALSE;
     enabled=handling_setting(FALSE,1);
-    if (!diagnostic || cli_switch) prepare_schemes();
+    if (!diagnostic || cli_switch) {
+        initialize();
+        ModeState s;read_modes(&s);observe_plan(&sequence,actual(&s));
+        if (!diagnostic) watch_effective(hwnd);
+    }
     show_keyboards();
-    if (diagnostic) wprintf(L"%ls. Ctrl+C to stop.\n",cli_switch?(verified?L"Balanced / Power Saver switching enabled":scheme_status):L"Observe only");
+    if (diagnostic) wprintf(L"%ls. Ctrl+C to stop.\n",cli_switch?((native || verified)?L"Three-mode switching enabled":scheme_status):L"Observe only");
     return TRUE;
 }
 void model_command(int cmd)
 {
     if (cmd==CMD_BALANCED) select_plan(BALANCED);
     if (cmd==CMD_SAVER) select_plan(SAVER);
-    if (cmd==CMD_REPAIR) prepare_schemes();
+    if (cmd==CMD_PERFORMANCE) select_plan(PERFORMANCE);
+    if (cmd==CMD_SETTINGS && (INT_PTR)ShellExecuteW(window,L"open",L"ms-settings:powersleep",NULL,NULL,SW_SHOWNORMAL)<=32)
+        notice(L"Windows could not open Power & battery settings.",TRUE);
+    if (cmd==CMD_REPAIR) {initialize();watch_effective(window);}
     if (cmd==CMD_HANDLING) {
         if (!handling_setting(TRUE,!enabled)) enabled=!enabled;
         else notice(L"Could not save the ECO handling preference.",TRUE);
@@ -126,46 +213,57 @@ void model_command(int cmd)
 }
 void model_update(View *v)
 {
-    GUID id;
-    enum plan p=active(&id);
-    WCHAR name[128]=L"Unavailable", guid[40]=L"";
-    if (p!=UNKNOWN) {
-        StringFromGUID2(&id,guid,ARRAYSIZE(guid));
-        DWORD bytes=sizeof name;
-        if (p==BALANCED) wcscpy(name,L"Balanced");
-        else if (p==SAVER) wcscpy(name,L"Power Saver");
-        else if (PowerReadFriendlyName(NULL,&id,NULL,NULL,(BYTE*)name,&bytes)!=ERROR_SUCCESS)
-            wcscpy(name,L"Other power plan");
+    ModeState s;read_modes(&s);
+    enum plan p=actual(&s);observe_plan(&sequence,p);
+    GUID base;WCHAR id[40]=L"Unavailable";
+    BOOL known=base_guid(&base);
+    if (known) StringFromGUID2(&base,id,40);
+    const BOOL compatible_base=known && balanced_base(&base);
+    v->switching=native?p!=UNKNOWN:all_plans();v->handling=enabled;
+    if (!native && verified && !v->switching) {
+        verified=FALSE;PostMessageW(window,WM_COMMAND,CMD_REPAIR,0);
     }
-    WCHAR bid[40],sid[40];StringFromGUID2(&balanced,bid,40);StringFromGUID2(&saver,sid,40);
-    BOOL b=scheme_exists(&balanced),s=scheme_exists(&saver);
-    if (verified && (!b || !s)) { verified=FALSE; wcscpy(scheme_status,L"A selected scheme disappeared. Checking again.");
-        PostMessageW(window,WM_COMMAND,CMD_REPAIR,0); }
-    v->switching=verified&&b&&s; v->handling=enabled;
-    v->icon=plan_icon(p);
-    lstrcpynW(v->heading,name,ARRAYSIZE(v->heading));
-    wcscpy(v->tip,L"Active power plan: "); append(v->tip,ARRAYSIZE(v->tip),L"%.100ls",name);
+    enum plan displayed=native?on_source(&s):p;
+    v->mode=displayed;v->icon=plan_icon(displayed);
+    lstrcpynW(v->heading,label(displayed),ARRAYSIZE(v->heading));
+    append(v->tip,ARRAYSIZE(v->tip),L"%ls: %ls",native?L"Configured mode":L"Fallback plan",label(displayed));
     append(v->details,ARRAYSIZE(v->details),
-        L"ACTIVE WINDOWS PLAN\r\n%ls\r\n\r\nECO button: %ls\r\nMatching internal keyboards: %u\r\n"
-        L"Balanced: %ls  %ls\r\nPower Saver: %ls  %ls\r\n\r\n%ls",
-        guid,enabled?(v->switching?L"Enabled":L"Waiting for both plans"):L"Disabled",count,
-        b?L"Available":L"Missing",bid,s?L"Available":L"Missing",sid,
-        scheme_status);
+        L"%ls\r\nPower source: %ls\r\nConfigured AC: %ls   |   DC: %ls\r\nEffective mode: %ls\r\n"
+        L"ECO button: %ls   |   Matching keyboards: %u\r\nBase scheme: %ls\r\n\r\n%ls",
+        native?L"Windows Power Mode APIs":L"Traditional schemes: Settings synchronization unavailable",
+        s.source==0?L"AC adapter":s.source==1?L"Battery":L"Unknown",label(s.configured[0]),label(s.configured[1]),
+        effective_name(effective),enabled?L"Enabled":L"Disabled",count,id,
+        !native?scheme_status:!compatible_base?L"A mode selection will request the Balanced base plan. Existing plan settings are preserved.":
+        L"Windows may temporarily override the configured mode.");
+    if (!native) for (int i=0;i<3;i++) {
+        WCHAR guid[40];StringFromGUID2(&selected[i],guid,40);
+        const WCHAR *names[]={L"Balanced",L"Power Saver",L"High Performance"};
+        append(v->details,ARRAYSIZE(v->details),L"\r\n%ls: %ls  %ls",names[i],
+               scheme_exists(&selected[i])?L"Available":L"Missing",guid);
+    }
+    if (native && (s.error[0] || s.error[1]))
+        append(v->details,ARRAYSIZE(v->details),L"\r\nConfigured-mode query: AC error %lu; DC error %lu (0 = success).",s.error[0],s.error[1]);
+
 }
 int model_cli(int argc,WCHAR **argv)
 {
     wprintf(L"%ls\n",WIDEN(VX2_BANNER));
-    if (argc==2 && !wcscmp(argv[1],L"--provision")) { CoInitialize(NULL);DWORD err=prepare_schemes();CoUninitialize();wprintf(L"%ls\n",scheme_status);return err?1:0; }
+    if (argc==2 && !wcscmp(argv[1],L"--provision")) { CoInitialize(NULL);DWORD err=initialize();CoUninitialize();if (native && err) fwprintf(stderr,L"Windows could not read the configured power mode (error %lu).\n",err);
+        else wprintf(L"%ls\n",native?L"Native Windows Power Mode backend selected.":scheme_status);
+        return err?1:0; }
     if (argc==2 && !wcscmp(argv[1],L"--observe")) return -1;
     if ((argc==2 || argc==4) && !wcscmp(argv[1],L"--switch")) {
+        /* Accept the fixed 0.2.1 argument pair as an alias, never as overlay IDs. */
         if (argc==4 && (_wcsicmp(argv[2],L"a1841308-3541-4fab-bc81-f71556f20b4a") ||
-            _wcsicmp(argv[3],L"381b4222-f694-41f0-9685-ff5bb260df2e"))) {
-            fwprintf(stderr,L"Only Power Saver and Balanced are supported. Use --switch without arguments.\n"); return 2;
+                        _wcsicmp(argv[3],L"381b4222-f694-41f0-9685-ff5bb260df2e"))) {
+            fwprintf(stderr,L"Use --switch for the three-mode cycle. Custom pairs are not supported.\n");return 2;
         }
-
         cli_switch=TRUE; return -1;
     }
     if (argc==2 && !wcscmp(argv[1],L"--version")) return 0;
     wprintf(L"Usage: vx2-eco.exe [--tray | --observe | --switch | --provision | --help | --version]\n");
     return argc==2 && !wcscmp(argv[1],L"--help")?0:2;
 }
+
+void model_effective(int mode) { effective=mode;refresh(); }
+void model_stop(void) {stop_effective();}

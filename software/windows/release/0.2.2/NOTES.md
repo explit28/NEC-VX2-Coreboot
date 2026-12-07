@@ -1,0 +1,5 @@
+The physical ECO button now cycles Best Power Efficiency → Balanced → Best Performance using supported Windows 11 Power Mode APIs when available. Starting in Balanced, the first press selects efficiency. ECO reads back AC and DC preferences, follows external changes in Settings, and shows the effective Windows mode separately. The fallback provisions and verifies three traditional schemes.
+
+The installer upgrades 0.2.1 in place and preserves component choices, startup, handling preferences and existing schemes. Battery Information retains its read-only interface. The install-free ZIP includes source and build instructions. Icons are project artwork; installer and executables are unsigned.
+
+The owner confirmed 0.2.1 on the physical Windows 11 VX-2. **0.2.2 is a pre-release pending native Settings and physical hardware acceptance.** See [validation](https://github.com/explit28/NEC-VX2-Coreboot/blob/windows-v0.2.2/software/windows/VALIDATION.md) and [acceptance steps](https://github.com/explit28/NEC-VX2-Coreboot/blob/windows-v0.2.2/software/windows/ACCEPTANCE.md). Firmware remains 26.09-969 STABLE.

@@ -9,3 +9,5 @@ for name in windows-smoke installer-smoke; do
 done
 
 "${WINCC:-x86_64-w64-mingw32-gcc}" -std=c11 -Os -Wall -Wextra -Werror -DUNICODE -D_UNICODE -Wl,--no-insert-timestamp -s tests/provision.c -o "$out/provision.exe" -luuid -lole32 -lpowrprof
+"${WINCC:-x86_64-w64-mingw32-gcc}" -std=c11 -Os -Wall -Wextra -Werror -DUNICODE -D_UNICODE -Wl,--no-insert-timestamp -s tests/modes.c -o "$out/modes.exe"
+"${WINCC:-x86_64-w64-mingw32-gcc}" -std=c11 -Os -Wall -Wextra -Werror -DVX2_ECO -DUNICODE -D_UNICODE -Wl,--no-insert-timestamp -s tests/eco-cycle.c -o "$out/eco-cycle.exe" -lpowrprof -lole32 -lshell32 -luuid

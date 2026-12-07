@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 root = Path(__file__).resolve().parents[1]
 out = Path(sys.argv[1]).resolve()
 apps = ["vx2-battery.exe", "vx2-eco.exe"]
-base = "ExPLIT-VX2-Windows-x64-0.2.1"
+base = "ExPLIT-VX2-Windows-x64-0.2.2"
 # This explicit source list also permits reproducing from an unpacked ZIP without Git.
 files = (root / "scripts/source-files.txt").read_text().splitlines()
 assert len(set(files)) == len(files)

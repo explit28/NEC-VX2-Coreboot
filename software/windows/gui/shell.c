@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #define WIN32_LEAN_AND_MEAN
 #include "app.h"
+#include "policy.h"
 #include <shellapi.h>
 #include <objbase.h>
 #include <commctrl.h>
@@ -12,7 +13,7 @@
 HWND window;
 BOOL diagnostic;
 static View view;
-static HWND heading, body, gauge, action, secondary, glyph;
+static HWND heading, body, gauge, action, secondary, third, glyph;
 static HFONT normal, large;
 static HBRUSH paper;
 static COLORREF bg, fg;
@@ -73,7 +74,7 @@ void refresh(void)
     }
 #ifdef VX2_ECO
     EnableWindow(action,view.switching);
-    EnableWindow(secondary,view.switching);
+    EnableWindow(secondary,view.switching);EnableWindow(third,view.switching);
 #endif
     status_icon();
     SendMessageW(glyph,STM_SETICON,(WPARAM)LoadImageW(GetModuleHandleW(NULL),
@@ -106,9 +107,13 @@ static void menu(POINT pt)
     AppendMenuW(m,MF_STRING,CMD_REFRESH,L"Refresh");
 #ifdef VX2_ECO
     UINT flags=MF_STRING|(view.switching?0:MF_GRAYED);
-    AppendMenuW(m,MF_STRING,CMD_REPAIR,L"Repair power schemes");
-    AppendMenuW(m,flags,CMD_BALANCED,L"Select Balanced");
-    AppendMenuW(m,flags,CMD_SAVER,L"Select Power Saver");
+    AppendMenuW(m,flags,CMD_SAVER,L"Best Power Efficiency");
+    AppendMenuW(m,flags,CMD_BALANCED,L"Balanced");
+    AppendMenuW(m,flags,CMD_PERFORMANCE,L"Best Performance");
+    if (view.mode>=BALANCED && view.mode<=PERFORMANCE)
+        CheckMenuRadioItem(m,2,4,view.mode==SAVER?2:view.mode==BALANCED?3:4,MF_BYPOSITION);
+    AppendMenuW(m,MF_STRING,CMD_SETTINGS,L"Open Power && battery settings");
+    AppendMenuW(m,MF_STRING,CMD_REPAIR,L"Reinitialize power integration");
     AppendMenuW(m,MF_STRING|(view.handling?MF_CHECKED:0),CMD_HANDLING,L"Handle ECO button");
 #endif
     AppendMenuW(m,MF_SEPARATOR,0,NULL);
@@ -145,7 +150,7 @@ static void layout(BOOL fonts)
         HFONT old=normal,oldbig=large;
         normal=CreateFontW(-PX(15),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
         large=CreateFontW(-PX(21),0,0,0,FW_SEMIBOLD,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
-        HWND controls[]={heading,body,action,secondary};
+        HWND controls[]={heading,body,action,secondary,third};
         for (size_t i=0;i<ARRAYSIZE(controls);i++) if (controls[i])
             SendMessageW(controls[i],WM_SETFONT,(WPARAM)(i?normal:large),TRUE);
         if (old) DeleteObject(old);
@@ -160,6 +165,7 @@ static void layout(BOOL fonts)
     MoveWindow(body,PX(20),y,w-PX(40),h-y-PX(62),TRUE);
     MoveWindow(action,PX(20),h-PX(46),PX(143),PX(32),TRUE);
     if (secondary) MoveWindow(secondary,PX(174),h-PX(46),PX(143),PX(32),TRUE);
+    if (third) MoveWindow(third,PX(326),h-PX(46),PX(143),PX(32),TRUE);
 #undef PX
 }
 static HWND control(const WCHAR *cl,const WCHAR *name,DWORD style,int id)
@@ -186,14 +192,14 @@ static LRESULT CALLBACK wndproc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp)
     case WM_CONTEXTMENU: if (!diagnostic) {POINT p; GetCursorPos(&p); menu(p);} return 0;
     case WM_COMMAND:
         if (diagnostic && LOWORD(wp)==CMD_EXIT) {DestroyWindow(hwnd);return 0;}
-        if (!diagnostic && LOWORD(wp)>=CMD_SHOW && LOWORD(wp)<=CMD_REPAIR) dispatch(LOWORD(wp));
+        if (!diagnostic && LOWORD(wp)>=CMD_SHOW && LOWORD(wp)<=CMD_SETTINGS) dispatch(LOWORD(wp));
         return 0;
     case WM_INPUT: case WM_INPUT_DEVICE_CHANGE: model_input(msg,wp,lp); break;
     case WM_POWERBROADCAST:
         if (wp==PBT_APMRESUMEAUTOMATIC || wp==PBT_APMRESUMESUSPEND) model_resume();
         refresh(); return TRUE;
     case WM_TIMER: refresh(); return 0;
-    case WM_SETTINGCHANGE: case WM_THEMECHANGED: if (body) theme(); break;
+    case WM_SETTINGCHANGE: case WM_THEMECHANGED: if (body) {theme();refresh();} break;
     case WM_CTLCOLORSTATIC: case WM_CTLCOLOREDIT:
         if (paper) { SetBkColor((HDC)wp,bg); SetTextColor((HDC)wp,fg); return (LRESULT)paper; } break;
     case WM_ERASEBKGND:
@@ -211,7 +217,13 @@ static LRESULT CALLBACK wndproc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp)
         if (!diagnostic && added) ShowWindow(hwnd,SW_HIDE);
         else DestroyWindow(hwnd);
         return 0;
+#ifdef VX2_ECO
+    case WM_APP+3: model_effective((int)wp);return 0;
+#endif
     case WM_DESTROY:
+#ifdef VX2_ECO
+        model_stop();
+#endif
         KillTimer(hwnd,1);
         if (added) Shell_NotifyIconW(NIM_DELETE,&tray);
         for (size_t i=0;i<ARRAYSIZE(subscriptions);i++)
@@ -266,7 +278,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,LPWSTR args,int show)
         HMENU app=CreatePopupMenu();
         AppendMenuW(app,MF_STRING,CMD_REFRESH,L"&Refresh");
 #ifdef VX2_ECO
-        AppendMenuW(app,MF_STRING,CMD_REPAIR,L"Repair power schemes");
+        AppendMenuW(app,MF_STRING,CMD_SETTINGS,L"Open Power && battery settings");
+        AppendMenuW(app,MF_STRING,CMD_REPAIR,L"Reinitialize power integration");
         AppendMenuW(app,MF_STRING,CMD_HANDLING,L"Toggle ECO button handling");
 #endif
         AppendMenuW(app,MF_STRING,CMD_STARTUP,L"Toggle start with Windows");
@@ -285,15 +298,20 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,LPWSTR args,int show)
         heading=control(L"STATIC",L"",SS_CENTERIMAGE,0);
         body=control(L"EDIT",L"",ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL|WS_TABSTOP,0);
 #ifdef VX2_ECO
-        action=control(L"BUTTON",L"Select Balanced",WS_TABSTOP,CMD_BALANCED);
-        secondary=control(L"BUTTON",L"Select Power Saver",WS_TABSTOP,CMD_SAVER);
+        action=control(L"BUTTON",L"Best Power Efficiency",WS_TABSTOP,CMD_SAVER);
+        secondary=control(L"BUTTON",L"Balanced",WS_TABSTOP,CMD_BALANCED);
+        third=control(L"BUTTON",L"Best Performance",WS_TABSTOP,CMD_PERFORMANCE);
 #else
         gauge=control(PROGRESS_CLASSW,L"",PBS_SMOOTH,0);
         action=control(L"BUTTON",L"Refresh",WS_TABSTOP,CMD_REFRESH);
 #endif
         theme(); layout(TRUE); refresh();
         ShowWindow(window,hidden && added?SW_HIDE:SW_SHOWNORMAL);
+#ifdef VX2_ECO
+        SetTimer(window,1,2000,NULL);
+#else
         SetTimer(window,1,10000,NULL);
+#endif
         const GUID *ids[]={&GUID_ACDC_POWER_SOURCE,&GUID_BATTERY_PERCENTAGE_REMAINING,&GUID_POWERSCHEME_PERSONALITY};
         for (size_t i=0;i<ARRAYSIZE(ids);i++)
             subscriptions[i]=RegisterPowerSettingNotification(window,ids[i],DEVICE_NOTIFY_WINDOW_HANDLE);

@@ -8,11 +8,12 @@
 #include <stddef.h>
 #include "schemes.h"
 
-static const GUID *const standard[]={&GUID_TYPICAL_POWER_SAVINGS,&GUID_MAX_POWER_SAVINGS};
+static const GUID *const standard[]={&GUID_TYPICAL_POWER_SAVINGS,&GUID_MAX_POWER_SAVINGS,&GUID_MIN_POWER_SAVINGS};
 /* Fixed destinations prevent duplicates if creation succeeds but Setup is interrupted. */
 static const GUID clone[]={
     {0x007bbb4a,0x0d2e,0x4133,{0xad,0x1d,0x4f,0xd3,0xef,0x66,0x80,0x9c}},
-    {0x5364171d,0x29fc,0x4bf9,{0xbb,0x0c,0x7a,0xb0,0x82,0xd9,0x08,0x91}}
+    {0x5364171d,0x29fc,0x4bf9,{0xbb,0x0c,0x7a,0xb0,0x82,0xd9,0x08,0x91}},
+    {0xb1f09322,0x6326,0x47e5,{0xb1,0x46,0xa4,0xe9,0x31,0x9c,0xf4,0x54}}
 };
 /* Microsoft PERFEPP: 0 = performance, 100 = maximum energy efficiency. */
 static const GUID epp={0x36687f9e,0xe3a5,0x4dbf,{0xb1,0xdc,0x15,0xeb,0x38,0x1c,0x68,0x63}};
@@ -24,8 +25,8 @@ static BOOL efficiency_settings(const GUID *id)
            !PowerReadDCValueIndex(NULL,id,&GUID_PROCESSOR_SETTINGS_SUBGROUP,&epp,&dc) && ac==100 && dc==100;
 }
 static const WCHAR key[]=L"Software\\ExPLIT\\VX2\\Eco";
-static const WCHAR *const assignment[]={L"BalancedGuid",L"SaverGuid"};
-GUID selected[2];
+static const WCHAR *const assignment[]={L"BalancedGuid",L"SaverGuid",L"PerformanceGuid"};
+GUID selected[3];
 BOOL verified;
 WCHAR scheme_status[320];
 DWORD handling_setting(BOOL write,DWORD value)
@@ -49,9 +50,9 @@ BOOL scheme_exists(const GUID *id)
 /* Windows' Personality setting: 0 = Power saver, 1 = High performance, 2 = Balanced. */
 static BOOL compatible(const GUID *id,int role)
 {
-    DWORD ac,dc,expected=role?0:2;
-    if (IsEqualGUID(id,&efficient)) return role && efficiency_settings(id);
-    if (IsEqualGUID(id,standard[!role]) || IsEqualGUID(id,&GUID_MIN_POWER_SAVINGS)) return FALSE;
+    DWORD ac,dc,expected=role==2?1:role==1?0:2;
+    if (IsEqualGUID(id,&efficient)) return role==1 && efficiency_settings(id);
+    for (int i=0;i<3;i++) if (IsEqualGUID(id,standard[i])) return role==i;
     return IsEqualGUID(id,standard[role]) ||
         (!PowerReadACValueIndex(NULL,id,&NO_SUBGROUP_GUID,&GUID_POWERSCHEME_PERSONALITY,&ac) &&
          !PowerReadDCValueIndex(NULL,id,&NO_SUBGROUP_GUID,&GUID_POWERSCHEME_PERSONALITY,&dc) &&
@@ -150,8 +151,7 @@ static DWORD derive_saver(void)
     if (!e) e=PowerWriteDCValueIndex(NULL,&efficient,&GUID_PROCESSOR_SETTINGS_SUBGROUP,&epp,100);
     if (!e && !efficiency_settings(&efficient)) e=ERROR_INVALID_DATA;
     if (!e) e=PowerWriteFriendlyName(NULL,&efficient,NULL,NULL,(UCHAR *)label,sizeof label);
-    if (e) PowerDeleteScheme(NULL,&efficient); /* Our newly created, inactive copy only. */
-    else selected[1]=efficient;
+    if (!e) selected[1]=efficient;
     return e;
 }
 DWORD prepare_schemes(void)
@@ -161,11 +161,11 @@ DWORD prepare_schemes(void)
     if (!lock) return GetLastError();
     DWORD wait=WaitForSingleObject(lock,30000),e=0;
     if (wait!=WAIT_OBJECT_0 && wait!=WAIT_ABANDONED) {
-        wcscpy(scheme_status,L"Another power scheme check is in progress. Choose Repair power schemes to retry.");
+        wcscpy(scheme_status,L"Another power scheme check is in progress. Choose Reinitialize power integration to retry.");
         CloseHandle(lock);return ERROR_BUSY;
     }
     GUID *original=NULL;
-    selected[0]=*standard[0];selected[1]=*standard[1];
+    selected[0]=*standard[0];selected[1]=*standard[1];selected[2]=*standard[2];
     e=PowerGetActiveScheme(NULL,&original);
     if (!e && !original) e=ERROR_INVALID_DATA;
     BOOL standby=modern_standby();
@@ -175,6 +175,7 @@ DWORD prepare_schemes(void)
         if (e==ERROR_NOT_FOUND || e==ERROR_FILE_NOT_FOUND || e==ERROR_NOT_SUPPORTED ||
             (standby && e!=0 && e!=ERROR_CANCELLED && e!=ERROR_ACCESS_DENIED)) e=derive_saver();
     }
+    if (!e) e=resolve(2);
     if (!e && IsEqualGUID(&selected[0],&selected[1])) e=ERROR_INVALID_DATA;
     DWORD restore=0;
     if (!e) {
@@ -186,18 +187,19 @@ DWORD prepare_schemes(void)
                 if (!e) e=activate_checked(&selected[1]);
             }
         }
+        if (!e) e=activate_checked(&selected[2]);
         restore=activate_checked(original);
         if (restore) e=restore;
     }
-    for (int r=0;!e && r<2;r++)
+    for (int r=0;!e && r<3;r++)
         e=RegSetKeyValueW(HKEY_CURRENT_USER,key,assignment[r],REG_BINARY,&selected[r],sizeof(GUID));
     LocalFree(original);
     if (restore) swprintf(scheme_status,320,L"Windows could not restore the original active plan (error %lu). Check Windows Power Options.",restore);
     else if (e) {
-        swprintf(scheme_status,320,L"%lsWindows could not provision or activate both schemes (error %lu). Switching is disabled. Check device or organization policy, then choose Repair power schemes.",
+        swprintf(scheme_status,320,L"%lsWindows could not provision or activate all three schemes (error %lu). Switching is disabled. Check device or organization policy, then choose Reinitialize power integration.",
                  standby?L"Modern Standby is enabled; Windows may permit only Balanced. ":L"",e);
-    } else if (IsEqualGUID(&selected[1],&efficient)) wcscpy(scheme_status,L"Power Saver uses a Balanced-derived scheme with maximum processor efficiency preference. Both activations verified.");
-    else wcscpy(scheme_status,L"Both schemes passed activation and readback. The original active plan was restored.");
+    } else if (IsEqualGUID(&selected[1],&efficient)) wcscpy(scheme_status,L"Power Saver uses a Balanced-derived scheme with maximum processor efficiency preference. All three activations verified.");
+    else wcscpy(scheme_status,L"All three schemes passed activation and readback. The original active plan was restored.");
     verified=!e;
     ReleaseMutex(lock);CloseHandle(lock);return e;
 }

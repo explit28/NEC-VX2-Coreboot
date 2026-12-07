@@ -19,4 +19,4 @@ msibuild vx2.msi -q "UPDATE \`RemoveFile\` SET \`DirProperty\` = 'MenuDir' WHERE
 msibuild vx2.msi -q "INSERT INTO \`RemoveFile\` (\`FileKey\`,\`Component_\`,\`FileName\`,\`DirProperty\`,\`InstallMode\`) VALUES ('BatteryUserStartup','BatteryApp','VX2BAT.LNK|ExPLIT VX2 Battery.lnk','StartupFolder',2)"
 msibuild vx2.msi -q "INSERT INTO \`RemoveFile\` (\`FileKey\`,\`Component_\`,\`FileName\`,\`DirProperty\`,\`InstallMode\`) VALUES ('EcoUserStartup','EcoApp','VX2ECO.LNK|ExPLIT VX2 ECO.lnk','StartupFolder',2)"
 python3 "$root/scripts/normalize-msi.py" vx2.msi
-bash "$root/scripts/embed-setup.sh" "$out/installer" "$out/ExPLIT-VX2-Windows-x64-0.2.1-Setup.exe"
+bash "$root/scripts/embed-setup.sh" "$out/installer" "$out/ExPLIT-VX2-Windows-x64-0.2.2-Setup.exe"

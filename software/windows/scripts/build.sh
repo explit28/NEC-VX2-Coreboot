@@ -11,7 +11,7 @@ for app in battery eco; do
     define=(); extra=()
     case $app in
         battery) source=battery-diagnostics/battery.c;;
-        eco) define=(-DVX2_ECO); extra=(eco-key/schemes.c); source=eco-key/eco.c;;
+        eco) define=(-DVX2_ECO); extra=(eco-key/schemes.c eco-key/modes.c); source=eco-key/eco.c;;
     esac
     "$res" --preprocessor="$cc" --preprocessor-arg=-DRC_INVOKED --preprocessor-arg=-E --preprocessor-arg=-xc-header -Iresources "${define[@]}" -O coff resources/application.rc "$out/$app.res.o"
     "$cc" "${flags[@]}" "${define[@]}" "${extra[@]}" "$out/$app.res.o" gui/shell.c gui/startup.c "$source" -o "$out/vx2-$app.exe" \

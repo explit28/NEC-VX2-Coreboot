@@ -34,6 +34,7 @@ END
 100 ICON "icons/saver.ico"
 101 ICON "icons/balanced.ico"
 102 ICON "icons/other.ico"
+103 ICON "icons/performance.ico"
 #elif defined(VX2_SETUP)
 100 ICON "icons/battery.ico"
 #else

@@ -46,6 +46,9 @@ static void exercise(const WCHAR *exe,const WCHAR *cls,const WCHAR *link)
     require(!IsWindowVisible(h),"close hides window");
     HANDLE second=launch(exe);
     require(WaitForSingleObject(second,5000)==WAIT_OBJECT_0,"second instance exits"); CloseHandle(second);
+    /* The duplicate instance posts the reveal request; its process exit
+     * does not guarantee the original UI thread has handled it yet. */
+    for (int i=0;i<100 && !IsWindowVisible(h);i++) Sleep(50);
     require(IsWindowVisible(h),"second launch reveals first window");
     ShowWindow(h,SW_MINIMIZE);
     require(!IsWindowVisible(h),"minimize to tray");

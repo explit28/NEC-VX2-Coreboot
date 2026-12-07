@@ -3,7 +3,7 @@
 #ifndef VX2_SCHEMES_H
 #define VX2_SCHEMES_H
 #include <windows.h>
-extern GUID selected[2];
+extern GUID selected[3];
 extern BOOL verified;
 extern WCHAR scheme_status[320];
 BOOL scheme_exists(const GUID *id);

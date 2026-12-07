@@ -1,0 +1,4 @@
+fcd64880fafea08fa33306b7519e0caf5823fe311415e1427de0e1e78e5ca253  ExPLIT-VX2-Windows-x64-0.2.2.zip
+c69d88a61f86ce93af535f98a2c7b8e675311045b4b28631e897cfafdb5ab635  ExPLIT-VX2-Windows-x64-0.2.2-Setup.exe
+e7e3d3648302a2bfd61f7339929e580933ac4e4f009f43da3b5a8ece33d27fda  vx2-battery.exe
+d3b7335e999e6eabd6131fe9ac1a8b9a32522dbbb76eca9814f0945fa2f1a629  vx2-eco.exe

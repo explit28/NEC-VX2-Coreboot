@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-2.0-only -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
- <Product Id="{2E748E30-8899-48DD-BF2F-D9741BA11CD0}" UpgradeCode="{F943FA82-AF0A-43A7-8A8C-644C6F9BB368}" Name="ExPLIT NEC VX-2 Windows Tools" Language="1033" Version="0.2.1" Manufacturer="ExPLIT">
+ <Product Id="{2E748E30-8899-48DD-BF2F-D9741BA11CD0}" UpgradeCode="{F943FA82-AF0A-43A7-8A8C-644C6F9BB368}" Name="ExPLIT NEC VX-2 Windows Tools" Language="1033" Version="0.2.2" Manufacturer="ExPLIT">
   <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"/>
   <Media Id="1" Cabinet="apps.cab" EmbedCab="yes"/>
   <Property Id="ARPNOMODIFY" Value="1"/>

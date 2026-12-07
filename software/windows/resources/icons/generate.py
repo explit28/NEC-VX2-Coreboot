@@ -17,13 +17,17 @@ def draw(name, kind, level=4, state='idle'):
         d.line((63,27,63,97),fill=white,width=8);d.line((25,43,100,43),fill=green,width=7)
         for x in (33,91):d.polygon([(x,47),(x-16,72),(x+16,72)],fill=green)
         d.line((42,98,84,98),fill=white,width=7)
+    elif kind=='performance':
+        d.arc((18,29,110,119),180,360,fill=white,width=10)
+        d.line((63,78,91,48),fill='#ffc36e',width=10)
+        d.ellipse((54,68,73,87),fill=white)
     elif kind=='saver':
         d.polygon([(23,83),(26,56),(46,36),(106,22),(94,71),(71,92),(38,97)],fill=green)
         d.line((24,108,83,51),fill=white,width=7)
     else:
         for x in (33,63,93):d.ellipse((x-7,57,x+7,71),fill=white)
     im.save(out/(name+'.ico'),sizes=[(16,16),(20,20),(24,24),(32,32),(48,48),(64,64),(128,128)])
-for kind in ('balanced','saver','other'):draw(kind,kind)
+for kind in ('balanced','saver','performance','other'):draw(kind,kind)
 draw('battery','battery')
 draw('unknown','battery',0,'unknown')
 for i,state in enumerate(('idle','ac','out')):
