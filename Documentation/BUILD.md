@@ -17,6 +17,8 @@ git checkout --detach "$base"
 git fetch --no-tags origin refs/changes/59/97759/9
 test "$(git rev-parse FETCH_HEAD)" = "$ps9"
 for patch in "$PACKAGE"/patches/*.patch; do git apply --index "$patch"; done
+# Restore the historical review document for exact tree verification.
+git restore --source="$ps9" --staged --worktree -- Documentation/mainboard/nec/versapro_vx2.md
 board=src/mainboard/nec/versapro_vx2
 cp "$VBT" "$board/data.vbt"
 git show "$ps9:$board/hda_verb.c" > "$board/hda_verb.c"

@@ -1,7 +1,7 @@
 # NEC VersaPro VX-2
 
-HDMI video remains unresolved: the monitor EDID can be read, but no image
-has been confirmed. External microphone operation and the ECO button and
-indicator have not been verified.
+On 26.09-981 STABLE, HDMI audio and the internal and external microphones
+work under Linux and Windows. HDMI video remains unresolved. ECO button
+functionality is under investigation.
 
 OEM thermal and vendor SMI methods are not implemented.

@@ -1,10 +1,10 @@
-# NEC VersaPro VX-2 — coreboot 26.09-981 stable
+# NEC VersaPro VX-2 — coreboot 26.09-981 LATEST STABLE
 
 ExPLIT’s coreboot port for the NEC VersaPro VX-2 / Compal LA-C423P was hardware-tested under Linux and Windows on **2026-12-07**. Intel UHD 620 graphics use native libgfxinit and the NEC VBT, without a Legacy VBIOS or proprietary GOP.
 
 The NEC Realtek ALC293 initialization restores headphone detection, automatic speaker/headphone switching and internal microphone capture. EC and ACPI support provide battery and AC adapter reporting, charging LED operation and suspend/resume. The optional HS07 webcam retrofit, CardBus and 16-bit PCMCIA remain supported.
 
-**HDMI audio works under Linux; HDMI video remains unresolved.** The latest Linux test did not detect the external display. Earlier tests read its EDID but produced no picture. See the [hardware matrix](Documentation/HARDWARE-COMPATIBILITY.md) for test scope, including the external microphone and ECO controls.
+**HDMI audio works under Linux and Windows; HDMI video remains unresolved.** The latest Linux test did not detect the external display. Earlier tests read its EDID but produced no picture. See the [hardware matrix](Documentation/HARDWARE-COMPATIBILITY.md) for the full test record. The external microphone works on both systems. ECO button functionality is under investigation.
 
 The [CardBus](https://review.coreboot.org/c/coreboot/+/97774/5) and [mainboard](https://review.coreboot.org/c/coreboot/+/97759/9) changes are under review. The two-patch validation build derives version 26.09-965 and was not separately hardware-tested. [Build versions and ROM identities](BUILD-VERSION.md) distinguish it from both stable releases.
 

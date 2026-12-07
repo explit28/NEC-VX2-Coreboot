@@ -4,7 +4,7 @@ Current stable firmware: coreboot `26.09-981` · System: NEC VersaPro VX-2 / Com
 
 ✅ Working (hardware-tested) · ❓ Further testing required · ⚠️ Limitation · — Not separately confirmed / not applicable.
 
-The owner tested the complete 981 firmware on Linux and Windows. The Linux results below identify individual functions. Windows confirmation is for the firmware as a whole; earlier per-device results remain historical evidence. A dash does not mean a test failed. On historical 965 only internal speakers were confirmed among the analog audio functions.
+The owner confirmed the functions marked “981 Linux and Windows” on both systems. Other notes retain their original test scope. On historical 965 only internal speakers were confirmed among the analog audio functions.
 
 ## Linux and Windows hardware test matrix
 
@@ -29,31 +29,30 @@ The owner tested the complete 981 firmware on Linux and Windows. The Linux resul
 | Internal WLAN | ✅ | ✅ | Retrofitted Intel AX200; earlier stable validation |
 | WLAN after resume | ✅ | ✅ | Earlier stable validation |
 | Bluetooth | ✅ | ✅ | Earlier stable validation |
-| Internal speaker playback | ✅ | — | 981 Linux |
-| Speakers selected with jack empty | ✅ | — | 981 Linux |
-| Headphone playback | ✅ | — | 981 Linux |
-| Headphone insertion detection | ✅ | — | 981 Linux |
-| Headphone removal detection | ✅ | — | 981 Linux |
-| Automatic speaker/headphone switching | ✅ | — | 981 Linux |
-| Internal microphone capture | ✅ | — | 981 Linux |
-| Volume control | ✅ | — | 981 Linux |
-| Mute | ✅ | — | 981 Linux |
-| Audio after suspend/resume | ✅ | — | 981 Linux |
-| HDMI audio | ✅ | — | 981 Linux |
-| External microphone | ❓ | — | Not separately confirmed |
-| RJ45 Ethernet | ✅ | ✅ | Earlier stable validation |
-| Internal keyboard / touchpad | ✅ | ✅ | Earlier stable validation |
-| Suspend / resume | ✅ | ✅ | 981 Linux; earlier Windows result |
-| Shutdown | ✅ | — | 981 Linux |
-| Battery reporting | ✅ | — | 981 Linux |
-| Battery charge level | ✅ | — | 981 Linux |
-| Charging/discharging status | ✅ | — | 981 Linux |
-| AC adapter insertion | ✅ | — | 981 Linux |
-| AC adapter removal | ✅ | — | 981 Linux |
-| Charging LED while powered on | ✅ | — | 981 Linux |
-| Charging LED while powered off | ✅ | — | 981 Linux |
-| ECO button | ❓ | ❓ | Handler included; individual test pending |
-| ECO LED | ❓ | ❓ | Individual test pending |
+| Internal speaker playback | ✅ | ✅ | 981 Linux and Windows |
+| Speakers selected with jack empty | ✅ | ✅ | 981 Linux and Windows |
+| Headphone playback | ✅ | ✅ | 981 Linux and Windows |
+| Headphone insertion detection | ✅ | ✅ | 981 Linux and Windows |
+| Headphone removal detection | ✅ | ✅ | 981 Linux and Windows |
+| Automatic speaker/headphone switching | ✅ | ✅ | 981 Linux and Windows |
+| Internal microphone capture | ✅ | ✅ | 981 Linux and Windows |
+| Volume control | ✅ | ✅ | 981 Linux and Windows |
+| Mute | ✅ | ✅ | 981 Linux and Windows |
+| Audio after suspend/resume | ✅ | ✅ | 981 Linux and Windows |
+| HDMI audio | ✅ | ✅ | 981 Linux and Windows |
+| External microphone | ✅ | ✅ | 981 Linux and Windows |
+| RJ45 Ethernet | ✅ | ✅ | 981 Linux and Windows |
+| Internal keyboard / touchpad | ✅ | ✅ | 981 Linux and Windows |
+| Suspend / resume | ✅ | ✅ | 981 Linux and Windows |
+| Shutdown | ✅ | ✅ | 981 Linux and Windows |
+| Battery reporting | ✅ | ✅ | 981 Linux and Windows |
+| Battery charge level | ✅ | ✅ | 981 Linux and Windows |
+| Charging/discharging status | ✅ | ✅ | 981 Linux and Windows |
+| AC adapter insertion | ✅ | ✅ | 981 Linux and Windows |
+| AC adapter removal | ✅ | ✅ | 981 Linux and Windows |
+| Charging LED while powered on | ✅ | ✅ | 981 Linux and Windows |
+| Charging LED while powered off | ✅ | ✅ | 981 Linux and Windows |
+| ECO button | ❓ | ❓ | Functionality under investigation |
 | Battery operation | ✅ | ✅ | Earlier stable validation |
 | Battery charging | ✅ | ✅ | Earlier stable validation |
 | TPM 2.0 | ✅ | — | Linux detection via `tpm_tis`; Windows-specific result not recorded |

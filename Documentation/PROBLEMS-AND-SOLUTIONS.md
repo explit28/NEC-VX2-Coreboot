@@ -30,18 +30,18 @@ The 2026-12-05 hardware test confirms Windows UHD 620 acceleration without Code 
 
 The optional Lenovo ThinkPad L570 Chicony assembly replaces the original microphone PCB above the display, retains the two-microphone arrangement and adds the USB camera. The camera is `04f2:b5ab`; OEM ACPI places `WCAM` under xHCI port HS07. The coreboot port enables USB2 entry `[6]` with `USB2_PORT_MID(OC_SKIP)`. The camera and previously supported USB devices remain functional. The Intel Imaging Signal Processor `8086:1919` is separate from this camera.
 
-The full hardware matrix and current test scope are in [HARDWARE-COMPATIBILITY.md](HARDWARE-COMPATIBILITY.md). HDMI remains unresolved.
+The full hardware matrix and current test scope are in [HARDWARE-COMPATIBILITY.md](HARDWARE-COMPATIBILITY.md). HDMI video remains unresolved.
 
 ## Analog audio
 
 Programming only the OEM pin defaults left headphones permanently reported as present: speakers were not selected with the jack empty, and headphones were silent. Bypassing coreboot HDA initialization restored speaker playback but left headphones and microphones unusable. Historical 965 confirmed only speaker playback.
 
-NEC’s PeiBoardConfigInit contains two ALC293 tables with identical pin defaults and different coefficients. The MAIN configuration selects 132 commands. Coreboot preserves their order, including resets, Realtek coefficients, amplifier settings and power transitions. Hardware tests confirmed jack insertion/removal, playback, switching and the internal microphone. No single command has been isolated as the cause.
+NEC’s PeiBoardConfigInit contains two ALC293 tables with identical pin defaults and different coefficients. The MAIN configuration selects 132 commands. Coreboot preserves their order, including resets, Realtek coefficients, amplifier settings and power transitions. Tests on 981 under Linux and Windows confirmed jack insertion/removal, playback, automatic switching, internal and external microphones, volume, mute and audio after resume. No single command has been isolated as the cause.
 
 ## Battery, AC adapter and charging LED
 
-Earlier releases lacked complete battery reporting. The ACPI AC and BAT0 devices read the OEM EC battery mailbox with bounded waits, deliver AC and battery notifications, and map the unknown-current sentinel correctly. Battery level, charging/discharging and adapter detection work on 981. The EC now receives the OEM OSTY/ECRD initialization with the established SCI/GPE routing. The charging LED works both powered on and powered off; the effect of an individual EC change has not been isolated.
+Earlier releases lacked complete battery reporting. The ACPI AC and BAT0 devices read the OEM EC battery mailbox with bounded waits, deliver AC and battery notifications, and map the unknown-current sentinel correctly. Battery level, charging/discharging and adapter detection work on 981 under both Linux and Windows. The EC now receives the OEM OSTY/ECRD initialization with the established SCI/GPE routing. The charging LED works both powered on and powered off; the effect of an individual EC change has not been isolated.
 
 ## Remaining limitations
 
-The latest Linux test did not detect the external HDMI display; earlier tests read EDID without a picture. HDMI audio works. The ECO handler remains included, but the ECO button and LED require individual tests.
+The latest Linux test did not detect the external HDMI display; earlier tests read EDID without a picture. HDMI audio works on both systems. ECO button functionality is under investigation.

@@ -2,7 +2,7 @@
 
 ## 26.09-981 STABLE — 2026-12-07
 
-The owner hardware-tested the complete firmware under Linux and Windows. NEC’s full ALC293 initialization enables headphone playback, jack detection, automatic output switching and internal microphone capture. ACPI battery reporting, AC adapter detection, EC initialization, charging LED operation and power management were validated. The ECO handler is included; individual ECO button/LED tests remain pending. External microphone operation is not separately confirmed. HDMI audio worked under Linux; HDMI video remains unresolved.
+The owner hardware-tested the complete firmware under Linux and Windows. NEC’s full ALC293 initialization enables headphone playback, jack detection, automatic output switching and internal microphone capture. ACPI battery reporting, AC adapter detection, EC initialization, charging LED operation and power management were validated. Both systems passed the external microphone, volume, mute, audio after resume, RJ45 Ethernet, internal keyboard and touchpad, suspend/resume, shutdown and HDMI audio tests. ECO button functionality is under investigation; HDMI video remains unresolved.
 
 The displayed version is derived from the release tag and Git distance without a hash suffix. The existing board review was updated to [patch set 9](https://review.coreboot.org/c/coreboot/+/97759/9); the four latest review requests were addressed (HDA table, VBT provenance, Kconfig ordering and standard VBT path).
 
