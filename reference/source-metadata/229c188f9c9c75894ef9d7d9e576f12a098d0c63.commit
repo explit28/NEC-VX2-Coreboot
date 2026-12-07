@@ -1,0 +1,20 @@
+tree 3dd387641e8b7bf6d5cd1d6c4aa3034a9f79d93d
+parent ff627e8eba3d86e6f79c6d3e4653cd3acf2b041d
+author Pawel Radomychelski <explit@mailbox.org> 1796626944 +0100
+committer Pawel Radomychelski <explit@mailbox.org> 1796626944 +0100
+
+mb/nec: Add support for VersaPro VX-2
+
+Add the Compal LA-C423P board with native graphics, an ALC293 codec,
+CardBus, and the internal webcam on HS07. Configure the EC runtime mode,
+AC and battery reporting, SCI routing, and the ECO switch handler.
+
+Use the board VBT extracted with UEFIExtract A76 from IntelGopVbt
+(878AC2CC-5343-46F2-B563-51F89DAF56BA) in NEC BIOS N28ET37W 1.21.
+Use the 132 ALC293 commands selected by the same BIOS for the MAIN
+notebook and the HDA controller subsystem ID from the OEM PCI capture.
+
+Change-Id: Ic47966b6d08122709f3d73ad5c3634956e62dcc8
+Signed-off-by: Pawel Radomychelski <explit@mailbox.org>
+
+AI-generated

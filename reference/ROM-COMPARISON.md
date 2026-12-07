@@ -1,3 +1,3 @@
-# Tested 981 versus consolidated 965 validation
+# Tested 969 versus previous 981 STABLE
 
-The prior validation compared both 16 MiB images. The descriptor, GbE, ME, FMAP, MRC cache and SMMSTORE matched. The 17,490 different bytes were confined to COREBOOT; linked stage differences traced to version/time fields and consequent compression and metadata changes. DSDT, EDK2 payload, FSP-M/S, microcode, FIT, VBT and the active ramstage HDA command stream matched. The complete effective configuration matched. Only the original 981 binary was physically tested in this comparison. [Image identities](../BUILD-VERSION.md).
+Both MAIN ROMs are 16,777,216 bytes; 17,498 changed bytes are confined to COREBOOT. Descriptor/HAP, GbE, ME, FMAP, MRC cache, SMMSTORE, CBFS member list, EDK2 payload, FSP-M/S, FIT, microcode, NEC VBT and all 132 active OEM HDA commands match. Linked stage differences are build/version metadata. In the DSDT only the keyboard hardware ID and resulting checksum change; keyboard resources, compatible ID, GPE routing and EC/battery handling are unchanged. There are no diagnostic counters. See [release identities](../BUILD-VERSION.md).

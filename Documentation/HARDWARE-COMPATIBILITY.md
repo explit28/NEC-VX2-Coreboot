@@ -1,10 +1,10 @@
 # Hardware compatibility
 
-Current stable firmware: coreboot `26.09-981` · System: NEC VersaPro VX-2 / Compal LA-C423P · Hardware validation date: 2026-12-07.
+Current stable firmware: coreboot `26.09-969` · System: NEC VersaPro VX-2 / Compal LA-C423P · Hardware validation date: 2026-12-07.
 
 ✅ Working (hardware-tested) · ❓ Further testing required · ⚠️ Limitation · — Not separately confirmed / not applicable.
 
-The owner confirmed the functions marked “981 Linux and Windows” on both systems. Other notes retain their original test scope. On historical 965 only internal speakers were confirmed among the analog audio functions.
+The owner physically tested the functional 969 MAIN image and confirmed that previously supported hardware continues to work. “969 Linux and Windows” carries forward the dual-OS test results from 981. Other rows retain their original OS scope; a firmware event is distinct from application support. On historical 965 only internal speakers were confirmed among the analog audio functions.
 
 ## Linux and Windows hardware test matrix
 
@@ -29,30 +29,33 @@ The owner confirmed the functions marked “981 Linux and Windows” on both sys
 | Internal WLAN | ✅ | ✅ | Retrofitted Intel AX200; earlier stable validation |
 | WLAN after resume | ✅ | ✅ | Earlier stable validation |
 | Bluetooth | ✅ | ✅ | Earlier stable validation |
-| Internal speaker playback | ✅ | ✅ | 981 Linux and Windows |
-| Speakers selected with jack empty | ✅ | ✅ | 981 Linux and Windows |
-| Headphone playback | ✅ | ✅ | 981 Linux and Windows |
-| Headphone insertion detection | ✅ | ✅ | 981 Linux and Windows |
-| Headphone removal detection | ✅ | ✅ | 981 Linux and Windows |
-| Automatic speaker/headphone switching | ✅ | ✅ | 981 Linux and Windows |
-| Internal microphone capture | ✅ | ✅ | 981 Linux and Windows |
-| Volume control | ✅ | ✅ | 981 Linux and Windows |
-| Mute | ✅ | ✅ | 981 Linux and Windows |
-| Audio after suspend/resume | ✅ | ✅ | 981 Linux and Windows |
-| HDMI audio | ✅ | ✅ | 981 Linux and Windows |
-| External microphone | ✅ | ✅ | 981 Linux and Windows |
-| RJ45 Ethernet | ✅ | ✅ | 981 Linux and Windows |
-| Internal keyboard / touchpad | ✅ | ✅ | 981 Linux and Windows |
-| Suspend / resume | ✅ | ✅ | 981 Linux and Windows |
-| Shutdown | ✅ | ✅ | 981 Linux and Windows |
-| Battery reporting | ✅ | ✅ | 981 Linux and Windows |
-| Battery charge level | ✅ | ✅ | 981 Linux and Windows |
-| Charging/discharging status | ✅ | ✅ | 981 Linux and Windows |
-| AC adapter insertion | ✅ | ✅ | 981 Linux and Windows |
-| AC adapter removal | ✅ | ✅ | 981 Linux and Windows |
-| Charging LED while powered on | ✅ | ✅ | 981 Linux and Windows |
-| Charging LED while powered off | ✅ | ✅ | 981 Linux and Windows |
-| ECO button | ❓ | ❓ | Functionality under investigation |
+| Internal speaker playback | ✅ | ✅ | 969 Linux and Windows |
+| Speakers selected with jack empty | ✅ | ✅ | 969 Linux and Windows |
+| Headphone playback | ✅ | ✅ | 969 Linux and Windows |
+| Headphone insertion detection | ✅ | ✅ | 969 Linux and Windows |
+| Headphone removal detection | ✅ | ✅ | 969 Linux and Windows |
+| Automatic speaker/headphone switching | ✅ | ✅ | 969 Linux and Windows |
+| Internal microphone capture | ✅ | ✅ | 969 Linux and Windows |
+| Volume control | ✅ | ✅ | 969 Linux and Windows |
+| Mute | ✅ | ✅ | 969 Linux and Windows |
+| Audio after suspend/resume | ✅ | ✅ | 969 Linux and Windows |
+| HDMI audio | ✅ | ✅ | 969 Linux and Windows |
+| External microphone | ✅ | ✅ | 969 Linux and Windows |
+| RJ45 Ethernet | ✅ | ✅ | 969 Linux and Windows |
+| Internal keyboard / touchpad | ✅ | ✅ | 969 Linux and Windows |
+| Suspend / resume | ✅ | ✅ | 969 Linux and Windows |
+| Shutdown | ✅ | ✅ | 969 Linux and Windows |
+| Battery reporting | ✅ | ✅ | 969 Linux and Windows |
+| Battery charge level | ✅ | ✅ | 969 Linux and Windows |
+| Charging/discharging status | ✅ | ✅ | 969 Linux and Windows |
+| AC adapter insertion | ✅ | ✅ | 969 Linux and Windows |
+| AC adapter removal | ✅ | ✅ | 969 Linux and Windows |
+| Charging LED while powered on | ✅ | ✅ | 969 Linux and Windows |
+| Charging LED while powered off | ✅ | ✅ | 969 Linux and Windows |
+| Physical ECO button / keyboard event | ✅ | — | Owner confirmed extended PS/2 scan E0 17; Linux atkbd reports translated scan 0x97. No separate Windows raw-event trace claimed. |
+| OEM keyboard identification | ✅ | ✅ | Firmware exposes ACPI NCT0011 with generic keyboard compatibility; this is a device identifier, not a plan change. |
+| ECO power-profile binding | Supported | ⚠️ | Linux can map the event to an input key and select an OS profile. The original Windows 10 ECO Mode Setting Tool does not work on tested Windows 11. |
+| NEC battery diagnostic application | — | ⚠️ | Does not work under Windows 11. Standard ACPI battery reporting and charging remain functional. |
 | Battery operation | ✅ | ✅ | Earlier stable validation |
 | Battery charging | ✅ | ✅ | Earlier stable validation |
 | TPM 2.0 | ✅ | — | Linux detection via `tpm_tis`; Windows-specific result not recorded |
@@ -84,4 +87,4 @@ The Intel Imaging Signal Processor 2500 (`8086:1919`) is a separate device. It i
 
 ## Stable release
 
-See [firmware identities](../BUILD-VERSION.md) for the tested 981 checksum and historical rollback references. No ROM is distributed here.
+See [firmware identities](../BUILD-VERSION.md) for the tested 969 checksum and historical rollback references. No ROM is distributed here.

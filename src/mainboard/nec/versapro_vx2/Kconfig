@@ -26,6 +26,10 @@ config MAINBOARD_PART_NUMBER
 config MAINBOARD_VERSION
 	default "1.0"
 
+# The NEC VersaPro keyboard filter matches this OEM ACPI hardware ID.
+config PS2K_EISAID
+	default "NCT0011"
+
 config DIMM_MAX
 	default 2
 

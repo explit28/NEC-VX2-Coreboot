@@ -1,8 +1,14 @@
 # Release notes
 
-## 26.09-981 STABLE — 2026-12-07
+## 26.09-969 LATEST STABLE — 2026-12-07
 
-The owner hardware-tested the complete firmware under Linux and Windows. NEC’s full ALC293 initialization enables headphone playback, jack detection, automatic output switching and internal microphone capture. ACPI battery reporting, AC adapter detection, EC initialization, charging LED operation and power management were validated. Both systems passed the external microphone, volume, mute, audio after resume, RJ45 Ethernet, internal keyboard and touchpad, suspend/resume, shutdown and HDMI audio tests. ECO button functionality is under investigation; HDMI video remains unresolved.
+ExPLIT promoted the exact functional MAIN ROM after physical testing. Previously supported Linux and Windows hardware remains functional, including the full OEM audio sequence, battery and adapter reporting, charging light, and suspend/resume. The keyboard exposes NEC’s NCT0011 hardware ID and the physical ECO button generates E0 17. Linux can bind that event to operating-system power profiles. The original NEC ECO Mode Setting Tool and battery diagnostic utility do not work on Windows 11. HDMI audio works; HDMI video remains unresolved.
+
+Source: `e3fc940abf9fe2b4dc28708c89db452b31c411e7`. Official base: `14b161360b208d1613e84e3db65352eca3ad9882`. Size: 16,777,216 bytes. SHA-256: `f725e4c0351891fdce8ca5db28e218d7eda3e392c4fffe24da6e790b691e97dc`. The consolidated commit history accounts for the lower version. No ROM was rebuilt for promotion. The former 981 remains a recovery release.
+
+## Previous 26.09-981 STABLE — 2026-12-07
+
+The owner hardware-tested the complete firmware under Linux and Windows. NEC’s full ALC293 initialization enables headphone playback, jack detection, automatic output switching and internal microphone capture. ACPI battery reporting, AC adapter detection, EC initialization, charging LED operation and power management were validated. Both systems passed the external microphone, volume, mute, audio after resume, RJ45 Ethernet, internal keyboard and touchpad, suspend/resume, shutdown and HDMI audio tests. At the time of the 981 test, ECO button functionality was under investigation; HDMI video remains unresolved.
 
 The displayed version is derived from the release tag and Git distance without a hash suffix. The existing board review was updated to [patch set 9](https://review.coreboot.org/c/coreboot/+/97759/9); the four latest review requests were addressed (HDA table, VBT provenance, Kconfig ordering and standard VBT path).
 

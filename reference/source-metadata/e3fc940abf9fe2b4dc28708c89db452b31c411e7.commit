@@ -1,0 +1,15 @@
+tree cc64512cf892f4f3b404445ca9a4bc3dbb9f3f78
+parent 229c188f9c9c75894ef9d7d9e576f12a098d0c63
+author Pawel Radomychelski <explit@mailbox.org> 1796628674 +0100
+committer Pawel Radomychelski <explit@mailbox.org> 1796628674 +0100
+
+mb/nec/versapro_vx2: Expose the OEM PS/2 keyboard ID
+
+The NEC keyboard upper filter matches NCT0011 and supplies the hotkey
+event to the ECO Mode Setting Tool. Retain the generic keyboard
+compatible ID and resources. Use the existing debounced EC request;
+do not generate a second notification or set power policy in AML.
+
+Signed-off-by: Pawel Radomychelski <explit@mailbox.org>
+
+AI-generated

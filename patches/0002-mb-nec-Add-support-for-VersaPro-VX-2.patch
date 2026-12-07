@@ -1,7 +1,7 @@
-From c597c1a48b0cb261372264a240211819675d6d31 Mon Sep 17 00:00:00 2001
+From 229c188f9c9c75894ef9d7d9e576f12a098d0c63 Mon Sep 17 00:00:00 2001
 From: Pawel Radomychelski <explit@mailbox.org>
-Date: Mon, 30 Nov 2026 14:33:46 +0100
-Subject: [PATCH 2/2] mb/nec: Add support for VersaPro VX-2
+Date: Mon, 7 Dec 2026 08:02:24 +0100
+Subject: [PATCH 2/3] mb/nec: Add support for VersaPro VX-2
 
 Add the Compal LA-C423P board with native graphics, an ALC293 codec,
 CardBus, and the internal webcam on HS07. Configure the EC runtime mode,
@@ -12,10 +12,10 @@ Use the board VBT extracted with UEFIExtract A76 from IntelGopVbt
 Use the 132 ALC293 commands selected by the same BIOS for the MAIN
 notebook and the HDA controller subsystem ID from the OEM PCI capture.
 
-AI-generated
-
 Change-Id: Ic47966b6d08122709f3d73ad5c3634956e62dcc8
 Signed-off-by: Pawel Radomychelski <explit@mailbox.org>
+
+AI-generated
 ---
  Documentation/mainboard/index.md              |   8 +
  src/mainboard/nec/Kconfig                     |  17 +

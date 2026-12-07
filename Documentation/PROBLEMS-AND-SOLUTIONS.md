@@ -1,6 +1,6 @@
 # Problems and solutions
 
-This file preserves the bring-up history and test scope. The current stable firmware is coreboot 26.09-981; physical validation on 2026-12-05 confirmed Windows and Linux graphics operation without a Legacy VBIOS. The historical cause of Windows Code 43 has not been isolated.
+This file preserves the bring-up history and test scope. The current stable firmware is coreboot 26.09-969; physical validation on 2026-12-05 confirmed Windows and Linux graphics operation without a Legacy VBIOS. The historical cause of Windows Code 43 has not been isolated.
 
 | Problem | Change or finding | Result |
 |---|---|---|
@@ -44,4 +44,4 @@ Earlier releases lacked complete battery reporting. The ACPI AC and BAT0 devices
 
 ## Remaining limitations
 
-The latest Linux test did not detect the external HDMI display; earlier tests read EDID without a picture. HDMI audio works on both systems. ECO button functionality is under investigation.
+The latest Linux test did not detect the external HDMI display; earlier tests read EDID without a picture. HDMI audio works on both systems. The ECO button emits E0 17. The old generic keyboard ID did not match NEC’s keyboard INF; 969 restores NCT0011. Linux can bind this event to power profiles. The Windows 10 ECO utility and NEC battery diagnostics were tested on Windows 11 and do not work there; standard ACPI battery reporting is unaffected. See [ECO integration](ECO.md).

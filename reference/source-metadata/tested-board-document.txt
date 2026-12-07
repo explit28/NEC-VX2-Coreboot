@@ -1,0 +1,10 @@
+# NEC VersaPro VX-2
+
+The physical ECO button uses the OEM GPP_D7 handler and EC request.
+The PS/2 keyboard advertises NCT0011 so the NEC keyboard driver can
+bind. The NEC ECO Mode Setting Tool selects the Windows power plan.
+On Linux the corresponding atkbd scan needs an OS binding. End-to-end
+operation on this firmware still requires a physical button test.
+
+On 26.09-981 STABLE both microphones and HDMI audio work under Linux
+and Windows. HDMI video remains unresolved.

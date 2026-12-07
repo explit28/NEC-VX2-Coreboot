@@ -1,0 +1,6 @@
+Local 26.09-981 test inputs (binary inputs are not distributed here):
+
+8369dbab432fd94db5d974297102cef0dcba991767d215cc088fea0278ca3d2a  Flash Descriptor with HAP
+fff6c1eb6dfa9fae6977c5805a3e3a7ad1bb04eb8e73ad54bbe6b460c74c21ab  Intel ME
+a0f7ea3a037c697e515e5ca826f05dddf9caf696f1c279be80d52f94cd110dda  GbE
+407ceb6c1a3eafafc9aa441207bc23d69728465ebc046997d300b7052da2ad33  NEC VBT (local extraction required)

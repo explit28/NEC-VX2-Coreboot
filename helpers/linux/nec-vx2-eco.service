@@ -1,0 +1,23 @@
+[Unit]
+Description=Apply the selected power profile on NEC VersaPro VX-2 ECO presses
+After=systemd-udevd.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/libexec/nec-vx2-eco.py
+Restart=on-failure
+RestartSec=5
+RuntimeDirectory=nec-vx2-eco
+RuntimeDirectoryPreserve=restart
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+DevicePolicy=closed
+DeviceAllow=char-input r
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+tree f4e004d3a58c03283e2186189fcf3cbe2c1fbe80
+parent 14b161360b208d1613e84e3db65352eca3ad9882
+author Pawel Radomychelski <explit@mailbox.org> 1796626944 +0100
+committer Pawel Radomychelski <explit@mailbox.org> 1796626944 +0100
+
+device/cardbus: Program bridge window limit registers
+
+Treat the four CardBus I/O and memory windows as bridge resources so
+the allocator accounts for downstream requirements. Program each window
+limit before its base, validate the 32-bit range and close unassigned
+windows.
+
+Change-Id: I9a9247b7294720b599f0af9e9f421c1186163093
+Signed-off-by: Pawel Radomychelski <explit@mailbox.org>
+
+AI-generated

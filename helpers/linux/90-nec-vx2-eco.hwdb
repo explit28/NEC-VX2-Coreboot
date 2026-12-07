@@ -1,0 +1,4 @@
+# Internal translated AT keyboard only. NEC driver table: 02 17 01 55.
+evdev:atkbd:dmi:*:svnNEC:pnVersaProVX-2:*
+evdev:atkbd:dmi:*:svnNEC:pnPC-VKT16XZG2:*
+ KEYBOARD_KEY_97=prog4
