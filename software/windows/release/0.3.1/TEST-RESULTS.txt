@@ -1,0 +1,286 @@
+host keyboard/battery
+
+PASS: logic
+
+host cycle/colors
+
+PASS: policy
+
+simulated native modes
+
+PASS: configured AC/DC, external change, source changes, readback mismatch, partial rollback, unsupported DC, separate effective override
+
+simulated legacy backend
+
+PASS: eight scheme-presence combinations, assigned IDs, activation, restoration, idempotence
+PASS: compatible custom scheme, no friendly-name dependency, external removal repaired
+PASS: denied/cancelled, failed provisioning, rejected activation, Modern Standby alternative, no duplicates
+
+simulated rendering
+
+PASS: charge/AC transitions, relative capacity, missing and full charge; GDI pixels at all boundaries on light/dark 96/192 DPI; secondary-monitor and auto-hide insets
+
+final simulated Energy Saver and Wine diagnostic
+
+PASS: pending is not On; timeout, manual off, AC, external threshold/plan change, interrupted recovery, policy denial, critical battery and pre-existing saver
+PASS: configured efficiency alone never reports ECO; external On and unknown state override the profile
+PASS: startup and repeated physical-event sequence; one step per make/repeats/break; external source/mode and effective override; manual selection; migration rollback; three fallback steps
+ExPLIT NEC VX-2 Power Manager 0.3.1
+Running listener backend: No response / no listener; configured-mode exports: Unavailable
+GetSystemPowerStatus: 0; source: AC; Energy Saver flag: 0 (Off)
+PowerGetActiveScheme: 120; scheme: Unavailable
+Configured AC: Unavailable (rc 127); DC: Unavailable (rc 127)
+Effective mode: Unavailable (HRESULT 0x8007007f)
+Status: GetSystemPowerStatus + GUID_ENERGY_SAVER_STATUS notifications; no documented Quick Settings setter.
+
+
+
+
+CPU utilization: Not available
+
+Processor 0 reported frequency: 4800 MHz
+
+Fan speed: Not available
+
+CPU temperature: Not available
+Version: 10.0.19043
+WMI Version: HRESULT 0x00000001; reported
+BuildNumber: 19043
+WMI BuildNumber: HRESULT 0x00000001; reported
+WMI CurrentBrightness: HRESULT 0x00000001; Unavailable
+PASS: final Energy Saver fixtures and diagnostics completed
+
+Wine GUI
+
+PASS: locate Startup
+PASS: compose shortcut path
+PASS: clean disposable session
+PASS: launch app
+PASS: app window exists
+PASS: taskbar application window
+PASS: independent extended gauge
+PASS: extended gauge disabled
+PASS: system tray presentation
+SKIP: Wine does not implement Explorer icon geometry.
+PASS: hidden tray launch
+PASS: tray activation opens window
+PASS: close hides window
+PASS: launch app
+PASS: second instance exits
+PASS: second launch reveals first window
+PASS: minimize to tray
+PASS: enable startup shortcut
+PASS: disable startup shortcut
+SKIP: Wine does not implement Explorer icon geometry.
+PASS: window responds after synthetic shell restart and resume
+PASS: explicit Exit stops app
+PASS: locate Startup
+PASS: compose shortcut path
+PASS: clean disposable session
+PASS: launch app
+PASS: app window exists
+PASS: taskbar application window
+PASS: independent extended gauge
+PASS: extended gauge disabled
+PASS: system tray presentation
+SKIP: Wine does not implement Explorer icon geometry.
+PASS: hidden tray launch
+PASS: tray activation opens window
+PASS: close hides window
+PASS: launch app
+PASS: second instance exits
+PASS: second launch reveals first window
+PASS: minimize to tray
+PASS: enable startup shortcut
+PASS: disable startup shortcut
+SKIP: Wine does not implement Explorer icon geometry.
+PASS: window responds after synthetic shell restart and resume
+PASS: explicit Exit stops app
+PASS: both presentation clients exited
+
+Wine clean installer
+
+PASS: user folders
+PASS: test path
+PASS: no existing application or shortcuts
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: Setup completed
+PASS: selected MSI feature state
+PASS: selected MSI feature state
+PASS: selected binaries only
+PASS: startup is opt-in per selected app
+PASS: Start Menu shortcuts
+PASS: late shortcut path
+PASS: fixture for startup enabled after installation
+PASS: create unrelated file
+PASS: Windows Installer uninstall
+PASS: installed files and links removed
+PASS: unrelated file preserved
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: Setup completed
+PASS: selected MSI feature state
+PASS: selected MSI feature state
+PASS: selected binaries only
+PASS: startup is opt-in per selected app
+PASS: Start Menu shortcuts
+PASS: create unrelated file
+PASS: Windows Installer uninstall
+PASS: installed files and links removed
+PASS: unrelated file preserved
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: Setup completed
+PASS: selected MSI feature state
+PASS: selected MSI feature state
+PASS: selected binaries only
+PASS: startup is opt-in per selected app
+PASS: Start Menu shortcuts
+PASS: create unrelated file
+PASS: Windows Installer uninstall
+PASS: installed files and links removed
+PASS: unrelated file preserved
+PASS: all three component selections complete
+
+Wine recovery
+
+PASS: user folders
+PASS: test path
+PASS: no existing application or shortcuts
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: Setup completed
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: previous components preselected
+PASS: expected refusal; no replacement
+PASS: incomplete MSI rollback retained recovery folder
+PASS: previous executable retained for recovery
+PASS: launch previous executable after failed upgrade
+PASS: previous app window available after failure
+
+Wine release upgrade from original 0.3.0
+
+PASS: user folders
+PASS: test path
+PASS: no existing application or shortcuts
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: Setup completed
+PASS: start installed 0.3.0 client
+PASS: old app running
+PASS: simulate conflicting unrelated startup file
+PASS: launch graphical installer
+PASS: expected refusal; no replacement
+PASS: failed preflight preserved running old app and unrelated file
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: previous components preselected
+PASS: Setup completed
+PASS: installed version 0.3.1
+PASS: old client exited gracefully
+PASS: installed client restarted
+PASS: installed executable has 0.3.1 metadata
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: previous components preselected
+PASS: Setup completed
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: previous components preselected
+PASS: Setup completed
+PASS: selected MSI feature state
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: previous components preselected
+PASS: Setup completed
+PASS: selected MSI feature state
+PASS: launch graphical installer
+PASS: expected refusal; no replacement
+PASS: one installed product
+PASS: selected MSI feature state
+PASS: selected MSI feature state
+PASS: selected binaries only
+PASS: startup is opt-in per selected app
+PASS: Start Menu shortcuts
+PASS: late shortcut path
+PASS: fixture for startup enabled after installation
+PASS: create unrelated file
+PASS: Windows Installer uninstall
+PASS: installed files and links removed
+PASS: unrelated file preserved
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: Setup completed
+PASS: start installed 0.3.0 client
+PASS: old app running
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: previous components preselected
+PASS: Setup completed
+PASS: installed version 0.3.1
+PASS: old client exited gracefully
+PASS: installed client restarted
+PASS: installed executable has 0.3.1 metadata
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: previous components preselected
+PASS: Setup completed
+PASS: launch graphical installer
+PASS: expected refusal; no replacement
+PASS: one installed product
+PASS: selected MSI feature state
+PASS: selected MSI feature state
+PASS: selected binaries only
+PASS: startup is opt-in per selected app
+PASS: Start Menu shortcuts
+PASS: create unrelated file
+PASS: Windows Installer uninstall
+PASS: installed files and links removed
+PASS: unrelated file preserved
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: Setup completed
+PASS: start installed 0.3.0 client
+PASS: old app running
+PASS: start installed 0.3.0 client
+PASS: old app running
+PASS: 0.3.0 disabled battery sign-in before upgrade
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: previous components preselected
+PASS: Setup completed
+PASS: installed version 0.3.1
+PASS: old client exited gracefully
+PASS: installed client restarted
+PASS: installed executable has 0.3.1 metadata
+PASS: old client exited gracefully
+PASS: installed client restarted
+PASS: installed executable has 0.3.1 metadata
+PASS: migrated disabled handling
+PASS: launch graphical installer
+PASS: component selection dialog
+PASS: previous components preselected
+PASS: Setup completed
+PASS: launch graphical installer
+PASS: expected refusal; no replacement
+PASS: one installed product
+PASS: selected MSI feature state
+PASS: selected MSI feature state
+PASS: selected binaries only
+PASS: startup is opt-in per selected app
+PASS: Start Menu shortcuts
+PASS: create unrelated file
+PASS: Windows Installer uninstall
+PASS: installed files and links removed
+PASS: unrelated file preserved
+PASS: all three component selections complete
+
+Reproduction
+
+Clean detached worktree reproduced both applications, Setup, ZIP and manifest byte for byte. PE metadata: unsigned x64 GUI 0.3.1.
+
+Native Windows 11
+
+Not run. No measured manual-versus-key dimming, CPU clock or battery power comparison. Quick Settings equivalence is unverified.

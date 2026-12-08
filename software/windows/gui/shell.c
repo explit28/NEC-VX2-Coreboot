@@ -79,7 +79,7 @@ void refresh(void)
     if (gauge) InvalidateRect(gauge,NULL,FALSE);
     if (widget && extended) {align_widget();InvalidateRect(widget,NULL,FALSE);}
 #ifdef VX2_ECO
-    EnableWindow(action,view.switching);
+    EnableWindow(action,TRUE);
     EnableWindow(secondary,view.switching);EnableWindow(third,view.switching);
 #endif
     status_icon();apply_button();
@@ -131,7 +131,7 @@ static void menu(POINT pt)
     AppendMenuW(m,MF_STRING,CMD_REFRESH,L"Refresh");
 #ifdef VX2_ECO
     UINT flags=MF_STRING|(view.switching?0:MF_GRAYED);
-    AppendMenuW(m,flags,CMD_SAVER,L"Best Power Efficiency");
+    AppendMenuW(m,MF_STRING,CMD_SAVER,L"ECO / Energy Saver");
     AppendMenuW(m,flags,CMD_BALANCED,L"Balanced");
     AppendMenuW(m,flags,CMD_PERFORMANCE,L"Best Performance");
     if (view.mode>=BALANCED && view.mode<=PERFORMANCE)
@@ -234,9 +234,17 @@ static LRESULT CALLBACK wndproc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp)
         return 0;
     case WM_INPUT: case WM_INPUT_DEVICE_CHANGE: model_input(msg,wp,lp); break;
     case WM_POWERBROADCAST:
+#ifdef VX2_ECO
+        if (wp==PBT_POWERSETTINGCHANGE) model_energy_change((const POWERBROADCAST_SETTING *)lp);
+        model_energy_tick();
+#endif
         if (wp==PBT_APMRESUMEAUTOMATIC || wp==PBT_APMRESUMESUSPEND) model_resume();
         refresh(); return TRUE;
-    case WM_TIMER: refresh(); return 0;
+    case WM_TIMER:
+#ifdef VX2_ECO
+        model_energy_tick();
+#endif
+        refresh(); return 0;
     case WM_SETTINGCHANGE: case WM_THEMECHANGED: if (body) {theme();refresh();} break;
     case WM_CTLCOLORSTATIC: case WM_CTLCOLOREDIT:
         if (paper) { SetBkColor((HDC)wp,bg); SetTextColor((HDC)wp,fg); return (LRESULT)paper; } break;
@@ -257,6 +265,8 @@ static LRESULT CALLBACK wndproc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp)
         else DestroyWindow(hwnd);
         return 0;
 #ifdef VX2_ECO
+    case WM_APP+4: return model_backend();
+    case WM_APP+5: return model_energy_level();
     case WM_APP+3: model_effective((int)wp);return 0;
 #endif
     case WM_DESTROY:
@@ -351,7 +361,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,LPWSTR args,int show)
         heading=control(L"STATIC",L"",SS_CENTERIMAGE,0);
         body=control(L"EDIT",L"",ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL|WS_TABSTOP,0);
 #ifdef VX2_ECO
-        action=control(L"BUTTON",L"Best Power Efficiency",WS_TABSTOP,CMD_SAVER);
+        action=control(L"BUTTON",L"ECO / Energy Saver",WS_TABSTOP,CMD_SAVER);
         secondary=control(L"BUTTON",L"Balanced",WS_TABSTOP,CMD_BALANCED);
         third=control(L"BUTTON",L"Best Performance",WS_TABSTOP,CMD_PERFORMANCE);
 #else

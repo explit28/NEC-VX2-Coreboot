@@ -108,3 +108,23 @@ const WCHAR *effective_name(int value)
         L"Balanced",L"High Performance",L"Maximum Performance",L"Game Mode",L"Mixed Reality"};
     return value>=0 && (unsigned)value<ARRAYSIZE(names)?names[value]:L"Unavailable";
 }
+
+/* --diagnose only: obtain the initial effective-mode callback without a GUI.
+ * Static storage stays valid even if a provider fails unregistration. */
+static volatile LONG snapshot_value=-1;
+static void WINAPI snapshot_event(int mode,void *unused)
+{
+    (void)unused;InterlockedExchange(&snapshot_value,mode);
+}
+HRESULT effective_snapshot(int *mode)
+{
+    *mode=-1;
+    if (!subscribe || !unsubscribe) return HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND);
+    void *cookie=NULL;InterlockedExchange(&snapshot_value,-1);
+    HRESULT hr=subscribe(2,snapshot_event,NULL,&cookie);
+    if (FAILED(hr)) hr=subscribe(1,snapshot_event,NULL,&cookie);
+    if (FAILED(hr)) return hr;
+    for (int i=0;i<20 && (*mode=InterlockedCompareExchange(&snapshot_value,-1,-1))<0;i++) Sleep(25);
+    hr=unsubscribe(cookie);
+    return FAILED(hr)?hr:*mode<0?HRESULT_FROM_WIN32(ERROR_TIMEOUT):S_OK;
+}

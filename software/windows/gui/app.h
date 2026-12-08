@@ -15,6 +15,10 @@ typedef struct {
     int icon, percent, mode;
     BOOL switching, handling;
 } View;
+int model_backend(void);
+int model_energy_level(void);
+void model_energy_change(const POWERBROADCAST_SETTING *s);
+void model_energy_tick(void);
 void model_effective(int mode);
 void model_stop(void);
 extern HWND window;

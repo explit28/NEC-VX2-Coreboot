@@ -1,5 +1,6 @@
 ACCEPTANCE.md
 BUILD.md
+ENERGY-SAVER.md
 PROVISIONING.md
 README.md
 TASKBAR.md
@@ -16,7 +17,10 @@ compatibility/components.json
 compatibility/packages.json
 drivers/README.md
 eco-key/README.md
+eco-key/diag.c
 eco-key/eco.c
+eco-key/energy.c
+eco-key/energy.h
 eco-key/key.h
 eco-key/modes.c
 eco-key/modes.h
@@ -49,6 +53,8 @@ release/0.2.1/SHA256SUMS.txt
 release/0.2.2/NOTES.md
 release/0.2.2/SHA256SUMS.txt
 release/0.3.0/NOTES.md
+release/0.3.0/SHA256SUMS.txt
+release/0.3.1/NOTES.md
 release/README.md
 release/SHA256SUMS.txt
 resources/application.manifest
@@ -88,6 +94,7 @@ scripts/package.py
 scripts/source-files.txt
 scripts/verify-catalog.py
 tests/eco-cycle.c
+tests/energy.c
 tests/gauge.c
 tests/installer-smoke.c
 tests/logic.c

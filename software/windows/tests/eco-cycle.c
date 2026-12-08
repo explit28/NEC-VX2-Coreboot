@@ -16,6 +16,17 @@ WCHAR scheme_status[320];
 static ModeState os;
 static int exports=1,notifications,requests,prepared,changes,errors;
 static DWORD refusal;
+static int saved_flag,permit=1,forced;
+const GUID vx_energy_status={0};
+int energy_flag(DWORD *e){*e=0;return saved_flag;}
+DWORD energy_release(void){if(!forced)saved_flag=0;return 0;}
+DWORD energy_request(void){if(!permit)return ERROR_NOT_SUPPORTED;saved_flag=1;return 0;}
+void energy_maintain(void){}
+DWORD energy_problem(void){return 0;}
+BOOL energy_pending(void){return FALSE;}
+void energy_diag(void){}
+void diag_wmi(void){}
+HRESULT effective_snapshot(int *v){*v=-1;return E_NOTIMPL;}
 BOOL mode_api(void){return exports;}
 void read_modes(ModeState *s){*s=os;}
 enum plan on_source(const ModeState *s){return s->configured[s->source];}
@@ -44,15 +55,19 @@ int main(void){
   key();View v=view();assert(v.mode==(int)expected[i] && v.icon==plan_icon(expected[i]));
   assert(requests==(int)i+1 && notifications==requests);
  }
- os.configured[0]=BALANCED;view();key();assert(view().mode==PERFORMANCE);
- os.configured[1]=SAVER;os.source=1;model_effective(0);View v=view();
+ saved_flag=0;os.configured[0]=BALANCED;view();key();assert(view().mode==PERFORMANCE);
+ saved_flag=1;os.configured[1]=SAVER;os.source=1;model_effective(0);View v=view();
  assert(v.mode==SAVER && wcsstr(v.details,L"System override") && notifications==5);
  model_command(CMD_BALANCED);assert(view().mode==BALANCED && os.configured[0]==BALANCED);
  base=GUID_MAX_POWER_SAVINGS;refusal=ERROR_ACCESS_DENIED;key();
  assert(IsEqualGUID(&base,&GUID_MAX_POWER_SAVINGS) && errors==1 && !prepared);
- refusal=0;key();assert(IsEqualGUID(&base,&GUID_TYPICAL_POWER_SAVINGS));
+ refusal=0;saved_flag=0;key();assert(IsEqualGUID(&base,&GUID_TYPICAL_POWER_SAVINGS));
  exports=0;assert(!initialize() && prepared==1);base=selected[1];key();assert(view().mode==BALANCED);
  key();assert(view().mode==PERFORMANCE);key();assert(view().mode==SAVER);
+ saved_flag=0;permit=0;model_command(CMD_SAVER);v=view();
+ assert(v.mode!=SAVER && wcsstr(v.heading,L"Saver off"));
+ saved_flag=1;assert(view().mode==SAVER);forced=1;int successes=notifications;model_command(CMD_BALANCED);assert(notifications==successes && view().mode==SAVER);saved_flag=-1;assert(view().mode==UNKNOWN);
+ puts("PASS: configured efficiency alone never reports ECO; external On and unknown state override the profile");
  puts("PASS: startup and repeated physical-event sequence; one step per make/repeats/break; external source/mode and effective override; manual selection; migration rollback; three fallback steps");
  return 0;
 }

@@ -72,7 +72,7 @@ static DWORD inspect(void)
     DWORD n=ARRAYSIZE(version),e=MsiGetProductInfoW(PRODUCT,INSTALLPROPERTY_VERSIONSTRING,version,&n);
     unsigned major,minor,patch;
     if (e || swscanf(version,L"%u.%u.%u",&major,&minor,&patch)!=3) return ERROR_INVALID_DATA;
-    if (major || minor>3 || (minor==3 && patch>0)) return ERROR_PRODUCT_VERSION;
+    if (major || minor>3 || (minor==3 && patch>1)) return ERROR_PRODUCT_VERSION;
     for (int i=0;i<4;i++) previous[i]=MsiQueryFeatureStateW(PRODUCT,features[i])==INSTALLSTATE_LOCAL;
     return 0;
 }

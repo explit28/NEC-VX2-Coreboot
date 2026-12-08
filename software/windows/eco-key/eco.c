@@ -5,6 +5,7 @@
 #include <objbase.h>
 #include <stdlib.h>
 #include "key.h"
+#include "energy.h"
 #include "schemes.h"
 #include "modes.h"
 #include <shellapi.h>
@@ -54,7 +55,45 @@ static void show_keyboards(void)
 
 static BOOL native;
 static struct cycle sequence;
-static int effective=-1;
+static int effective=-1,energy_level=-1;
+static BOOL WINAPI console_stop(DWORD event)
+{
+    return (event==CTRL_C_EVENT || event==CTRL_BREAK_EVENT) && PostMessageW(window,WM_COMMAND,CMD_EXIT,0);
+}
+static DWORD notify_error=ERROR_NOT_READY;
+static BOOL trace,waiting;
+static HPOWERNOTIFY subscription;
+static const WCHAR *flag_name(int flag){return flag==1?L"On":flag==0?L"Off":L"Unknown";}
+static const WCHAR *level_name(int level){return level==2?L"High savings":level==1?L"Standard":level==0?L"Off":L"Not reported";}
+int model_backend(void){return native?1:verified?2:3;}
+void model_energy_change(const POWERBROADCAST_SETTING *s)
+{
+    if (s && IsEqualGUID(&s->PowerSetting,&vx_energy_status) && s->DataLength==sizeof(DWORD)) {
+        DWORD value;memcpy(&value,s->Data,sizeof value);energy_level=value<=2?(int)value:-1;
+    }
+}
+static const WCHAR *label(enum plan p);
+static void trace_state(const WCHAR *point)
+{
+    SYSTEMTIME t;GetSystemTime(&t);ModeState s;read_modes(&s);
+    wprintf(L"%04u-%02u-%02uT%02u:%02u:%02u.%03uZ %ls: configured AC=%ls (rc %lu), DC=%ls (rc %lu); effective=%ls; Energy Saver notification=%ls\n",
+      t.wYear,t.wMonth,t.wDay,t.wHour,t.wMinute,t.wSecond,t.wMilliseconds,point,label(s.configured[0]),s.error[0],
+      label(s.configured[1]),s.error[1],effective_name(effective),level_name(energy_level));energy_diag();fflush(stdout);
+}
+void model_energy_tick(void)
+{
+    energy_maintain();
+    if (waiting) {
+        DWORD e;int flag=energy_flag(&e);DWORD error=energy_problem();
+        if (flag==1 || error || e || !energy_pending()) {
+            waiting=FALSE;
+            if (trace) trace_state(L"ECO - deferred status");
+            if (flag==1) notice(L"Windows now reports Energy Saver on.",FALSE);
+            else if (error) notice(L"Windows did not confirm Energy Saver. Check the status and threshold recovery information.",TRUE);
+        }
+    }
+}
+
 static const WCHAR *label(enum plan p)
 {
     return p==SAVER?L"Best Power Efficiency":p==BALANCED?L"Balanced":
@@ -116,6 +155,11 @@ static enum plan actual(const ModeState *s)
 static void select_plan(enum plan target)
 {
     DWORD err=0;GUID old;
+    waiting=FALSE;
+    if (target!=SAVER && (err=energy_release())!=0) {
+        WCHAR msg[140];swprintf(msg,140,L"Could not restore the automatic Energy Saver threshold (error %lu).",err);
+        notice(msg,TRUE);return;
+    }
     if (native) {
         BOOL moved=FALSE;
         if (!base_guid(&old)) err=ERROR_INVALID_STATE;
@@ -139,15 +183,25 @@ static void select_plan(enum plan target)
         if (mode_unsupported(err) || err==ERROR_FILE_NOT_FOUND) {native=FALSE;err=prepare_schemes();}
     }
     if (!native && !err) {
-        if (!all_plans()) {notice(scheme_status,TRUE);refresh();return;}
-        err=activate_checked(&selected[target-BALANCED]);
+        if (!all_plans()) err=ERROR_NOT_READY;
+        else err=activate_checked(&selected[target-BALANCED]);
     }
-    if (err) {
-        WCHAR msg[180];swprintf(msg,180,L"Windows did not confirm the requested mode (error %lu). Check the displayed AC/DC values and policy.",err);
+    DWORD flag_error=0,request_error=0;
+    if (target==SAVER) request_error=energy_request();
+    int flag=energy_flag(&flag_error);
+    waiting=target==SAVER && !request_error && flag==0;
+    if (!err && (flag!=(target==SAVER) || request_error)) {
+        WCHAR msg[250];
+        swprintf(msg,250,L"Mode preference: %ls. Actual Energy Saver: %ls. %ls (request %lu, status %lu).",
+             label(target),flag_name(flag),target==SAVER && !request_error?L"Waiting for Windows; check Quick Settings":
+             target==SAVER?L"Use Quick Settings if Windows permits":L"Windows retains control; check Quick Settings",request_error,flag_error);
+        notice(msg,request_error!=0 || target!=SAVER);
+    } else if (err) {
+        WCHAR msg[200];swprintf(msg,200,L"Windows did not confirm the requested power mode (error %lu). Energy Saver: %ls; request error %lu.",err,flag_name(flag),request_error);
         notice(msg,TRUE);
     } else {
         sequence.seen=1;sequence.initial_balanced=0;
-        WCHAR msg[128];swprintf(msg,128,L"%ls: %ls",native?L"Configured Windows power mode":L"Active fallback plan",label(target));
+        WCHAR msg[128];swprintf(msg,128,L"%ls: %ls; Energy Saver %ls",native?L"Configured Windows power mode":L"Active fallback plan",label(target),flag_name(flag));
         notice(msg,FALSE);
     }
     refresh();
@@ -157,10 +211,12 @@ static void press(void)
     if (diagnostic) wprintf(L"NCT0011: ECO press (E0 17).\n");
     if (!enabled || (diagnostic && !cli_switch)) return;
     ModeState s;read_modes(&s);
-    enum plan p=actual(&s);observe_plan(&sequence,p);
-    enum plan target=next_plan(p,native || all_plans(),sequence.initial_balanced);
+    DWORD e;enum plan p=energy_flag(&e)==1?SAVER:actual(&s);observe_plan(&sequence,p);
+    enum plan target=p==UNKNOWN && !e?SAVER:next_plan(p,1,sequence.initial_balanced);
     if (target==UNKNOWN) {notice(native?L"Cannot read the current Windows power mode.":scheme_status,TRUE);return;}
+    if (trace) trace_state(L"ECO make - before");
     select_plan(target);
+    if (trace) trace_state(L"ECO make - immediate readback");
 }
 
 void model_input(UINT msg,WPARAM wp,LPARAM lp)
@@ -190,9 +246,13 @@ BOOL model_start(HWND hwnd)
     if (!RegisterRawInputDevices(&device,1,sizeof device)) return FALSE;
     enabled=handling_setting(FALSE,1);
     if (!diagnostic || cli_switch) {
+        energy_release(); /* recover an interrupted threshold request before selecting a backend */
         initialize();
+        subscription=RegisterPowerSettingNotification(hwnd,&vx_energy_status,DEVICE_NOTIFY_WINDOW_HANDLE);
+        notify_error=subscription?0:GetLastError();
+        if (cli_switch) {SetTimer(hwnd,1,1000,NULL);SetConsoleCtrlHandler(console_stop,TRUE);}
         ModeState s;read_modes(&s);observe_plan(&sequence,actual(&s));
-        if (!diagnostic) watch_effective(hwnd);
+        watch_effective(hwnd);
     }
     show_keyboards();
     if (diagnostic) wprintf(L"%ls. Ctrl+C to stop.\n",cli_switch?((native || verified)?L"Three-mode switching enabled":scheme_status):L"Observe only");
@@ -243,7 +303,7 @@ static void cpu_report(View *v)
 void model_update(View *v)
 {
     ModeState s;read_modes(&s);
-    enum plan p=actual(&s);observe_plan(&sequence,p);
+    enum plan p=actual(&s);DWORD observed_err;observe_plan(&sequence,energy_flag(&observed_err)==1?SAVER:p);
     GUID base;WCHAR id[40]=L"Unavailable";
     BOOL known=base_guid(&base);
     if (known) StringFromGUID2(&base,id,40);
@@ -252,12 +312,16 @@ void model_update(View *v)
     if (!native && verified && !v->switching) {
         verified=FALSE;PostMessageW(window,WM_COMMAND,CMD_REPAIR,0);
     }
-    enum plan displayed=native?on_source(&s):p;
+    DWORD status_error;int flag=energy_flag(&status_error);
+    enum plan configured=native?on_source(&s):p;
+    enum plan displayed=flag==1?SAVER:flag<0?UNKNOWN:configured==SAVER?OTHER:configured;
+    const WCHAR *caption=flag==1?L"ECO - Energy Saver on":flag<0?L"Energy Saver unknown":
+                         configured==SAVER?L"Efficiency - Saver off":label(displayed);
     lstrcpynW(v->indicator,displayed==SAVER?L"ECO":displayed==BALANCED?L"Balanced":
-              displayed==PERFORMANCE?L"Performance":label(displayed),ARRAYSIZE(v->indicator));
+              displayed==PERFORMANCE?L"Performance":caption,ARRAYSIZE(v->indicator));
     v->mode=displayed;v->icon=plan_icon(displayed);
-    lstrcpynW(v->heading,label(displayed),ARRAYSIZE(v->heading));
-    append(v->tip,ARRAYSIZE(v->tip),L"%ls: %ls",native?L"Configured mode":L"Fallback plan",label(displayed));
+    lstrcpynW(v->heading,caption,ARRAYSIZE(v->heading));
+    append(v->tip,ARRAYSIZE(v->tip),L"%ls: %ls; Energy Saver %ls",native?L"Configured mode":L"Fallback plan",label(configured),flag_name(flag));
     append(v->details,ARRAYSIZE(v->details),
         L"%ls\r\nPower source: %ls\r\nConfigured AC: %ls   |   DC: %ls\r\nEffective mode: %ls\r\n"
         L"ECO button: %ls   |   Matching keyboards: %u\r\nBase scheme: %ls\r\n\r\n%ls",
@@ -274,11 +338,33 @@ void model_update(View *v)
     }
     if (native && (s.error[0] || s.error[1]))
         append(v->details,ARRAYSIZE(v->details),L"\r\nConfigured-mode query: AC error %lu; DC error %lu (0 = success).",s.error[0],s.error[1]);
+    append(v->details,ARRAYSIZE(v->details),L"\r\nActual Energy Saver: %ls (status %lu); notification: %ls (registration %lu)",
+           flag_name(flag),status_error,level_name(energy_level),notify_error);
+    if (waiting) append(v->details,ARRAYSIZE(v->details),L"\r\nWaiting for Windows to confirm Energy Saver.");
+    if (energy_problem()) append(v->details,ARRAYSIZE(v->details),L"\r\nEnergy Saver policy/recovery error %lu; check Quick Settings.",energy_problem());
     cpu_report(v);
 }
 int model_cli(int argc,WCHAR **argv)
 {
     wprintf(L"%ls\n",WIDEN(VX2_BANNER));
+    if (argc==2 && !wcscmp(argv[1],L"--diagnose")) {
+        HRESULT init=CoInitialize(NULL);BOOL api=mode_api();ModeState s;read_modes(&s);
+        HWND gui=FindWindowW(app_class,NULL);DWORD_PTR backend=0;
+        if (gui) SendMessageTimeoutW(gui,WM_APP+4,0,0,SMTO_ABORTIFHUNG,400,&backend);
+        wprintf(L"Running listener backend: %ls; configured-mode exports: %ls\n",
+                backend==1?L"Native Power Modes":backend==2?L"Traditional schemes":backend==3?L"Not ready":L"No response / no listener",
+                api?L"Available":L"Unavailable");
+        energy_diag();
+        wprintf(L"Configured AC: %ls (rc %lu); DC: %ls (rc %lu)\n",label(s.configured[0]),s.error[0],label(s.configured[1]),s.error[1]);
+        int m=-1;HRESULT hr=effective_snapshot(&m);
+        wprintf(L"Effective mode: %ls (HRESULT 0x%08lx)\n",effective_name(m),(unsigned long)hr);
+        if(gui && SendMessageTimeoutW(gui,WM_APP+5,0,0,SMTO_ABORTIFHUNG,400,&backend))
+            wprintf(L"Energy Saver notification: %ls\n",level_name((int)backend-1));
+        wprintf(L"Status: GetSystemPowerStatus + GUID_ENERGY_SAVER_STATUS notifications; no documented Quick Settings setter.\n");
+        View tmp={0};cpu_report(&tmp);wprintf(L"%ls\n",tmp.details);if (SUCCEEDED(init)){diag_wmi();CoUninitialize();}
+        return 0;
+    }
+    if (argc==3 && !wcscmp(argv[1],L"--switch") && !wcscmp(argv[2],L"--log")) {cli_switch=trace=TRUE;return -1;}
     if (argc==2 && !wcscmp(argv[1],L"--provision")) { CoInitialize(NULL);DWORD err=initialize();CoUninitialize();if (native && err) fwprintf(stderr,L"Windows could not read the configured power mode (error %lu).\n",err);
         else wprintf(L"%ls\n",native?L"Native Windows Power Mode backend selected.":scheme_status);
         return err?1:0; }
@@ -292,9 +378,15 @@ int model_cli(int argc,WCHAR **argv)
         cli_switch=TRUE; return -1;
     }
     if (argc==2 && !wcscmp(argv[1],L"--version")) return 0;
-    wprintf(L"Usage: vx2-eco.exe [--tray | --observe | --switch | --provision | --help | --version]\n");
+    wprintf(L"Usage: vx2-eco.exe [--tray | --diagnose | --observe | --switch [--log] | --provision | --help | --version]\n");
     return argc==2 && !wcscmp(argv[1],L"--help")?0:2;
 }
 
 void model_effective(int mode) { effective=mode;refresh(); }
-void model_stop(void) {stop_effective();}
+int model_energy_level(void){return energy_level+1;}
+void model_stop(void) {
+    if (!diagnostic || cli_switch) energy_release();
+    if (cli_switch) SetConsoleCtrlHandler(console_stop,FALSE);
+    if (subscription) UnregisterPowerSettingNotification(subscription);
+    stop_effective();
+}

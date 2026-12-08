@@ -1,0 +1,36 @@
+# Energy Saver and the physical ECO key (0.3.1 experimental)
+
+**Root cause:** 0.3.0 checked the configured power mode (or active legacy plan), not the Energy Saver switch, before drawing the ECO leaf. The hardware key was reaching the app. A successful PowerSetUserConfiguredACPowerMode / DCPowerMode and matching getter prove a mode preference was saved. PowerSetActiveScheme / PowerGetActiveScheme prove which legacy plan is active. Neither establishes that the Quick Settings switch changed. Effective power mode notifications describe a separate Windows decision. No trace from the original machine identifies its backend, effective mode, or exact status at the time of the observation.
+
+**What actually requests Energy Saver:** on battery, after an explicit ECO request, the app tries Windows' documented automatic activation policy. It reads the active scheme's DC ESBATTTHRESHOLD under SUB_ENERGYSAVER, saves the scheme and original percentage in its own HKCU recovery record, sets the DC value to 100 with PowerWriteDCValueIndex, checks it, and reapplies the still-active scheme. This is a request to Windows to activate Energy Saver, not the native manual override. A policy write or efficient profile is never accepted as evidence of activation. The app reads GetSystemPowerStatus.SystemStatusFlag, listens to GUID_ENERGY_SAVER_STATUS, and displays the notification level separately. If Windows has not reported On after five seconds (checked on the next event/tick), the app restores the original threshold. The configured efficiency preference can remain selected; the indicator then reads **Efficiency - Saver off**. A policy denial or an unavailable interface is reported, not bypassed.
+
+While the request is effective, the saved threshold is retained until Balanced/Performance, an observed manual switch off, an AC or scheme change, or normal Exit. After an interruption the next listener startup attempts restoration. If the user edits the threshold to a different value, that edit wins. A rewrite to exactly 100 is indistinguishable from the application's temporary value. Recovery does not switch back to a plan selected away from by the user. If Windows refuses restoration the recovery record remains; reopen the app when policy permits and check the threshold. Do not delete the app or its preferences during a pending recovery. The read-only --diagnose and --observe paths do not provision plans or change thresholds.
+
+**Limits:** Windows 11 24H2 added Energy Saver on AC as well as DC. Microsoft documents Quick Settings and Settings as user controls. The public WinRT EnergySaverStatus property is get-only; the documented GUID notification API is an observer. Neither exposes a manual override setter. The public battery threshold describes a battery charge level, not a supported AC force-on/off switch. The SDK's policy GUID alone does not specify a Quick Settings operation. On AC, use **Win+A → Energy saver** when the app reports it cannot engage it. Likewise the app does not disable an automatically, manually or administratively enabled saver by setting a threshold to zero. For Balanced/Performance it restores only its own temporary change, requests the mode, and checks whether the saver is actually Off. Windows can lock power-mode changes while Energy Saver is active.
+
+The ECO indicator uses the binary status, independently of the effective mode and three-valued notification (Off/Standard/High savings); observe all of them on the target Windows build. No code writes display brightness, processor frequency or the ESBRIGHTNESS setting. Windows decides whether to dim or throttle. There is no verified native Quick Settings equivalence claim for this build.
+
+## Side-by-side capture
+
+Use an interactive disposable test account on the physical VX-2. Keep Windows build, adapter state, battery charge range, brightness preference, foreground apps and workload constant within each comparison. Test on DC first, then repeat independently on AC. Record firmware, file hashes, power plan, initial mode/threshold and whether dimming is enabled. Do not force a critically low battery.
+
+1. **A: manual.** Set Balanced and turn Energy Saver off. Run the command below with file name A-before.txt. Press Win+A and manually enable Energy Saver. Wait 10 seconds, capture A-after.txt and note the Quick Settings switch and actual panel dimming. Capture CPU frequency and battery power at several equal intervals during the same repeatable workload; compare ranges, not a single idle sample.
+2. **B: physical.** Restore A's baseline, fully Exit/reopen Power Manager to reset its initial Balanced sequence, capture B-before.txt. Press/release ECO once. At 2 and 10 seconds capture B-after2.txt and B-after10.txt. Compare actual On/Off, detailed notification, effective mode, threshold, brightness, panel and Quick Settings with A. A changed mode GUID, CPU MHz or icon is insufficient. An Off result is a failed equivalence test even if the policy write succeeded.
+3. **C/D:** press again for Balanced, again for Performance. Capture each state. Verify saver Off where permitted, modes, panel behavior and original threshold. Repeat with automatic saver already active: no forced override. Manually toggle both ways, change modes in Settings, reconnect AC and resume. Watch the indicator without touching the key. One held key must still produce one request.
+4. Repeat with GUI ECO selection. Check startup choices/handling survive the 0.3.0 upgrade. Exit, relaunch, and verify the original threshold. Restore the baseline manually when finished.
+
+PowerShell snapshot (rename output for each step):
+
+```powershell
+.\vx2-eco.exe --diagnose | Out-File A-before.txt
+```
+
+Leave the GUI running to include its actual backend/notification level. The diagnostic independently reads configured AC/DC and effective mode. WMI reports active-panel brightness when available; it is a provider reading, not a photometer. For pack-side watts see Battery Gauge's electrical measurements; do not substitute adapter or wall consumption. For optional per-key logging, Exit the regular listener, then run:
+
+```powershell
+.\vx2-eco.exe --switch --log 2>&1 | Tee-Object eco-events.txt
+```
+
+Only matching ECO makes produce before/after event snapshots, not unrelated keyboard input. Ctrl+C ends the console listener; reopen the GUI to recover any pending threshold after abrupt termination. Compare with separate --diagnose snapshots after the OS has settled.
+
+Microsoft references: [24H2 behavior and Quick Settings](https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/energy-saver), [Energy Saver policy subgroup](https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/energy-saver-settings), [threshold semantics](https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/battery-threshold), [status flag](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-system_power_status), [notification GUID](https://learn.microsoft.com/en-us/windows/win32/power/power-setting-guids), [Microsoft's build 26100 notification sample](https://learn.microsoft.com/en-us/samples/microsoft/windows-classic-samples/powersettingregisternotification/), [WinRT getter](https://learn.microsoft.com/en-us/uwp/api/windows.system.power.powermanager.energysaverstatus).
