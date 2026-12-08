@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #define WIN32_LEAN_AND_MEAN
+#define COBJMACROS
 #include "app.h"
+#include <shobjidl.h>
+#include "gauge.h"
 #include "policy.h"
 #include <shellapi.h>
 #include <objbase.h>
@@ -36,12 +39,17 @@ static void reveal(void)
     SetForegroundWindow(window);
 }
 
+static void menu(POINT);
+#include "indicator.inc"
+
+/* The artwork has five battery color bands; the full-size gauge retains exact fill. */
 static void status_icon(void)
 {
     tray.uFlags=NIF_ICON|NIF_TIP|NIF_MESSAGE|NIF_SHOWTIP;
     tray.hIcon=LoadImageW(GetModuleHandleW(NULL),MAKEINTRESOURCEW(view.icon),
                           IMAGE_ICON,GetSystemMetricsForDpi(SM_CXSMICON,GetDpiForWindow(window)),
                           0,LR_SHARED|LR_DEFAULTSIZE);
+    if (!(presentation&2)) { if (added) Shell_NotifyIconW(NIM_DELETE,&tray);added=FALSE;return; }
     lstrcpynW(tray.szTip,view.tip,ARRAYSIZE(tray.szTip));
     if (added && Shell_NotifyIconW(NIM_MODIFY,&tray)) return;
     added=Shell_NotifyIconW(NIM_ADD,&tray);
@@ -56,7 +64,7 @@ void notice(const WCHAR *text, BOOL error)
     n.uFlags=NIF_INFO; n.dwInfoFlags=error?NIIF_WARNING:NIIF_INFO;
     lstrcpynW(n.szInfoTitle,TITLE,ARRAYSIZE(n.szInfoTitle));
     lstrcpynW(n.szInfo,text,ARRAYSIZE(n.szInfo));
-    if (!added || !Shell_NotifyIconW(NIM_MODIFY,&n))
+    if ((!added || !Shell_NotifyIconW(NIM_MODIFY,&n)) && error)
         MessageBoxW(window,text,TITLE,MB_OK|(error?MB_ICONWARNING:MB_ICONINFORMATION));
 }
 
@@ -68,15 +76,13 @@ void refresh(void)
     if (wcscmp(next.heading,view.heading)) SetWindowTextW(heading,next.heading);
     if (wcscmp(next.details,view.details)) SetWindowTextW(body,next.details);
     view=next;
-    if (gauge) {
-        ShowWindow(gauge,view.percent<0?SW_HIDE:SW_SHOW);
-        SendMessageW(gauge,PBM_SETPOS,view.percent,0);
-    }
+    if (gauge) InvalidateRect(gauge,NULL,FALSE);
+    if (widget && extended) {align_widget();InvalidateRect(widget,NULL,FALSE);}
 #ifdef VX2_ECO
     EnableWindow(action,view.switching);
     EnableWindow(secondary,view.switching);EnableWindow(third,view.switching);
 #endif
-    status_icon();
+    status_icon();apply_button();
     SendMessageW(glyph,STM_SETICON,(WPARAM)LoadImageW(GetModuleHandleW(NULL),
         MAKEINTRESOURCEW(view.icon),IMAGE_ICON,MulDiv(40,GetDpiForWindow(window),96),
         MulDiv(40,GetDpiForWindow(window),96),LR_SHARED),0);
@@ -85,6 +91,15 @@ void refresh(void)
 static void dispatch(int id)
 {
     switch(id) {
+    case CMD_TASKBAR: case CMD_TRAY: case CMD_BOTH: case CMD_WIDGET: {
+        BOOL w=id==CMD_WIDGET;
+        DWORD choice=w?!extended:(DWORD)(id-CMD_TASKBAR+1);
+        if (RegSetKeyValueW(HKEY_CURRENT_USER,prefs,w?L"ExtendedGauge":L"Presentation",REG_DWORD,&choice,sizeof choice)) {
+            notice(L"Windows could not save the presentation preference.",TRUE);break;
+        }
+        if (w) extended=choice;else presentation=choice;
+        apply_presentation();refresh();break;
+    }
     case CMD_SHOW: reveal(); break;
     case CMD_REFRESH: refresh(); break;
     case CMD_STARTUP: toggle_startup(); break;
@@ -96,6 +111,15 @@ static void dispatch(int id)
     case CMD_EXIT: DestroyWindow(window); break;
     default: model_command(id); refresh();
     }
+}
+
+static void presentation_menu(HMENU m)
+{
+    AppendMenuW(m,MF_STRING,CMD_TASKBAR,L"Taskbar");
+    AppendMenuW(m,MF_STRING,CMD_TRAY,L"System tray");
+    AppendMenuW(m,MF_STRING,CMD_BOTH,L"Taskbar and system tray");
+    CheckMenuRadioItem(m,CMD_TASKBAR,CMD_BOTH,CMD_TASKBAR+presentation-1,MF_BYCOMMAND);
+    AppendMenuW(m,MF_STRING|(extended?MF_CHECKED:0),CMD_WIDGET,L"Extended gauge beside taskbar");
 }
 
 static void menu(POINT pt)
@@ -118,6 +142,7 @@ static void menu(POINT pt)
 #endif
     AppendMenuW(m,MF_SEPARATOR,0,NULL);
     AppendMenuW(m,MF_STRING|(startup_owned()?MF_CHECKED:0),CMD_STARTUP,L"Start with Windows");
+    presentation_menu(m);
     AppendMenuW(m,MF_STRING,CMD_ABOUT,L"About...");
     AppendMenuW(m,MF_STRING,CMD_EXIT,L"Exit");
     SetForegroundWindow(window);
@@ -160,8 +185,8 @@ static void layout(BOOL fonts)
     int w=r.right,h=r.bottom;
     MoveWindow(glyph,PX(16),PX(12),PX(42),PX(42),TRUE);
     MoveWindow(heading,PX(70),PX(16),w-PX(84),PX(34),TRUE);
-    if (gauge) MoveWindow(gauge,PX(20),PX(66),w-PX(40),PX(12),TRUE);
-    int y=gauge?PX(88):PX(66);
+    if (gauge) MoveWindow(gauge,PX(20),PX(66),w-PX(40),PX(32),TRUE);
+    int y=gauge?PX(106):PX(66);
     MoveWindow(body,PX(20),y,w-PX(40),h-y-PX(62),TRUE);
     MoveWindow(action,PX(20),h-PX(46),PX(143),PX(32),TRUE);
     if (secondary) MoveWindow(secondary,PX(174),h-PX(46),PX(143),PX(32),TRUE);
@@ -177,7 +202,20 @@ static HWND control(const WCHAR *cl,const WCHAR *name,DWORD style,int id)
 static LRESULT CALLBACK wndproc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp)
 {
     if (taskbar && msg==taskbar && !diagnostic) { added=FALSE; refresh(); return 0; }
+    if (button_created && msg==button_created) {button_ready=TRUE;apply_button();return 0;}
     switch(msg) {
+    case WM_INITMENUPOPUP:
+        if (GetMenuState((HMENU)wp,CMD_TASKBAR,MF_BYCOMMAND)!=(UINT)-1) {
+            CheckMenuRadioItem((HMENU)wp,CMD_TASKBAR,CMD_BOTH,CMD_TASKBAR+presentation-1,MF_BYCOMMAND);
+            CheckMenuItem((HMENU)wp,CMD_WIDGET,MF_BYCOMMAND|(extended?MF_CHECKED:MF_UNCHECKED));
+        }
+        break;
+    case WM_DRAWITEM: {
+        DRAWITEMSTRUCT *d=(DRAWITEMSTRUCT*)lp;
+        if (gauge && d->hwndItem==gauge) {paint_indicator(d->hDC,d->rcItem,GetDpiForWindow(hwnd));return TRUE;}
+        break;
+    }
+    case WM_MOVE: case WM_DISPLAYCHANGE: align_widget();break;
     case WM_APP+1: {
         UINT e=LOWORD(lp);
         if (e==NIN_SELECT || e==NIN_KEYSELECT || (!version4 && e==WM_LBUTTONUP)) reveal();
@@ -192,7 +230,7 @@ static LRESULT CALLBACK wndproc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp)
     case WM_CONTEXTMENU: if (!diagnostic) {POINT p; GetCursorPos(&p); menu(p);} return 0;
     case WM_COMMAND:
         if (diagnostic && LOWORD(wp)==CMD_EXIT) {DestroyWindow(hwnd);return 0;}
-        if (!diagnostic && LOWORD(wp)>=CMD_SHOW && LOWORD(wp)<=CMD_SETTINGS) dispatch(LOWORD(wp));
+        if (!diagnostic && LOWORD(wp)>=CMD_SHOW && LOWORD(wp)<=CMD_WIDGET) dispatch(LOWORD(wp));
         return 0;
     case WM_INPUT: case WM_INPUT_DEVICE_CHANGE: model_input(msg,wp,lp); break;
     case WM_POWERBROADCAST:
@@ -210,11 +248,12 @@ static LRESULT CALLBACK wndproc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp)
         if (body) { layout(TRUE); refresh(); } return 0;
     }
     case WM_SIZE:
-        if (wp==SIZE_MINIMIZED && added) ShowWindow(hwnd,SW_HIDE);
+        if (wp==SIZE_MINIMIZED && presentation==2 && added) ShowWindow(hwnd,SW_HIDE);
         else if (body) layout(FALSE);
         return 0;
     case WM_CLOSE:
-        if (!diagnostic && added) ShowWindow(hwnd,SW_HIDE);
+        if (!diagnostic && (presentation&1)) ShowWindow(hwnd,SW_MINIMIZE);
+        else if (!diagnostic && added) ShowWindow(hwnd,SW_HIDE);
         else DestroyWindow(hwnd);
         return 0;
 #ifdef VX2_ECO
@@ -224,6 +263,8 @@ static LRESULT CALLBACK wndproc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp)
 #ifdef VX2_ECO
         model_stop();
 #endif
+        if (widget) DestroyWindow(widget);
+        if (buttons) ITaskbarList3_Release(buttons);
         KillTimer(hwnd,1);
         if (added) Shell_NotifyIconW(NIM_DELETE,&tray);
         for (size_t i=0;i<ARRAYSIZE(subscriptions);i++)
@@ -274,6 +315,10 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,LPWSTR args,int show)
     AdjustWindowRectExForDpi(&bounds,style,TRUE,0,dpi);
     HMENU bar=NULL;
     if (!diagnostic) {
+        DWORD n=sizeof presentation;
+        if (RegGetValueW(HKEY_CURRENT_USER,prefs,L"Presentation",RRF_RT_REG_DWORD,NULL,&presentation,&n)
+            || presentation<1 || presentation>3) presentation=3;
+        n=sizeof extended;RegGetValueW(HKEY_CURRENT_USER,prefs,L"ExtendedGauge",RRF_RT_REG_DWORD,NULL,&extended,&n);
         bar=CreateMenu();
         HMENU app=CreatePopupMenu();
         AppendMenuW(app,MF_STRING,CMD_REFRESH,L"&Refresh");
@@ -286,6 +331,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,LPWSTR args,int show)
         AppendMenuW(app,MF_STRING,CMD_ABOUT,L"&About...");
         AppendMenuW(app,MF_STRING,CMD_EXIT,L"E&xit");
         AppendMenuW(bar,MF_POPUP,(UINT_PTR)app,L"&Application");
+        HMENU pm=CreatePopupMenu();presentation_menu(pm);AppendMenuW(bar,MF_POPUP,(UINT_PTR)pm,L"&View");
     }
     window=CreateWindowExW(0,app_class,TITLE,style,CW_USEDEFAULT,CW_USEDEFAULT,
         bounds.right-bounds.left,bounds.bottom-bounds.top,NULL,bar,instance,NULL);
@@ -294,6 +340,13 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,LPWSTR args,int show)
     if (!model_start(window)) { notice(L"Windows could not initialize the device listener. Close this instance and inspect the input devices.",TRUE); return 1; }
     if (!diagnostic) {
         taskbar=RegisterWindowMessageW(L"TaskbarCreated");
+        button_created=RegisterWindowMessageW(L"TaskbarButtonCreated");
+        if (SUCCEEDED(CoCreateInstance(&CLSID_TaskbarList,NULL,CLSCTX_INPROC_SERVER,&IID_ITaskbarList3,(void**)&buttons))
+            && FAILED(ITaskbarList3_HrInit(buttons))) {ITaskbarList3_Release(buttons);buttons=NULL;}
+        WNDCLASSW widget_class={.lpfnWndProc=widget_proc,.hInstance=instance,.lpszClassName=L"ExPLIT.EdgeGauge",
+                                .hCursor=LoadCursor(NULL,IDC_HAND)};
+        if (RegisterClassW(&widget_class)) widget=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,
+            widget_class.lpszClassName,TITLE,WS_POPUP,0,0,0,0,NULL,NULL,instance,NULL);
         glyph=control(L"STATIC",L"",SS_ICON|SS_CENTERIMAGE,0);
         heading=control(L"STATIC",L"",SS_CENTERIMAGE,0);
         body=control(L"EDIT",L"",ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL|WS_TABSTOP,0);
@@ -302,11 +355,11 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,LPWSTR args,int show)
         secondary=control(L"BUTTON",L"Balanced",WS_TABSTOP,CMD_BALANCED);
         third=control(L"BUTTON",L"Best Performance",WS_TABSTOP,CMD_PERFORMANCE);
 #else
-        gauge=control(PROGRESS_CLASSW,L"",PBS_SMOOTH,0);
+        gauge=control(L"STATIC",L"",SS_OWNERDRAW,0);
         action=control(L"BUTTON",L"Refresh",WS_TABSTOP,CMD_REFRESH);
 #endif
-        theme(); layout(TRUE); refresh();
-        ShowWindow(window,hidden && added?SW_HIDE:SW_SHOWNORMAL);
+        theme(); layout(TRUE); apply_presentation(); refresh();
+        ShowWindow(window,hidden?((presentation&1)?SW_SHOWMINNOACTIVE:added?SW_HIDE:SW_SHOWNORMAL):SW_SHOWNORMAL);
 #ifdef VX2_ECO
         SetTimer(window,1,2000,NULL);
 #else

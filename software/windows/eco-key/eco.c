@@ -211,6 +211,35 @@ void model_command(int cmd)
         else notice(L"Could not save the ECO handling preference.",TRUE);
     }
 }
+static ULONGLONG ticks(FILETIME f)
+{
+    return ((ULONGLONG)f.dwHighDateTime<<32)|f.dwLowDateTime;
+}
+static void cpu_report(View *v)
+{
+    static ULONGLONG last, total, idle;
+    static WCHAR sample[192];
+    ULONGLONG now=GetTickCount64();
+    if (!last || now-last>=1900) {
+        FILETIME i,k,u;
+        wcscpy(sample,L"CPU utilization: Not available");
+        if (GetSystemTimes(&i,&k,&u)) {
+            ULONGLONG t=ticks(k)+ticks(u),id=ticks(i);
+            if (total && t>total && id>=idle && id-idle<=t-total)
+                swprintf(sample,ARRAYSIZE(sample),L"CPU utilization (interval): %.1f%%",100.0*(1.0-(double)(id-idle)/(t-total)));
+            total=t; idle=id;
+        }
+        SYSTEM_INFO si;GetSystemInfo(&si);
+        /* PROCESSOR_POWER_INFORMATION ABI (older MinGW user headers omit it). */
+        struct {ULONG Number,MaxMhz,CurrentMhz,MhzLimit,MaxIdleState,CurrentIdleState;} *a=calloc(si.dwNumberOfProcessors,sizeof *a);
+        if (a && !CallNtPowerInformation(ProcessorInformation,NULL,0,a,si.dwNumberOfProcessors*sizeof *a)
+            && a[0].CurrentMhz)
+            append(sample,ARRAYSIZE(sample),L"\r\nProcessor %lu reported frequency: %lu MHz",a[0].Number,a[0].CurrentMhz);
+        else append(sample,ARRAYSIZE(sample),L"\r\nProcessor frequency: Not available");
+        free(a);last=now;
+    }
+    append(v->details,ARRAYSIZE(v->details),L"\r\n\r\n%ls\r\nFan speed: Not available\r\nCPU temperature: Not available",sample);
+}
 void model_update(View *v)
 {
     ModeState s;read_modes(&s);
@@ -224,6 +253,8 @@ void model_update(View *v)
         verified=FALSE;PostMessageW(window,WM_COMMAND,CMD_REPAIR,0);
     }
     enum plan displayed=native?on_source(&s):p;
+    lstrcpynW(v->indicator,displayed==SAVER?L"ECO":displayed==BALANCED?L"Balanced":
+              displayed==PERFORMANCE?L"Performance":label(displayed),ARRAYSIZE(v->indicator));
     v->mode=displayed;v->icon=plan_icon(displayed);
     lstrcpynW(v->heading,label(displayed),ARRAYSIZE(v->heading));
     append(v->tip,ARRAYSIZE(v->tip),L"%ls: %ls",native?L"Configured mode":L"Fallback plan",label(displayed));
@@ -243,7 +274,7 @@ void model_update(View *v)
     }
     if (native && (s.error[0] || s.error[1]))
         append(v->details,ARRAYSIZE(v->details),L"\r\nConfigured-mode query: AC error %lu; DC error %lu (0 = success).",s.error[0],s.error[1]);
-
+    cpu_report(v);
 }
 int model_cli(int argc,WCHAR **argv)
 {

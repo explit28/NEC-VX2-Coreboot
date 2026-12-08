@@ -1,0 +1,20 @@
+# VX-2 telemetry: what the numbers mean
+
+Target: LA-C423P, i5-8250U, stable coreboot 26.09-969. This is static hardware/interface research, not a fresh sensor capture on the notebook.
+
+| Display | Read path and limits |
+|---|---|
+| Battery charge, health and wear | Windows battery-class query by current tag. Percentage needs live remaining and valid full capacity. Health = full/design × 100; wear is nonnegative capacity loss. Relative capacity is labeled as such, never mWh. The first readable pack supplies the indicator; details are per pack. |
+| Pack properties | Class information queries for manufacturer, device name and serial, four-byte chemistry, design/full capacities and cycle count. Omit absent fields. Returned strings describe the battery, not the adapter. |
+| Electrical | Same status sample supplies mV, signed rate and charge/discharge flags. Absolute mW divided by 1000 gives battery W; magnitude in mW divided by measured mV gives derived battery current in A with direction. Relative rates, unknown sentinels and contradictory directions cannot produce watts or amps. |
+| Time and temperature | Only the driver's valid discharge time is used. No verified time-to-full provider; instantaneous charge rate is not a reliable estimate. Pack temperature (tenths of kelvin converted to °C) is not CPU temperature. |
+| CPU | Interval utilization from GetSystemTimes, counting kernel plus user minus idle. ProcessorInformation from CallNtPowerInformation gives a Windows-reported MHz on the first returned logical processor, not a measured instantaneous core clock. |
+| Adapter | The stable disassembled ACPI device ACPI0003 implements _PSR by returning the ADPT presence bit. No adapter _PIF or validated identity/rating measurement was found. AC present does not imply a 65 W adapter. Neither pack charge power nor processor load gives actual system input or wall watts. |
+
+## Cooling evidence and decision
+
+Compared the project's OEM NEC BIOS-derived DSDT/SSDT disassembly, EC-REGISTER-MAP.md, EC-THERMAL-ANALYSIS.md and OEM/coreboot comparison in future-development, the OEM Linux PCI observations, stable/candidate DSDT validation dumps, and the Windows [package analysis](compatibility/ANALYSIS.md). The OEM FANG operation selects an index before reading data; FANW writes. These are not documented user-mode read-only tachometer APIs. CCLK duty/status, HSPD, PWMH/PWML and TMP0/TSL fields do not establish tach pulses, RPM units, scale, period, sensor location or zero semantics. Intel INT3394/PTMD references an external thermal zone, not an RPM result. Presence of a Linux PCH thermal controller is not a paired tach capture or a measured CPU package temperature.
+
+The stable DSDT has battery _BIF/_BST and adapter _PSR but no fan _FST or CPU thermal zone with a verified _TMP measurement. No verified Windows OEM monitoring implementation or independently measured tach correlation was established. Win32_Fan.DesiredSpeed is a target, not a tach reading. **Fan speed: Not available** and **CPU temperature: Not available** are intentional on this platform. There is no justified implementation proposal for a firmware sensor today. A future proposal first needs a documented read-only source with identified units, failure/stopped values and sampling interval, compared to an independent tachometer under normal operation. Only then consider a standard read-only ACPI status interface and validate that automatic cooling, suspend and OS compatibility remain unaffected.
+
+References: Microsoft [battery class information](https://learn.microsoft.com/en-us/windows/win32/power/battery-information-str), [battery status](https://learn.microsoft.com/en-us/windows/win32/power/battery-status-str), [GetSystemTimes](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes), [processor power information](https://learn.microsoft.com/en-us/windows/win32/power/processor-power-information-str). No raw MMIO, EC, SMI, fan control, calibration or new driver.

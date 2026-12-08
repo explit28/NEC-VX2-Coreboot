@@ -9,21 +9,36 @@ static const WCHAR *const classes[]={L"ExPLIT.VX2.Battery",L"ExPLIT.VX2.EcoKey"}
 static WCHAR paths[2][MAX_PATH],version[32];
 static BOOL existing,previous[4],starts[2],restart[2];
 static WCHAR links[2][MAX_PATH];
-static DWORD startup_state(int i,BOOL *present)
+static DWORD link_state(int i,const WCHAR *path,const WCHAR *arguments,BOOL *present)
 {
-    *present=GetFileAttributesW(links[i])!=INVALID_FILE_ATTRIBUTES;
+    *present=GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES;
     if (!*present) {
         DWORD e=GetLastError();return e==ERROR_FILE_NOT_FOUND || e==ERROR_PATH_NOT_FOUND?0:e;
     }
     IShellLinkW *sl=NULL;IPersistFile *pf=NULL;WCHAR target[MAX_PATH]=L"",args[80]=L"";
     HRESULT hr=CoCreateInstance(&CLSID_ShellLink,NULL,CLSCTX_INPROC_SERVER,&IID_IShellLinkW,(void**)&sl);
     if (SUCCEEDED(hr)) hr=IShellLinkW_QueryInterface(sl,&IID_IPersistFile,(void**)&pf);
-    if (SUCCEEDED(hr)) hr=IPersistFile_Load(pf,links[i],STGM_READ);
+    if (SUCCEEDED(hr)) hr=IPersistFile_Load(pf,path,STGM_READ);
     if (SUCCEEDED(hr)) hr=IShellLinkW_GetPath(sl,target,MAX_PATH,NULL,SLGP_RAWPATH);
     if (SUCCEEDED(hr)) hr=IShellLinkW_GetArguments(sl,args,80);
     if (pf) IPersistFile_Release(pf);
     if (sl) IShellLinkW_Release(sl);
-    return FAILED(hr) || _wcsicmp(target,paths[i]) || wcscmp(args,L"--tray")?ERROR_ALREADY_EXISTS:0;
+    return FAILED(hr) || _wcsicmp(target,paths[i]) || wcscmp(args,arguments)?ERROR_ALREADY_EXISTS:0;
+}
+static DWORD startup_state(int i,BOOL *present)
+{
+    return link_state(i,links[i],L"--tray",present);
+}
+/* Only retire the old menu names if they still point to our installed client. */
+static void retire_old_menu(void)
+{
+    WCHAR base[MAX_PATH],path[MAX_PATH];
+    if (FAILED(SHGetFolderPathW(NULL,CSIDL_PROGRAMS,NULL,0,base))) return;
+    for (int i=0;i<2;i++) {
+        BOOL present;
+        if (swprintf(path,MAX_PATH,L"%ls\\ExPLIT VX-2\\NEC VX-2 %ls.lnk",base,i?L"ECO Key":L"Battery Information")>=0
+            && !link_state(i,path,L"",&present) && present) DeleteFileW(path);
+    }
 }
 static DWORD keep_startup(int i,BOOL want)
 {
@@ -57,7 +72,7 @@ static DWORD inspect(void)
     DWORD n=ARRAYSIZE(version),e=MsiGetProductInfoW(PRODUCT,INSTALLPROPERTY_VERSIONSTRING,version,&n);
     unsigned major,minor,patch;
     if (e || swscanf(version,L"%u.%u.%u",&major,&minor,&patch)!=3) return ERROR_INVALID_DATA;
-    if (major || minor>2 || (minor==2 && patch>2)) return ERROR_PRODUCT_VERSION;
+    if (major || minor>3 || (minor==3 && patch>0)) return ERROR_PRODUCT_VERSION;
     for (int i=0;i<4;i++) previous[i]=MsiQueryFeatureStateW(PRODUCT,features[i])==INSTALLSTATE_LOCAL;
     return 0;
 }

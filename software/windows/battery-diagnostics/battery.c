@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "report.h"
+#include "../gui/gauge.h"
 #include <string.h>
 #include "../gui/app.h"
 #include "../gui/policy.h"
@@ -23,7 +24,7 @@ static void show_pack(DWORD ordinal, const struct battery_sample *s, ULONG secon
     BOOL known_wear=wear_percent(s->design,s->full,&wear);
     const WCHAR *unit=s->relative?L"relative units":L"mWh";
     const WCHAR *state=!s->live?L"Status unavailable":s->charging?L"Charging":
-        s->discharging?L"Discharging":L"Idle";
+        s->discharging?L"Discharging":pct==100 && s->remaining==s->full?L"Fully charged":L"Idle";
     WCHAR level[24]=L"Unknown level";
     if (pct>=0) swprintf(level,ARRAYSIZE(level),L"%d%%",pct);
     if (!display) {
@@ -39,7 +40,9 @@ static void show_pack(DWORD ordinal, const struct battery_sample *s, ULONG secon
         swprintf(display->tip,ARRAYSIZE(display->tip),L"Battery %lu: %ls, %ls%ls",ordinal,level,state,
                  !s->live?L"":s->online?L", AC online":L", AC offline");
         display->percent=pct;
-        int bucket=pct<0?0:(pct+24)/25;
+        swprintf(display->indicator,ARRAYSIZE(display->indicator),L"%ls  %ls%ls",level,
+                 s->charging?L"⚡ Charging":state,s->live?(s->online?L"  ·  AC":L"  ·  Battery"):L"");
+        int bucket=pct<10?0:pct<30?1:pct<50?2:pct<75?3:4;
         display->icon=pct<0?101:110+bucket+(s->discharging?10:s->online?5:0);
     }
 #define LINE(...) append(display->details,ARRAYSIZE(display->details),__VA_ARGS__)
@@ -64,6 +67,20 @@ static BOOL query(HANDLE h, DWORD code, void *in, DWORD in_size,
     DWORD n = 0;
     return DeviceIoControl(h, code, in, in_size, out, out_size, &n, NULL)
         && n == out_size;
+}
+
+/* String results have variable byte counts; leave the value absent on error. */
+static void identity(HANDLE h, BATTERY_QUERY_INFORMATION q, BATTERY_QUERY_INFORMATION_LEVEL kind,
+                     const WCHAR *label)
+{
+    WCHAR value[512]={0};
+    DWORD n=0;
+    q.InformationLevel=kind;
+    if (DeviceIoControl(h,IOCTL_BATTERY_QUERY_INFORMATION,&q,sizeof q,value,sizeof value,&n,NULL)
+        && n>=sizeof(WCHAR) && n<=sizeof value && !(n%sizeof(WCHAR)) && value[0]) {
+        value[min(n/sizeof(WCHAR),ARRAYSIZE(value)-1)]=0;
+        append(display->details,ARRAYSIZE(display->details),L"%ls: %ls\r\n",label,value);
+    }
 }
 
 static int inspect(HANDLE h, DWORD ordinal)
@@ -107,6 +124,25 @@ static int inspect(HANDLE h, DWORD ordinal)
     if (!s.live || !s.discharging || s.charging || !query(h,IOCTL_BATTERY_QUERY_INFORMATION,
         &q,sizeof q,&seconds,sizeof seconds) || seconds==BATTERY_UNKNOWN_TIME) seconds=0;
     show_pack(ordinal,&s,seconds);
+    if (display) {
+        identity(h,q,BatteryManufactureName,L"Manufacturer");
+        identity(h,q,BatteryDeviceName,L"Model");
+        identity(h,q,BatterySerialNumber,L"Serial number");
+        WCHAR chemistry[5]={0};
+        for (int j=0;j<4 && info.Chemistry[j]>=32 && info.Chemistry[j]<=126;j++)
+            chemistry[j]=(WCHAR)info.Chemistry[j];
+        if (*chemistry) append(display->details,ARRAYSIZE(display->details),L"Chemistry: %ls\r\n",chemistry);
+        if (s.live && usable_rate(s.relative,s.charging,s.discharging,status.Rate)) {
+            double mw=s.charging?(double)status.Rate:-(double)status.Rate;
+            append(display->details,ARRAYSIZE(display->details),L"Battery %ls power: %.2f W\r\n",
+                   s.charging?L"charging":L"discharge",mw/1000);
+            if (s.millivolts && s.millivolts!=UINT32_MAX)
+                append(display->details,ARRAYSIZE(display->details),L"Battery current (derived, %ls): %.3f A\r\n",
+                       s.charging?L"in":L"out",mw/s.millivolts);
+        }
+        append(display->details,ARRAYSIZE(display->details),L"Time to full: Not available\r\n"
+               L"Adapter rating, ID and input power: Not available\r\n");
+    }
     return 1;
 }
 
@@ -158,12 +194,21 @@ void model_update(View *v)
 {
     v->icon=101;
     wcscpy(v->heading,L"Battery unavailable");
+    wcscpy(v->indicator,L"Battery unavailable");
     wcscpy(v->tip,L"No readable system battery");
     display=v; packs=0;
     int rc=scan();
     display=NULL;
     if (!packs) wcscpy(v->details,L"No readable system battery. Check the Windows battery device and refresh.");
-    else if (rc) append(v->details,ARRAYSIZE(v->details),L"Battery enumeration incomplete.");
+    if (!packs) {
+        SYSTEM_POWER_STATUS power;
+        if (GetSystemPowerStatus(&power)) {
+            if (power.BatteryFlag==128) {
+                wcscpy(v->heading,L"No battery connected");wcscpy(v->indicator,v->heading);wcscpy(v->tip,v->heading);
+            }
+            if (power.ACLineStatus<=1) append(v->details,ARRAYSIZE(v->details),L"\r\nAC adapter: %ls",power.ACLineStatus?L"Online":L"Offline");
+        }
+    } else if (rc) append(v->details,ARRAYSIZE(v->details),L"Battery enumeration incomplete.");
 }
 int model_cli(int argc,WCHAR **argv)
 {

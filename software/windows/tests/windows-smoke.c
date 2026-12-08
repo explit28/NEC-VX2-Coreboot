@@ -39,6 +39,16 @@ static void exercise(const WCHAR *exe,const WCHAR *cls,const WCHAR *link)
     for (int i=0;!h && i<100;i++) { h=FindWindowW(cls,NULL); Sleep(50); }
     require(h!=NULL,"app window exists");
     NOTIFYICONIDENTIFIER id={.cbSize=sizeof id,.hWnd=h,.uID=1};
+    SendMessageW(h,WM_COMMAND,114,0); /* Both: inspect taskbar window. */
+    require((GetWindowLongPtrW(h,GWL_EXSTYLE)&WS_EX_APPWINDOW)!=0,"taskbar application window");
+    SendMessageW(h,WM_COMMAND,115,0);
+    HWND edge=FindWindowW(L"ExPLIT.EdgeGauge",NULL);
+    require(edge && IsWindowVisible(edge),"independent extended gauge");
+    SendMessageW(h,WM_THEMECHANGED,0,0);SendMessageW(h,WM_DISPLAYCHANGE,0,0);
+    SendMessageW(h,WM_COMMAND,115,0);
+    require(!IsWindowVisible(edge),"extended gauge disabled");
+    SendMessageW(h,WM_COMMAND,113,0);
+    require((GetWindowLongPtrW(h,GWL_EXSTYLE)&WS_EX_TOOLWINDOW)!=0,"system tray presentation");
     check_icon(&id); require(!IsWindowVisible(h),"hidden tray launch");
     SendMessageW(h,WM_APP+1,0,MAKELPARAM(NIN_SELECT,1));
     require(IsWindowVisible(h),"tray activation opens window");
@@ -62,7 +72,7 @@ static void exercise(const WCHAR *exe,const WCHAR *cls,const WCHAR *link)
     SendMessageW(h,WM_APP+1,0,MAKELPARAM(NIN_SELECT,1));
     require(IsWindowVisible(h),"window responds after synthetic shell restart and resume");
     PostMessageW(h,WM_COMMAND,105,0);
-    require(WaitForSingleObject(proc,5000)==WAIT_OBJECT_0,"explicit Exit stops app");
+    require(WaitForSingleObject(proc,wine?20000:5000)==WAIT_OBJECT_0,"explicit Exit stops app");
     CloseHandle(proc);
 }
 int wmain(int argc,WCHAR **argv)
@@ -74,5 +84,5 @@ int wmain(int argc,WCHAR **argv)
     CoInitialize(NULL);
     exercise(L".\\vx2-battery.exe",L"ExPLIT.VX2.Battery",L"ExPLIT VX2 Battery");
     exercise(L".\\vx2-eco.exe",L"ExPLIT.VX2.EcoKey",L"ExPLIT VX2 ECO");
-    CoUninitialize(); return 0;
+    CoUninitialize(); puts("PASS: both presentation clients exited"); return 0;
 }
