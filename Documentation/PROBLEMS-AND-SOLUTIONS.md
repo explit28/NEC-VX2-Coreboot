@@ -1,6 +1,6 @@
 # Problems and solutions
 
-This file preserves the bring-up history and test scope. The current stable firmware is coreboot 26.09-969; physical validation on 2026-12-05 confirmed Windows and Linux graphics operation without a Legacy VBIOS. The historical cause of Windows Code 43 has not been isolated.
+This file preserves the bring-up history and test scope. The current stable firmware is coreboot 26.09-974; physical validation on 2026-12-05 confirmed Windows and Linux graphics operation without a Legacy VBIOS. The historical cause of Windows Code 43 has not been isolated.
 
 | Problem | Change or finding | Result |
 |---|---|---|
@@ -10,8 +10,8 @@ This file preserves the bring-up history and test scope. The current stable firm
 | Internal NVMe disappeared with trimmed Intel ME | Restored the full original ME; compared HAP settings and ME cleaning behavior. | NVMe boot remains functional with the tested full ME/HAP configuration. The earlier reboot loop has no isolated cause. |
 | UEFI Secure Boot needed a variable store | Enabled SMMSTORE and MrChromebox EDK2 Secure Boot support. | Secure Boot configuration remains functional. |
 | Internal WLAN reported a hardware RF-kill block | The OEM GPD9 pad setting alone did not clear the block; board EC initialization sets the OEM `DCWL` bit. | Internal WLAN and RF-kill behavior remain functional. |
-| CardBus prefetchable window allocation failed | The same Linux warning also occurs with the original NEC BIOS. | CardBus and PCMCIA transfers remain functional. |
-| Windows reported Code 31 for the CardBus bridge | Matched the OEM root-port function and register order; added generic bridge window allocation and limits. | CardBus and 16-bit PCMCIA data transfer remain functional. |
+| CardBus memory window allocation failed | Linux requests two 64 MiB windows; firmware initially reserves 32/33 MiB parent windows. | `pci=realloc=on` restores 16-bit recognition; see diagnostics below. |
+| Windows reported Code 31 for the CardBus bridge | Matched the OEM root-port function and register order; added generic bridge window allocation and limits. | Windows transfers work; Linux limitations are documented below. |
 | Windows could not use the internal SD reader | Removed the fixed secondary-bus workaround and returned to dynamic PCI bus allocation. | SD/MMC transfer remains functional. |
 | Earlier HDMI tests detected the monitor but produces no image | EDID is read under Linux and Windows; no image is displayed. The separate daughterboard contact theory is unconfirmed. | Unresolved. |
 | Windows listed Intel multimedia controller `8086:1919` without a driver | Installed a matching Intel Imaging Signal Processor 2500 driver. | Windows device recognition works; imaging functionality and continued PCI enumeration are not established. This is separate from the USB webcam. |
@@ -45,3 +45,14 @@ Earlier releases lacked complete battery reporting. The ACPI AC and BAT0 devices
 ## Remaining limitations
 
 The latest Linux test did not detect the external HDMI display; earlier tests read EDID without a picture. HDMI audio works on both systems. The ECO button emits E0 17. The old generic keyboard ID did not match NEC’s keyboard INF; 969 restores NCT0011. Linux can bind this event to power profiles. The Windows 10 ECO utility and NEC battery diagnostics were tested on Windows 11 and do not work there; standard ACPI battery reporting is unaffected. See [ECO integration](ECO.md).
+
+
+## CardBus Linux diagnostics
+
+On 2026-12-08, 26.09-974 was tested with Ubuntu kernel 7.0.0-44-generic. The O2Micro bridge is PCI `1217:8134` rev 06, subsystem `17aa:60cd`, behind root port `00:1c.1` at `02:00.0`.
+
+Without kernel parameters, the 16-bit socket detected 3.3 V cards but reported no CIS product information and exposed no PCMCIA devices. Linux failed to allocate both 64 MiB memory windows. The initial parent windows were 33 MiB non-prefetchable (`ccf00000–ceffffff`) and 32 MiB prefetchable (`caf00000–ccefffff`); yenta excluded both during memory probing.
+
+With `pci=realloc=on`, the parent non-prefetchable window became `80000000–8bffffff` (192 MiB). The bridge BAR was assigned at `80000000`, and the two CardBus memory windows at `84000000–87ffffff` and `88000000–8bffffff` (64 MiB each). 16-bit recognition returned. The NEC USB 2.0 adapter enumerated two OHCI functions (1033:0035) and one EHCI function (1033:00e0), with valid BARs, IRQ 17 and root hubs. USB transfers still failed: DMAR logged requester `02:00.4`, reason 0x02 (context entry present bit clear), followed by repeated OHCI unrecoverable errors. The exact DMA alias mechanism remains unproven.
+
+With `pci=realloc=on intel_iommu=off`, all tested cards worked, including a USB mouse and flash drive. The yenta `o2_speedup=off` test provided no improvement. The USB failure was also observed with 969, so it is not an established 974 regression. Disabling IOMMU reduces DMA protection; this is a temporary workaround, not a firmware fix. Future work: reserve suitable bridge resources, examine bus-number reservations and compare OEM DMAR/controller initialization and Linux DMA alias handling. No permanent VT-d disable is planned.

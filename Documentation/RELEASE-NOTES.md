@@ -1,6 +1,16 @@
 # Release notes
 
-## 26.09-969 LATEST STABLE — 2026-12-07
+## 26.09-974 LATEST STABLE — 2026-12-08
+
+The exact tested MAIN ROM was promoted without rebuilding. CardBus review corrections program all four Type 2 windows with decode disabled, close absent or invalid windows, and use the existing STORED contract instead of temporary FIXED flags. A separate allocator correction prevents repeated relocation of a child resource; window sizing is unchanged.
+
+Windows CardBus and PCMCIA work. Linux recognizes 16-bit cards with `pci=realloc=on`; all tested cards including USB 2.0 mouse and flash drive work with `pci=realloc=on intel_iommu=off`. This is a temporary workaround with reduced DMA protection, not unconditional compatibility. HDMI video remains unresolved.
+
+Source: `a960ffbdf0260cf1d26f1c7da6acc3d3d71a2b13`. Official integration base: `8c6f33f0419bf166bd49888d1fe9bcd12c63d0cb`. Size: 16,777,216 bytes. SHA-256: `0838994a3f5b660f588b425a09c7ec319b6e427d9513e984d7a8c1773fb500da`. The 969 recovery archive was checksum-verified.
+
+Gerrit upload succeeded on 2026-12-08: [Allocator #97996](https://review.coreboot.org/c/coreboot/+/97996) → [CardBus #97774](https://review.coreboot.org/c/coreboot/+/97774) → [NEC mainboard #97759](https://review.coreboot.org/c/coreboot/+/97759). The earlier approvals were reset on upload. Local register tests, 18 memrange cases, stable/extended lint, documentation and checkpatch style checks passed. The review series reproduces the tested tree when applied to the integration base. See [Linux diagnostics](PROBLEMS-AND-SOLUTIONS.md#cardbus-linux-diagnostics) and [source validation](../reference/source-series-validation.md).
+
+## Previous 26.09-969 STABLE — 2026-12-07
 
 ExPLIT promoted the exact functional MAIN ROM after physical testing. Previously supported Linux and Windows hardware remains functional, including the full OEM audio sequence, battery and adapter reporting, charging light, and suspend/resume. The keyboard exposes NEC’s NCT0011 hardware ID and the physical ECO button generates E0 17. Linux can bind that event to operating-system power profiles. The original NEC ECO Mode Setting Tool and battery diagnostic utility do not work on Windows 11. HDMI audio works; HDMI video remains unresolved.
 

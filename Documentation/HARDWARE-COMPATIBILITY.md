@@ -1,10 +1,10 @@
 # Hardware compatibility
 
-Current stable firmware: coreboot `26.09-969` · System: NEC VersaPro VX-2 / Compal LA-C423P · Hardware validation date: 2026-12-07.
+Current stable firmware: coreboot `26.09-974` · System: NEC VersaPro VX-2 / Compal LA-C423P · Hardware validation date: 2026-12-08.
 
 ✅ Working (hardware-tested) · ❓ Further testing required · ⚠️ Limitation · — Not separately confirmed / not applicable.
 
-The owner physically tested the functional 969 MAIN image and confirmed that previously supported hardware continues to work. “969 Linux and Windows” carries forward the dual-OS test results from 981. Other rows retain their original OS scope; a firmware event is distinct from application support. On historical 965 only internal speakers were confirmed among the analog audio functions.
+The 974 CardBus tests supplement the previous hardware record; other rows retain their historical test scope. The 969 validation established that previously supported hardware continued to work. “969 Linux and Windows” carries forward the dual-OS test results from 981. Other rows retain their original OS scope; a firmware event is distinct from application support. On historical 965 only internal speakers were confirmed among the analog audio functions.
 
 ## Linux and Windows hardware test matrix
 
@@ -23,8 +23,8 @@ The owner physically tested the functional 969 MAIN image and confirmed that pre
 | M.2 SATA SSD | ✅ | ✅ | Previously tested Kingston drive |
 | SATA DVD-R/RW drive | ✅ | ✅ | Built-in optical drive; earlier stable validation |
 | SD/MMC card reader (`1217:8621`) | ✅ | ✅ | Dynamic PCI bus allocation; earlier stable validation |
-| 32-bit CardBus (`1217:8134`) | ✅ | ✅ | FireWire and USB 2.0 cards; earlier stable validation |
-| 16-bit PCMCIA | ✅ | ✅ | Card reader; earlier stable validation |
+| 32-bit CardBus (`1217:8134`) | ⚠️ | ✅ | 974: all tested cards work with `pci=realloc=on intel_iommu=off`; USB 2.0 DMA issue without workaround |
+| 16-bit PCMCIA | ⚠️ | ✅ | 974: recognition restored with `pci=realloc=on` |
 | COM1 / DB9 serial port | ✅ | ✅ | ACPI PNP0501, I/O `0x3f8`, IRQ 4; earlier stable validation |
 | Internal WLAN | ✅ | ✅ | Retrofitted Intel AX200; earlier stable validation |
 | WLAN after resume | ✅ | ✅ | Earlier stable validation |
@@ -62,6 +62,8 @@ The owner physically tested the functional 969 MAIN image and confirmed that pre
 | Intel Imaging Signal Processor 2500 (`8086:1919`) | — | ✅ | Separate PCI device; Windows recognition only, not the USB webcam |
 | UEFI Secure Boot | ✅ | ✅ | Earlier stable validation |
 
+**Linux CardBus test scope (kernel 7.0.0-44-generic):** USB mouse and USB flash drive on the NEC USB 2.0 CardBus adapter work with both parameters. `intel_iommu=off` reduces DMA protection; use only for temporary diagnosis with trusted hardware. See [diagnostics](PROBLEMS-AND-SOLUTIONS.md#cardbus-linux-diagnostics).
+
 ## Optional webcam retrofit
 
 The webcam is an optional Lenovo ThinkPad L570 assembly from Chicony Electronics Co., Ltd. It replaces the original microphone PCB above the internal display, retains the same two-microphone arrangement, and adds an integrated USB camera. It is not standard equipment on every NEC VersaPro VX-2.
@@ -83,8 +85,8 @@ The Intel Imaging Signal Processor 2500 (`8086:1919`) is a separate device. It i
 | Pre-boot USB keyboard | ✅ | Earlier stable validation |
 | Secure Boot setting persistence | ✅ | SMMSTORE; earlier stable validation |
 | iPXE network boot | ✅ | Earlier stable validation |
-| CardBus 64 MiB prefetchable window | ⚠️ | Historical Linux allocation warning also occurs with OEM BIOS; tested cards work |
+| CardBus 64 MiB memory windows | ⚠️ | Linux requests two 64 MiB windows; `pci=realloc=on` restores allocation and 16-bit recognition |
 
 ## Stable release
 
-See [firmware identities](../BUILD-VERSION.md) for the tested 969 checksum and historical rollback references. No ROM is distributed here.
+See [firmware identities](../BUILD-VERSION.md) for the tested 974 checksum and historical rollback references. No ROM is distributed here.

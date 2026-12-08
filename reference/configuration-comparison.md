@@ -1,5 +1,7 @@
 # Effective firmware configuration
 
+The 974 integration build used the exact same effective configuration as 969. The existing public configuration files remain unchanged.
+
 The archived 969 full configuration SHA-256 is `d0b953cc89fce1e6ecfb6871a750a2cb1e2c9373daa890fe8211f1ba7a6c7b1b`. The versioned public copy and the unversioned alias are identical. Exactly four string values were relocated: IFD_BIN_PATH, ME_BIN_PATH and GBE_BIN_PATH point into the documented per-board blob directory; PAYLOAD_FILE points to build/vx2/UEFIPAYLOAD.fd. No other lines changed. The minimal defconfig expands to the same full config for that object directory.
 
 Relative to 981, only CONFIG_PS2K_EISAID changes (PNP0303 to NCT0011). No symbols were added or removed.

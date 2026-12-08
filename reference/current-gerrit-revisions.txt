@@ -1,8 +1,8 @@
-Gerrit snapshot, 2026-12-07 (review status can change):
-#97774 PS5 NEW 66faa85e3f4ccea76549b8bd7fbcdc104af5d883  I9a9247b7294720b599f0af9e9f421c1186163093
-  Verified +1; no Code-Review vote; zero unresolved comments.
-#97759 PS9 NEW c597c1a48b0cb261372264a240211819675d6d31  Ic47966b6d08122709f3d73ad5c3634956e62dcc8
-  Parent: #97774 PS5. No nonzero Verified or Code-Review vote at inspection; zero unresolved comments.
-  ExPLIT replied to Walter Sonius on HDA, VBT provenance, alphabetical selects and standard data.vbt naming.
+Gerrit upload snapshot, 2026-12-08 (from successful push; subsequent review status not verified):
+#97996 NEW d97f95cc956d  Ie4459cb71df0579f60b7815416e61ab96448442f
+#97774 UPDATED fcc1d7cd7b54  I9a9247b7294720b599f0af9e9f421c1186163093
+  Parent: #97996. Previous Jenkins +1 removed.
+#97759 UPDATED 46cc6af25a9f  Ic47966b6d08122709f3d73ad5c3634956e62dcc8
+  Parent: #97774. Previous Code-Review +2 and Jenkins +1 removed.
 #97821 PS4 MERGED ebe7d19c7481e53b6b699dfcce72f19b436fdfbb
   Already in the base; no local patch.
